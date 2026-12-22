@@ -40,13 +40,17 @@ commit and nothing else.
     "upstream/keys/web-signing.pub":   { "from": "tool/keys/web-signing.pub", "sha256": "<hex>" }
   },
   "fetched": {
-    "fixtures/data/":                       { "treeSha": "<git tree sha>" },
-    "fixtures/test-data/golden-search.tsv": { "sha256": "<hex>" },
-    "app/src/main/res/font/":               { "treeSha": "<git tree sha>" },
-    "tool/":                                { "treeSha": "<git tree sha>" }
+    "fixtures/data":                       { "gitSha": "<git tree object id>" },
+    "fixtures/test-data/golden-search.tsv": { "gitSha": "<git blob object id>" },
+    "app/src/main/res/font":               { "gitSha": "<git tree object id>" },
+    "tool":                                { "gitSha": "<git tree object id>" }
   }
 }
 ```
+
+The initial pin predates the shared vectors and the web signing public key, so those optional
+entries are absent until their upstream PRs land. `gitSha` is the Git tree or blob object ID;
+vendored files separately use SHA-256. No fetched files are committed.
 
 - `commit` must be on Kuki-Labu `main` (CI and the deploy check this).
 - `androidVersion` is the newest Android release tag at or before `commit`. About shows it: "Matches
@@ -61,9 +65,11 @@ commit and nothing else.
 | Why | small text; a bump shows every change in the PR diff; the app build needs them offline | may carry phrases from the hymns (fixture pins), large binaries, or code this repo only runs |
 | Checked by | SHA-256 in the lock, offline, on every CI run | tree SHA / SHA-256 in the lock after each fetch |
 
-`npm run upstream:fetch` downloads the fetched set for the locked commit (a shallow, sparse `git`
-fetch of the public repo; no token). Local development runs it once; CI runs it in every job that
-needs it.
+`npm run upstream:fetch` fetches the locked commit from the public repo (a blob-filtered,
+sparse Git checkout, no token). It checks main ancestry, the Android version, Git object IDs,
+fetched working-tree changes, and every vendored file against the source. `npm run upstream:check`
+checks the lock and vendored SHA-256 hashes offline. CI runs both checks; local development can
+run the fetch when it needs the fixture. The fetched checkout lives at `.upstream/android/`.
 
 ## 4. Shared test vectors
 
@@ -152,8 +158,10 @@ Each vector file covers one Android domain file. Android writes it; this repo re
 `npm run upstream:sync -- --to <sha-or-tag>`:
 1. fetches the watched paths at that commit;
 2. rewrites `upstream/` and the lock (hashes, `androidVersion`, `syncedAt`);
-3. regenerates `src/strings.gen.ts` and, if TTF hashes changed, `public/fonts/`;
-4. prints the bump summary of §5.1.
+3. verifies and reports the pin and the number of vendored files.
+
+The strings and font generators and the detailed bump summary are later-phase work; the initial
+sync does not generate them. Review each bump and run the compatibility tests before merging.
 
 ### 5.3 Rules for a bump PR
 

@@ -1,0 +1,10 @@
+{
+  "name": "kuki-labu-ios",
+  "private": true,
+  "scripts": {
+    "upstream:check": "node tools/upstream-sync.mjs --check",
+    "upstream:fetch": "node tools/upstream-sync.mjs --fetch",
+    "upstream:sync": "node tools/upstream-sync.mjs",
+    "check": "npm run upstream:check && node --test tests/*.test.mjs"
+  }
+}

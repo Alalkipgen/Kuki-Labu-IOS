@@ -71,8 +71,15 @@ Kuki Baptist Convention; do not extract it.
 
 ## Build from source
 
-Coming in Phase 1 (Node 24, `npm ci`, `npm run upstream:fetch`, `npm run dev`). Development and CI use
-a synthetic fixture and a throw-away key; no secret is needed.
+The app scaffold arrives in Phase 1. For the current upstream sync (Node 24 and Git):
+
+```sh
+npm run check
+npm run upstream:fetch
+```
+
+This fetches the synthetic fixture into gitignored `.upstream/`; no secret is needed. See
+[docs/UPSTREAM.md](docs/UPSTREAM.md) for the pin and bump procedure.
 
 ## Licence
 
