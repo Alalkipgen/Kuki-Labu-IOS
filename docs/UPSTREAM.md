@@ -270,3 +270,9 @@ distance and vocabulary tie ordering. The search UI is not built yet.
 
 The pinned `history-days.json` runs against `src/domain/historyDays.ts`, covering inclusive
 day boundaries, stable group order and book-number identities. The history UI is not built yet.
+
+
+### Reading format vectors
+
+The pinned `reading-format.json` runs against `src/domain/readingFormat.ts`, covering Android
+Float32 spacing and text-size parsing. Settings UI is not built yet.

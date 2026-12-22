@@ -172,3 +172,6 @@ cites a decision only after naming the feature.
 
 - **History days (W-30, 2026-12-22).** History grouping uses Android day boundaries and stable
   ordering, retaining book-number identity. The synced history vectors remain mandatory.
+
+- **Reading format (W-31, 2026-12-22).** Spacing and text-size parsing follow Android Float32
+  rounding and Kotlin integer rules. The synced reading-format vectors remain mandatory.
