@@ -301,9 +301,36 @@ cites a decision only after naming the feature.
   starts after the app has been closed. Until screens exist, `src/main.ts` reports boot state as
   data attributes on `<html>`.
 
-- **Web manifest and icon (W-63, 2026-12-22).** The owner split the static manifest and icon out of
-  the web-channel work so the install guide can rely on a standalone app. The icon is Android's
-  default launcher artwork (the Lyre), pinned in `upstream.lock.json` and copied at build time;
-  one 512 px PNG serves the manifest and `apple-touch-icon`. Launch colours are Android's splash
-  sky. Deploy, headers, robots, keys and publishing stay with web-channel, blocked until the owner
-  approves.
+- **UI strings check (W-62, 2026-12-22).** All reader-visible and spoken text in `src/ui/` comes
+  from `src/strings.gen.ts`. `tools/audit-ui-strings.mjs` replaces the placeholder gate; it runs in
+  `npm run check`, and the phase audit requires it once `src/ui/` exists or at phase 3.
+
+- **Production search gate (W-64, 2026-12-22).** The golden set is checked on the real screen, not
+  only the domain index. The WebKit spec and fixture setup are gate files in `tools/`; the search
+  screen meets the page contract in `docs/AUDIT.md`.
+
+- **Reader repeat-mark gate (W-65, 2026-12-22).** Pills, group bars and spoken text are checked on
+  the built reader in WebKit, using the fixture's marked hymns and Android's strings.
+
+- **Update ready and theme boot (W-66, 2026-12-22).** Reload posts `SKIP_WAITING` to the waiting
+  worker and reloads when it takes over; nothing else skips waiting. The boot script reads the
+  `kl.ui_style` and `kl.theme` mirrors; the 20 styles' CSS is generated from the tokens at build.
+  Inter font files are not shipped yet; the system font stands in.
+
+- **Tab history (W-67, 2026-12-22).** A tab tap replaces the history entry and an opened screen pushes
+  one, so Back returns to the tab below; a deep link's Back opens the Library. All four tabs stay
+  mounted and scroll in their own containers. Tab icons are Android's default pack paths.
+
+- **Install guide and in-app gate (W-68, 2026-12-22).** Steps vary by browser, read from the user
+  agent in `platform/env.ts`; they use text and line icons, not screenshots. The welcome screen and
+  first download wait for the web signing public key (Phase 2 item 8) and a download network gate.
+
+- **Library (W-69, 2026-12-22).** `state/corpus.svelte.ts` holds the loaded hymns and `state/library.ts`
+  turns them into rows with the shared domain rules, so screens never read storage. Book order, both
+  sorts and the book bar follow Android; each book and order keeps its own scroll place (Android D-41).
+  Hymn of the Day stays off until its setting arrives with the style customizer.
+
+- **Number keypad (W-70, 2026-12-22).** The Library's # button opens Android's Go to hymn number
+  sheet as a modal `<dialog>` with its own keys, so the iOS keyboard never opens. Swiping changes the
+  book and keeps the number; holding delete clears it. Android's key lean and haptics are left out.
+  The reader's number opens the same sheet once the reader is built.

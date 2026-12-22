@@ -6,7 +6,14 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
-- Home Screen: added to the Home Screen, Kuki Labu has its Android icon and opens as its own app.
+- Number keypad: tap # in Library, type a number, check the title and open it.
+- Library: each book's hymns by number or A–Z, with a book switcher; the hymn page is not built yet.
+- Install guide: a browser tab shows how to add Kuki Labu to the Home Screen.
+- In-app browsers: they now ask to open the link in Safari, with Copy link.
+- App: Library, Search, Saved and Settings tabs, each keeping its place; Search, Saved and Settings are still empty.
+- App: screens use Android's 20 styles, and "Update ready" with Reload appears when a new version has arrived.
+- Phase 3 verification: the reader must show repeat marks and read them aloud in words.
+- Phase 3 verification: the search screen must show Android's golden search results.
 - Offline: the app shell is saved on the phone and starts without a connection; it has no screens yet.
 - Storage: the installed app asks the phone to keep its data.
 - App mode: the app can tell a Home Screen app, an in-app browser and a browser tab apart; the screens for them are not built yet.
