@@ -15,6 +15,7 @@ import * as noSpace from '../src/domain/noSpaceSearch.ts';
 import * as pageSwipe from '../src/domain/pageSwipe.ts';
 import * as didYouMean from '../src/domain/didYouMean.ts';
 import * as historyDays from '../src/domain/historyDays.ts';
+import * as readingFormat from '../src/domain/readingFormat.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -39,6 +40,11 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'reading-format.json': {
+    lineSpacing: ({ multiplier }) => readingFormat.lineSpacing(multiplier),
+    acceptsTextSizeInput: ({ value }) => readingFormat.acceptsTextSizeInput(value),
+    parseTextSize: ({ value, low, high }) => readingFormat.parseTextSize(value, low, high),
+  },
   'history-days.json': {
     dayOf: ({ viewedAt, today, yesterday }) => historyDays.dayOf(viewedAt, today, yesterday),
     group: ({ items, today, yesterday }) => historyDays.group(items, today, yesterday),
