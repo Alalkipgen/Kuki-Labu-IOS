@@ -5,6 +5,8 @@
     "upstream:check": "node tools/upstream-sync.mjs --check",
     "upstream:fetch": "node tools/upstream-sync.mjs --fetch",
     "upstream:sync": "node tools/upstream-sync.mjs",
-    "check": "npm run upstream:check && node --test tests/*.test.mjs"
-  }
+    "check": "npm run upstream:check && npm test",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "type": "module"
 }

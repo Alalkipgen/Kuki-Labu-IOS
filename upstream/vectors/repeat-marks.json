@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "name": "repeat-marks",
+  "source": "app/src/main/java/com/kukilabu/domain/RepeatMarks.kt",
+  "twin": "src/domain/repeatMarks.ts",
+  "generator": "SharedVectorsTest.repeatMarks",
+  "cases": [
+    {
+      "name": "plain",
+      "call": "parse",
+      "input": {
+        "line": "qux zor"
+      },
+      "expect": {
+        "pieces": [
+          {
+            "type": "words",
+            "text": "qux zor"
+          }
+        ],
+        "opensGroup": false,
+        "groupTimes": null,
+        "hasMarks": false
+      }
+    },
+    {
+      "name": "two marks and punctuation",
+      "call": "parse",
+      "input": {
+        "line": "qux (3), zor (2)."
+      },
+      "expect": {
+        "pieces": [
+          {
+            "type": "words",
+            "text": "qux"
+          },
+          {
+            "type": "repeat",
+            "times": 3
+          },
+          {
+            "type": "words",
+            "text": ", zor"
+          },
+          {
+            "type": "repeat",
+            "times": 2
+          },
+          {
+            "type": "words",
+            "text": "."
+          }
+        ],
+        "opensGroup": false,
+        "groupTimes": null,
+        "hasMarks": true
+      }
+    },
+    {
+      "name": "group opens",
+      "call": "parse",
+      "input": {
+        "line": "{qux zor"
+      },
+      "expect": {
+        "pieces": [
+          {
+            "type": "words",
+            "text": "qux zor"
+          }
+        ],
+        "opensGroup": true,
+        "groupTimes": null,
+        "hasMarks": true
+      }
+    },
+    {
+      "name": "group closes with inner mark",
+      "call": "parse",
+      "input": {
+        "line": "qux (2).} (3)"
+      },
+      "expect": {
+        "pieces": [
+          {
+            "type": "words",
+            "text": "qux"
+          },
+          {
+            "type": "repeat",
+            "times": 2
+          },
+          {
+            "type": "words",
+            "text": "."
+          }
+        ],
+        "opensGroup": false,
+        "groupTimes": 3,
+        "hasMarks": true
+      }
+    },
+    {
+      "name": "invalid mark stays text",
+      "call": "parse",
+      "input": {
+        "line": "qux(2) zor (10)"
+      },
+      "expect": {
+        "pieces": [
+          {
+            "type": "words",
+            "text": "qux(2) zor (10)"
+          }
+        ],
+        "opensGroup": false,
+        "groupTimes": null,
+        "hasMarks": false
+      }
+    },
+    {
+      "name": "empty line",
+      "call": "parse",
+      "input": {
+        "line": ""
+      },
+      "expect": {
+        "pieces": [],
+        "opensGroup": false,
+        "groupTimes": null,
+        "hasMarks": false
+      }
+    },
+    {
+      "name": "strip marks",
+      "call": "strip",
+      "input": {
+        "line": "{qux (2), zor} (3)"
+      },
+      "expect": "qux, zor"
+    },
+    {
+      "name": "group range",
+      "call": "groups",
+      "input": {
+        "lines": [
+          "qux",
+          "{zor",
+          "vim} (3)"
+        ]
+      },
+      "expect": [
+        {
+          "first": 1,
+          "last": 2,
+          "times": 3
+        }
+      ]
+    },
+    {
+      "name": "group parts and lone close",
+      "call": "groupParts",
+      "input": {
+        "lines": [
+          "qux",
+          "{zor",
+          "vim} (3)",
+          "zut} (2)"
+        ]
+      },
+      "expect": [
+        "NONE",
+        "START",
+        "END",
+        "ALONE"
+      ]
+    }
+  ]
+}

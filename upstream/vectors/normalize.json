@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "name": "normalize",
+  "source": "app/src/main/java/com/kukilabu/domain/Normalize.kt",
+  "twin": "src/domain/normalize.ts",
+  "generator": "SharedVectorsTest.normalize",
+  "cases": [
+    {
+      "name": "case and punctuation",
+      "call": "text",
+      "input": {
+        "raw": "  QUX! ZOR, 42  ",
+        "variants": {}
+      },
+      "expect": "qux zor 42"
+    },
+    {
+      "name": "apostrophe folding",
+      "call": "text",
+      "input": {
+        "raw": "Qux’zor ‘vimʼ",
+        "variants": {}
+      },
+      "expect": "qux'zor 'vim'"
+    },
+    {
+      "name": "variants longest first",
+      "call": "text",
+      "input": {
+        "raw": "ch ch c",
+        "variants": {
+          "c": "x",
+          "ch": "q"
+        }
+      },
+      "expect": "q q x"
+    },
+    {
+      "name": "spacing",
+      "call": "text",
+      "input": {
+        "raw": "qux\t\nzor   vim",
+        "variants": {}
+      },
+      "expect": "qux zor vim"
+    },
+    {
+      "name": "unicode and symbols",
+      "call": "text",
+      "input": {
+        "raw": "ÉLAN ١ ² _ 😀",
+        "variants": {}
+      },
+      "expect": "élan ١"
+    },
+    {
+      "name": "empty",
+      "call": "text",
+      "input": {
+        "raw": "!!!",
+        "variants": {}
+      },
+      "expect": ""
+    },
+    {
+      "name": "tokens",
+      "call": "tokens",
+      "input": {
+        "raw": "Qux---ZOR  42",
+        "variants": {}
+      },
+      "expect": [
+        "qux",
+        "zor",
+        "42"
+      ]
+    }
+  ]
+}
