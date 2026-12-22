@@ -1,0 +1,183 @@
+{
+  "schema": 1,
+  "name": "history-days",
+  "source": "app/src/main/java/com/kukilabu/domain/HistoryDays.kt",
+  "twin": "src/domain/historyDays.ts",
+  "generator": "SharedVectorsTest.historyDays",
+  "cases": [
+    {
+      "name": "today boundary",
+      "call": "dayOf",
+      "input": {
+        "viewedAt": 2000,
+        "today": 2000,
+        "yesterday": 1000
+      },
+      "expect": "TODAY"
+    },
+    {
+      "name": "future is today",
+      "call": "dayOf",
+      "input": {
+        "viewedAt": 3000,
+        "today": 2000,
+        "yesterday": 1000
+      },
+      "expect": "TODAY"
+    },
+    {
+      "name": "just before today",
+      "call": "dayOf",
+      "input": {
+        "viewedAt": 1999,
+        "today": 2000,
+        "yesterday": 1000
+      },
+      "expect": "YESTERDAY"
+    },
+    {
+      "name": "yesterday boundary",
+      "call": "dayOf",
+      "input": {
+        "viewedAt": 1000,
+        "today": 2000,
+        "yesterday": 1000
+      },
+      "expect": "YESTERDAY"
+    },
+    {
+      "name": "just before yesterday",
+      "call": "dayOf",
+      "input": {
+        "viewedAt": 999,
+        "today": 2000,
+        "yesterday": 1000
+      },
+      "expect": "EARLIER"
+    },
+    {
+      "name": "negative epochs",
+      "call": "dayOf",
+      "input": {
+        "viewedAt": -20,
+        "today": -10,
+        "yesterday": -30
+      },
+      "expect": "YESTERDAY"
+    },
+    {
+      "name": "empty groups omitted",
+      "call": "group",
+      "input": {
+        "items": [],
+        "today": 2000,
+        "yesterday": 1000
+      },
+      "expect": []
+    },
+    {
+      "name": "groups are ordered but items stay in input order",
+      "call": "group",
+      "input": {
+        "items": [
+          {
+            "bookId": "a",
+            "number": 1,
+            "viewedAt": 999
+          },
+          {
+            "bookId": "b",
+            "number": 1,
+            "viewedAt": 2001
+          },
+          {
+            "bookId": "a",
+            "number": 2,
+            "viewedAt": 1000
+          },
+          {
+            "bookId": "b",
+            "number": 2,
+            "viewedAt": 2100
+          }
+        ],
+        "today": 2000,
+        "yesterday": 1000
+      },
+      "expect": [
+        {
+          "day": "TODAY",
+          "items": [
+            {
+              "bookId": "b",
+              "number": 1,
+              "viewedAt": 2001
+            },
+            {
+              "bookId": "b",
+              "number": 2,
+              "viewedAt": 2100
+            }
+          ]
+        },
+        {
+          "day": "YESTERDAY",
+          "items": [
+            {
+              "bookId": "a",
+              "number": 2,
+              "viewedAt": 1000
+            }
+          ]
+        },
+        {
+          "day": "EARLIER",
+          "items": [
+            {
+              "bookId": "a",
+              "number": 1,
+              "viewedAt": 999
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "same number in distinct books",
+      "call": "group",
+      "input": {
+        "items": [
+          {
+            "bookId": "a",
+            "number": 1,
+            "viewedAt": 2001
+          },
+          {
+            "bookId": "b",
+            "number": 1,
+            "viewedAt": 2002
+          }
+        ],
+        "today": 2000,
+        "yesterday": 1000
+      },
+      "expect": [
+        {
+          "day": "TODAY",
+          "items": [
+            {
+              "bookId": "a",
+              "number": 1,
+              "viewedAt": 2001
+            },
+            {
+              "bookId": "b",
+              "number": 1,
+              "viewedAt": 2002
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -264,3 +264,9 @@ edge resistance and settling. Reader gesture wiring is not built yet.
 
 The pinned `did-you-mean.json` runs against `src/domain/didYouMean.ts`, including UTF-16 edit
 distance and vocabulary tie ordering. The search UI is not built yet.
+
+
+### History day vectors
+
+The pinned `history-days.json` runs against `src/domain/historyDays.ts`, covering inclusive
+day boundaries, stable group order and book-number identities. The history UI is not built yet.

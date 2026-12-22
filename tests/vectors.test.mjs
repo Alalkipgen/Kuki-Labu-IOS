@@ -14,6 +14,7 @@ import * as chordPro from '../src/domain/chordPro.ts';
 import * as noSpace from '../src/domain/noSpaceSearch.ts';
 import * as pageSwipe from '../src/domain/pageSwipe.ts';
 import * as didYouMean from '../src/domain/didYouMean.ts';
+import * as historyDays from '../src/domain/historyDays.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -38,6 +39,10 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'history-days.json': {
+    dayOf: ({ viewedAt, today, yesterday }) => historyDays.dayOf(viewedAt, today, yesterday),
+    group: ({ items, today, yesterday }) => historyDays.group(items, today, yesterday),
+  },
   'did-you-mean.json': {
     suggest: ({ query, vocabulary, variants }) => didYouMean.suggest(query, new Set(vocabulary), variants),
     editDistance: ({ a, b }) => didYouMean.editDistance(a, b),
