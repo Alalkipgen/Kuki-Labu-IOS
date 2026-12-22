@@ -96,12 +96,16 @@ try {
   checkSources();
   const jars = await jarFiles();
   const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin/java') : 'java';
+  const version = spawnSync(java, ['-version'], { encoding: 'utf8' });
+  if (version.status !== 0 || !/version "17(?:[."])/.test(version.stderr + version.stdout)) {
+    throw new Error('Android backup compatibility requires Java 17');
+  }
   const cp = jars.join(delimiter);
   const plugin = jars.find((path) => path.includes('serialization-compiler-plugin'));
   if (!plugin) throw new Error('Missing Kotlin serialization compiler');
   rmSync(classes, { recursive: true, force: true }); mkdirSync(classes, { recursive: true });
   execFileSync(java, ['-cp', cp, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', `-Xplugin=${plugin}`,
-    '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt'), join(root, 'tests/kotlin/JsonBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
+    '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt'), join(root, 'tests/kotlin/JsonBridge.kt'), join(root, 'tests/kotlin/HexFloatBridge.kt'), join(root, 'tests/kotlin/DoubleStringBridge.kt'), join(root, 'tests/kotlin/BackupBatchBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
   const run = (input) => execFileSync(java, ['-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 10 * 1024 * 1024 });
   const input = JSON.stringify({ app: 'kuki-labu', format: 1, favourites: [{ book: 'synthetic', number: 3 }] });
   const output = run(input); const parsed = JSON.parse(output);
@@ -148,6 +152,54 @@ try {
     try { actual = [true, project(parseKotlinJson(input))]; } catch { actual = [false]; }
     if (JSON.stringify(actual) !== JSON.stringify(expectedJson[index])) throw new Error(`Kotlin JSON lexer mismatch at synthetic case ${index}`);
   }
+  // Backup hexadecimal parsing: compare raw binary64 bits with Java, including long tails.
+  const { javaHexFloat } = await import('../src/domain/javaHexFloat.ts');
+  const hexValues = ['0x.8p3', '0x1p-1075', '0x1.0000000000001p-1075', '-0x1p-1075',
+    '0x1.fffffffffffff8p1023', '0x1p99999999999999999999', '0x.p2'];
+  let state = 0x49815274;
+  const random = () => { state ^= state << 13; state ^= state >>> 17; state ^= state << 5; return state >>> 0; };
+  for (let i = 0; i < 2048; i++) {
+    let digits = ''; const length = 1 + random() % 100;
+    for (let j = 0; j < length; j++) digits += (random() % 16).toString(16);
+    const point = random() % (length + 1), exponent = random() % 2301 - 1150;
+    hexValues.push(`${random() % 2 ? '-' : ''}0x${digits.slice(0, point)}.${digits.slice(point)}p${exponent}`);
+  }
+  const hexProbe = spawnSync(java, ['-cp', [classes, ...jars].join(delimiter), 'HexFloatBridgeKt'],
+    { input: hexValues.join('\n') + '\n', encoding: 'utf8', maxBuffer: 1024 * 1024 });
+  if (hexProbe.status !== 0) throw new Error('Java hexadecimal number probe failed');
+  const hexExpected = hexProbe.stdout.trim().split('\n');
+  const floatBytes = new DataView(new ArrayBuffer(8));
+  for (const [index, input] of hexValues.entries()) {
+    const value = javaHexFloat(input);
+    if (value !== null) floatBytes.setFloat64(0, value);
+    const actual = value === null ? 'invalid' : floatBytes.getBigUint64(0).toString(16).padStart(16, '0');
+    if (actual !== hexExpected[index]) throw new Error(`Java hexadecimal compatibility mismatch at synthetic case ${index}`);
+  }
+  console.log(`Backup hexadecimal parsing: ${hexValues.length} synthetic cases match Java.`);
+  // Decimal formatting: binary boundaries and deterministic random Java binary64 values.
+  const { javaDouble } = await import('../src/domain/javaDouble.ts');
+  const decimalBits = [1n, 0x7fefffffffffffffn, 0x44b52d02c7e14af6n];
+  for (let e = 1; e < 2047; e++) {
+    const power = BigInt(e) << 52n;
+    decimalBits.push(power - 1n, power, power + 1n);
+  }
+  let random64 = 0x123456789abcdefn; const mask64 = (1n << 64n) - 1n;
+  for (let i = 0; i < 4096; i++) {
+    random64 ^= (random64 << 13n) & mask64; random64 ^= random64 >> 7n;
+    random64 ^= (random64 << 17n) & mask64; random64 &= mask64;
+    decimalBits.push(i < 2048 ? (1107n << 52n) | (random64 & ((1n << 52n) - 1n)) : random64);
+  }
+  const decimalProbe = spawnSync(java, ['-cp', [classes, ...jars].join(delimiter), 'DoubleStringBridgeKt'],
+    { input: decimalBits.map((bits) => bits.toString(16)).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1024 * 1024 });
+  if (decimalProbe.status !== 0) throw new Error('Java decimal formatting probe failed');
+  const decimalExpected = decimalProbe.stdout.trim().split('\n');
+  for (const [index, bits] of decimalBits.entries()) {
+    floatBytes.setBigUint64(0, bits);
+    if (javaDouble(floatBytes.getFloat64(0)) !== decimalExpected[index]) {
+      throw new Error(`Java decimal formatting mismatch at synthetic case ${index}`);
+    }
+  }
+  console.log(`Backup decimal formatting: ${decimalBits.length} synthetic cases match Java.`);
   console.log(`Backup JSON lexer: ${jsonCases.length} synthetic cases match Kotlin JSON.`);
   console.log(`Android ordered JSON formatting: ${formatInputs.length} synthetic examples match pinned Kotlin.`);
   console.log(`Android backup integer compatibility: ${integerTokens.length * 2} synthetic cases match pinned Kotlin.`);

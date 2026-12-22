@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Backup: Android-compatible file encoding and synthetic round-trip verification are in place; the restore UI is not built yet.
 - Search: zero-average fixture lengths no longer cause a non-finite score.
 - Book order: Android-compatible ordering is in place; library UI is not built yet.
 - Search: the phrase-ranking domain core matches the fixture golden set; the search screen and remaining search features are not built yet.

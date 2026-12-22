@@ -123,10 +123,11 @@ function audit(phase, skipWebkit = false) {
   result('UI/Svelte boundary guard regression tests', uiGuard && cmd('node', ['--test', 'tests/audit-ui-ast.test.mjs']));
   if (ui) result('Full UI/Svelte semantic layer boundaries', uiGuard);
   else pending('Full UI/Svelte semantic layer boundaries', gateIntroductions.uiBoundaries);
+  if (backup) result('Android-compatible backup round trip', !!pkg.scripts?.['backup:roundtrip'] && cmd('npm', ['run', 'backup:roundtrip']), 'actual Android–web–Android and web–Android–web synthetic cases');
+  else pending('Android-compatible backup round trip', 1);
   const checks = [
     ['Same-origin-only network isolation', gateIntroductions.network, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
     ['No hardcoded UI strings', gateIntroductions.uiStrings, ui],
-    ['Android-compatible backup round trip', 1, backup],
     ['IndexedDB separation, atomicity and entry keys', 2, idb],
     ['Pack verification bypasses and negative tests', 2, manifest || pack],
     ['Robots and security headers', 2, headers],
