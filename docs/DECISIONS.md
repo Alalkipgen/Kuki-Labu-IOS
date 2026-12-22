@@ -341,3 +341,10 @@ cites a decision only after naming the feature.
   sheet as a modal `<dialog>` with its own keys, so the iOS keyboard never opens. Swiping changes the
   book and keeps the number; holding delete clears it. Android's key lean and haptics are left out.
   The reader's number opens the same sheet once the reader is built.
+
+
+- **Search gate and no-space results (W-71, 2026-12-22).** The fixture golden set covers exact
+  search hits. The production gate also checks separately vector-tested no-space matches after
+  those hits when fewer than three exact results exist. It keeps every golden hit and its order;
+  the extra expectation uses the domain no-space implementation, so its vector suite remains
+  essential independent coverage. This is a gate-only change for owner review.

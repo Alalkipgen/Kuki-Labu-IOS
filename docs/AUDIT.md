@@ -89,7 +89,9 @@ Search (`tools/audit-search-ui.spec.mjs`, W-64), for every row of `golden-search
 - Results sit in `[data-search-results]`, which sets `data-query` to the typed value together
   with the rows for that value.
 - Each result row has `data-entry="bookId/number"`; the first three, in page order, equal the
-  golden list.
+  golden exact-match list first. If it has fewer than three entries, independently vector-tested
+  no-space matches may follow, in their Android order, up to three total. The gate derives these
+  additional matches from the synthetic fixture; it does not discard or reorder golden hits.
 
 Reader (`tools/audit-reader-ui.spec.mjs`, W-65), on `/reader/:bookId/:number` for every fixture
 hymn with repeat marks:
