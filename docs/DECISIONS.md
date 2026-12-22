@@ -153,3 +153,7 @@ cites a decision only after naming the feature.
 - **Setlist sharing (W-25, 2026-12-22).** Shared files use Android's JSON format, bounded
   names, 64 KiB text limit and 500 distinct entry limit. Entries retain book and number together.
   Upstream-generated vectors are synced at the pinned commit and run without exclusions.
+
+- **ChordPro parsing (W-26, 2026-12-22).** Chord tokens, UTF-16 marker offsets, line
+  alignment and word grouping follow Android. Invalid or misaligned input is rejected rather
+  than showing chords against different text. Synced Android vectors remain mandatory.

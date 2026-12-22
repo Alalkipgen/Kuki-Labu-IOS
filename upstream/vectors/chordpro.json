@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "name": "chordpro",
+  "source": "app/src/main/java/com/kukilabu/domain/ChordPro.kt",
+  "twin": "src/domain/chordPro.ts",
+  "generator": "SharedVectorsTest.chordPro",
+  "cases": [
+    {
+      "name": "valid slash chord",
+      "call": "isChord",
+      "input": {
+        "raw": "D/F#"
+      },
+      "expect": true
+    },
+    {
+      "name": "invalid chord",
+      "call": "isChord",
+      "input": {
+        "raw": "H7"
+      },
+      "expect": false
+    },
+    {
+      "name": "valid minor key",
+      "call": "isKey",
+      "input": {
+        "raw": "F#m"
+      },
+      "expect": true
+    },
+    {
+      "name": "invalid key extension",
+      "call": "isKey",
+      "input": {
+        "raw": "C7"
+      },
+      "expect": false
+    },
+    {
+      "name": "two marks",
+      "call": "parse",
+      "input": {
+        "raw": "[C]qux [G7]zor"
+      },
+      "expect": {
+        "text": "qux zor",
+        "marks": [
+          {
+            "index": 0,
+            "chord": "C"
+          },
+          {
+            "index": 4,
+            "chord": "G7"
+          }
+        ]
+      }
+    },
+    {
+      "name": "multiple marks at position",
+      "call": "parse",
+      "input": {
+        "raw": "[C][G]qux"
+      },
+      "expect": {
+        "text": "qux",
+        "marks": [
+          {
+            "index": 0,
+            "chord": "C"
+          },
+          {
+            "index": 0,
+            "chord": "G"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unclosed mark",
+      "call": "parse",
+      "input": {
+        "raw": "qux [C"
+      },
+      "expect": null
+    },
+    {
+      "name": "closing bracket",
+      "call": "parse",
+      "input": {
+        "raw": "qux]"
+      },
+      "expect": null
+    },
+    {
+      "name": "invalid marker",
+      "call": "parse",
+      "input": {
+        "raw": "qux [no]zor"
+      },
+      "expect": null
+    },
+    {
+      "name": "unicode index uses UTF16",
+      "call": "parse",
+      "input": {
+        "raw": "😀[C]qux"
+      },
+      "expect": {
+        "text": "😀qux",
+        "marks": [
+          {
+            "index": 2,
+            "chord": "C"
+          }
+        ]
+      }
+    },
+    {
+      "name": "word pieces",
+      "call": "words",
+      "input": {
+        "raw": "q[C]ux  [G]zor"
+      },
+      "expect": [
+        [
+          {
+            "chord": null,
+            "text": "q"
+          },
+          {
+            "chord": "C",
+            "text": "ux  "
+          }
+        ],
+        [
+          {
+            "chord": "G",
+            "text": "zor"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "chord at end",
+      "call": "words",
+      "input": {
+        "raw": "qux[C]"
+      },
+      "expect": [
+        [
+          {
+            "chord": null,
+            "text": "qux"
+          },
+          {
+            "chord": "C",
+            "text": ""
+          }
+        ]
+      ]
+    },
+    {
+      "name": "joined chords",
+      "call": "words",
+      "input": {
+        "raw": "[C][G]qux"
+      },
+      "expect": [
+        [
+          {
+            "chord": "C G",
+            "text": "qux"
+          }
+        ]
+      ]
+    }
+  ]
+}

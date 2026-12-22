@@ -10,6 +10,7 @@ import * as repeat from '../src/domain/repeatMarks.ts';
 import * as searchRank from '../src/domain/searchRank.ts';
 import * as backup from '../src/domain/backup.ts';
 import * as setlistShare from '../src/domain/setlistShare.ts';
+import * as chordPro from '../src/domain/chordPro.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -34,6 +35,12 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'chordpro.json': {
+    isChord: ({ raw }) => chordPro.isChord(raw),
+    isKey: ({ raw }) => chordPro.isKey(raw),
+    parse: ({ raw }) => chordPro.parse(raw),
+    words: ({ raw }) => { const line = chordPro.parse(raw); assert.ok(line); return chordPro.words(line); },
+  },
   'setlist-share.json': {
     encode: ({ name, keys }) => setlistShare.encode(name, keys),
     parse: ({ raw }) => setlistShare.parse(raw),
