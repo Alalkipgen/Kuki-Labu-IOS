@@ -226,3 +226,5 @@ The ordered JSON formatter preserves numeric lexemes and renders the four-space
 layout used by Android's JSON encoder. Synthetic Android-produced documents
 are checked against the pinned Kotlin codec in CI. This is formatting only, not
 a backup codec or an Android–web–Android interoperability test.
+
+Backup JSON lexer: the token reader is tested against the Kotlin JSON parser on synthetic cases. It is infrastructure only; Android–web backup interoperability is not yet complete.
