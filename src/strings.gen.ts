@@ -508,7 +508,9 @@ export const strings = {
   "verse_heading": "Verse heading",
   "verse_inline": "Inline",
   "verse_label": "Label",
-  "verse_number_in_line": "Number in line"
+  "verse_number_in_line": "Number in line",
+  "web_update_ready": "Update ready",
+  "web_update_reload": "Reload"
 } as const;
 
 export type StringKey = keyof typeof strings;

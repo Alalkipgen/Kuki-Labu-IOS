@@ -9,6 +9,7 @@ type Listener = (event: unknown) => void;
 let listeners: Record<string, Listener>;
 let stored: Map<string, Map<string, unknown>>;
 let claimed: boolean;
+let skipped: number;
 let added: { url: string; cache: string | undefined }[];
 let network: ReturnType<typeof vi.fn>;
 
@@ -37,6 +38,7 @@ async function start(files: string[] = SHELL) {
   vi.stubGlobal('self', {
     location: new URL('/sw.js', ORIGIN),
     clients: { claim: async () => { claimed = true; } },
+    skipWaiting: async () => { skipped++; },
     addEventListener: (type: string, listener: Listener) => { listeners[type] = listener; },
   });
   vi.stubGlobal('caches', {
@@ -72,6 +74,7 @@ describe('service worker', () => {
     stored = new Map();
     added = [];
     claimed = false;
+    skipped = 0;
     network = vi.fn(async () => { throw new TypeError('offline'); });
   });
 
@@ -90,6 +93,17 @@ describe('service worker', () => {
     await lifecycle('activate');
     expect([...stored.keys()].sort()).toEqual(['fonts-v1', 'shell-new']);
     expect(claimed).toBe(true);
+  });
+
+  it('takes over early only when the page asks', async () => {
+    await start();
+    await lifecycle('install');
+    expect(skipped).toBe(0);
+    listeners.message!({ data: null });
+    listeners.message!({ data: { type: 'OTHER' } });
+    expect(skipped).toBe(0);
+    listeners.message!({ data: { type: 'SKIP_WAITING' } });
+    expect(skipped).toBe(1);
   });
 
   it('serves every screen and the shell files offline', async () => {

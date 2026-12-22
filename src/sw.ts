@@ -11,6 +11,8 @@ interface FetchEvent extends ExtendableEvent { request: Request; respondWith(res
 interface WorkerScope {
   location: { origin: string };
   clients: { claim(): Promise<void> };
+  skipWaiting(): Promise<void>;
+  addEventListener(type: 'message', listener: (event: MessageEvent) => void): void;
   addEventListener(type: 'install' | 'activate', listener: (event: ExtendableEvent) => void): void;
   addEventListener(type: 'fetch', listener: (event: FetchEvent) => void): void;
 }
@@ -42,7 +44,12 @@ scope.addEventListener('install', (event) => {
     cache.addAll(Array.from(shell, (path) => new Request(path, { cache: 'reload' })))));
 });
 
-// No skipWaiting: a new version waits until the old one is closed, so updates are atomic.
+// No automatic skipWaiting: a new version waits until the old one is closed, or until the reader
+// taps Reload on "Update ready" (W-66), so one page never mixes two versions' files.
+scope.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') void scope.skipWaiting();
+});
+
 scope.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys()
     .then((names) => Promise.all(names.filter((name) => name.startsWith(PREFIX) && name !== CACHE)
