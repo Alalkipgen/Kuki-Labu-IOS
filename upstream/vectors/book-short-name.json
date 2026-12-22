@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "name": "book-short-name",
+  "source": "app/src/main/java/com/kukilabu/domain/BookShortName.kt",
+  "twin": "src/domain/bookShortName.ts",
+  "generator": "SharedVectorsTest.bookShortName",
+  "cases": [
+    {
+      "name": "known prefix by id",
+      "call": "of",
+      "input": {
+        "id": "HOUBUNG-x",
+        "title": "Synthetic"
+      },
+      "expect": "HBL"
+    },
+    {
+      "name": "known prefix by title",
+      "call": "of",
+      "input": {
+        "id": "other",
+        "title": "Ladeilhen sample"
+      },
+      "expect": "LDL"
+    },
+    {
+      "name": "trimmed title",
+      "call": "of",
+      "input": {
+        "id": "other",
+        "title": "  qux  "
+      },
+      "expect": "QUX"
+    },
+    {
+      "name": "empty title falls back to id",
+      "call": "of",
+      "input": {
+        "id": "zebra",
+        "title": "  "
+      },
+      "expect": "ZEB"
+    },
+    {
+      "name": "empty both",
+      "call": "of",
+      "input": {
+        "id": "",
+        "title": ""
+      },
+      "expect": ""
+    }
+  ]
+}

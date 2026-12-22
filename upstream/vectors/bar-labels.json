@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "name": "bar-labels",
+  "source": "app/src/main/java/com/kukilabu/domain/BarLabels.kt",
+  "twin": "src/domain/barLabels.ts",
+  "generator": "SharedVectorsTest.barLabels",
+  "cases": [
+    {
+      "name": "full names fit",
+      "call": "choose",
+      "input": {
+        "full": [
+          "Quxx",
+          "Zorr"
+        ],
+        "short": [
+          "Q",
+          "Z"
+        ],
+        "selectedIndex": 0,
+        "limit": 8
+      },
+      "expect": [
+        "Quxx",
+        "Zorr"
+      ]
+    },
+    {
+      "name": "selected name fits",
+      "call": "choose",
+      "input": {
+        "full": [
+          "Quxx",
+          "Zorr"
+        ],
+        "short": [
+          "Q",
+          "Z"
+        ],
+        "selectedIndex": 0,
+        "limit": 5
+      },
+      "expect": [
+        "Quxx",
+        "Z"
+      ]
+    },
+    {
+      "name": "only short names fit",
+      "call": "choose",
+      "input": {
+        "full": [
+          "Quxx",
+          "Zorr"
+        ],
+        "short": [
+          "Q",
+          "Z"
+        ],
+        "selectedIndex": 1,
+        "limit": 2
+      },
+      "expect": [
+        "Q",
+        "Z"
+      ]
+    },
+    {
+      "name": "empty list",
+      "call": "choose",
+      "input": {
+        "full": [],
+        "short": [],
+        "selectedIndex": 0,
+        "limit": 0
+      },
+      "expect": []
+    },
+    {
+      "name": "unselected index",
+      "call": "choose",
+      "input": {
+        "full": [
+          "Quxx",
+          "Zorr"
+        ],
+        "short": [
+          "Q",
+          "Z"
+        ],
+        "selectedIndex": -1,
+        "limit": 2
+      },
+      "expect": [
+        "Q",
+        "Z"
+      ]
+    }
+  ]
+}
