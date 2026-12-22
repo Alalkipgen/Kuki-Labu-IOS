@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Final plan for this repo. Owner decisions recorded: public web edition (W-2) and the permanent origin `kuki-labu.pages.dev` (W-3). iOS floor (OD-4) decided: 15.4 (W-15). Drive sync (OD-5) is out of scope for v1 (W-17). Still open: where the link is shared (OD-7). |
-| **Upstream** | `Alalkipgen/Kuki-Labu` `main` at `d108c13` = Android **1.0.3** (data schema 2, Android decisions up to D-206). |
+| **Upstream** | `Alalkipgen/Kuki-Labu` pinned at `3e239c7` = Android **1.0.3** plus shared vectors and the web-edition decision (data schema 2). |
 | **Replaces** | Final Plan v3 (monorepo, 2026-12-22) and the owner's "iOS PWA Final Plan V2". |
 | **Date** | 2026-12-22 |
 | **Reference docs** | docs/UPSTREAM.md (Android as source of truth), docs/ARCHITECTURE.md, docs/DESIGN.md, docs/DATA.md, docs/DECISIONS.md. This plan says **what to build, in which order**; those docs say **how it works**. |
@@ -152,22 +152,23 @@ Fixture development, tests and preview checks do not wait for production keys, t
 public key or confirmation of the production origin. Fixture builds use throw-away keys only (W-16).
 
 **This repo:**
-1. `upstream-sync`: `upstream.lock.json` at `d108c13`, `tools/upstream-sync.mjs` (`--to`, `--check`,
+1. `upstream-sync`: `upstream.lock.json` initially at `d108c13`, now at `3e239c7`, `tools/upstream-sync.mjs` (`--to`, `--check`,
    fetch), `.gitignore` for `.upstream/`, a first `ci.yml` job that checks the hashes.
 2. `search` spike: a throw-away bm25 scorer over the fixture in `spikes/` (not shipped), run in CI
    against the fixture golden set. Result: parity, or a decision for sqlite-wasm.
-3. Floor-device spike: a small fixture page on a preview URL that imports in one IndexedDB
-   transaction, gunzips with the fflate fallback, and shares a pre-rendered image; tried on iOS 15.x,
-   17.x and 18.4+. Record the results in this plan; the iOS floor is already decided (W-15).
+3. Floor-device spike: a synthetic fixture page imports in one IndexedDB transaction, gunzips with
+   fflate and prepares an image before sharing. Run the build and Playwright WebKit tests in the
+   Phase 0 audit; actual iOS 15.4, 17 and 18.4+ device tests remain pre-launch (W-19).
    The test-only preview and pending real-device matrix are in `docs/FLOOR-DEVICE-SPIKE.md`.
 4. `install-guide` copy and pictures: the steps for Safari, Chrome and Edge on iOS 15–26 (docs only).
 
 **Upstream:** web edition record; shared test vectors part 1. The web channel in publish-pack and its
 public key are deferred until pre-launch (W-16).
 
-**Exit:** iOS floor decided; shared test vectors available at the pin; both spikes completed and
-written up, including their actual device results; phase audit passes. Origin, production keys and
-environments are pre-launch gates rather than Phase 0 gates (W-16).
+**Exit:** iOS floor decided; shared vectors pinned and tested; fixture search and desktop WebKit
+floor spike pass; phase audit exits 0. Actual iPhone results are a Phase 6 pre-launch gate (W-19).
+Origin, production keys and environments are also pre-launch gates rather than Phase 0 gates (W-16).
+Unicode runtime differences remain documented upstream and do not block Phases 0–5 (W-20).
 
 ### Phase 1: scaffold and domain port (2 weeks, 13 PRs + 1 upstream)
 
@@ -207,7 +208,8 @@ environments are pre-launch gates rather than Phase 0 gates (W-16).
 
 **Upstream:** theme tokens export.
 
-**Exit:** the fixture build, installed from a preview URL on an iPhone, cold-starts offline.
+**Exit:** the synthetic fixture build cold-starts offline in Playwright WebKit. An installed iPhone
+offline cold start remains a Phase 6 pre-launch test (W-19).
 
 ### Phase 3: read and find (2–3 weeks, 12 PRs + 1 upstream)
 
@@ -226,8 +228,8 @@ environments are pre-launch gates rather than Phase 0 gates (W-16).
 
 **Upstream:** real-data checks in Kuki-Labu-Data CI.
 
-**Exit:** the real golden set passes in private CI; a first real deploy to `kuki-labu.pages.dev` for
-the owner's own devices (the link is not shared yet).
+**Exit:** the synthetic fixture golden set passes and the reader flow is verified in WebKit. Real-data
+golden checks and any production deployment remain deferred until after review (W-16, W-19).
 
 ### Phase 4: user data (1.5 weeks, 7 PRs + 2 upstream)
 
@@ -241,7 +243,8 @@ the owner's own devices (the link is not shared yet).
 
 **Upstream:** lyric card layout vector; font subset check.
 
-**Exit:** Android → iPhone → Android backup round trip with every row type and setting.
+**Exit:** Android → web → Android backup round trip with every row type and setting using synthetic
+fixtures. The corresponding real-iPhone round trip remains a Phase 6 pre-launch test (W-19).
 
 ### Phase 5: polish and parity (2 weeks, 10 PRs)
 
@@ -357,7 +360,7 @@ Drive sync is out of scope for v1 (W-17); no Phase 5 sync spike is required.
 
 ## Appendix B. Sources
 
-- Android repo `Alalkipgen/Kuki-Labu` at `d108c13` (1.0.3): `domain/`, `data/`, `ui/`, `tool/`,
+- Android repo `Alalkipgen/Kuki-Labu` at `3e239c7` (1.0.3 plus shared vectors): `domain/`, `data/`, `ui/`, `tool/`,
   `.github/workflows/`, `docs/` (ARCHITECTURE, DATA, DESIGN, DECISIONS to D-206), `strings.xml`,
   `fixtures/`.
 - Measurements on 2026-12-22: the real release pack (sizes and counts only; the file was deleted),

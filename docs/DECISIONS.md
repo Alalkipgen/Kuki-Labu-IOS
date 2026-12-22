@@ -115,3 +115,13 @@ cites a decision only after naming the feature.
   features not yet reached report not applicable; missing applicable verification fails closed.
   No test, security check or real-device result may be skipped, replaced with a stub or fabricated.
   Child checks retain their output, including failures; tests must not log hymn text or secrets.
+
+- **Phase 0 device gate (W-19, 2026-12-22).** The owner moved physical iPhone testing out of
+  the automated Phase 0 gate. The gate runs the floor-spike build and Playwright WebKit tests;
+  real iOS 15.4, 17 and 18.4+ device results remain mandatory before production in Phase 6.
+  Desktop WebKit and simulated sharing are not evidence of real-iPhone behavior.
+
+- **Unicode parity scope (W-20, 2026-12-22).** The owner accepted continuing Phases 0–5 with
+  Android Normalize issue #262 unresolved. The existing shared vectors and fixture tests remain
+  mandatory; passing them does not establish parity for all Unicode or on-device runtimes.
+  The upstream issue remains open and no behavior difference is concealed.
