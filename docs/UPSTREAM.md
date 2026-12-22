@@ -217,7 +217,7 @@ and verified against the pinned Kotlin implementation.
 
 The Kotlin Long lexer helper preserves Android's numeric conversion behavior,
 including 64-bit values and exponent edge cases. The Android smoke job compares
-synthetic tokens against the pinned Kotlin codec. This helper is not a backup
+synthetic tokens, including quoted and unquoted exponent edge cases, against the pinned Kotlin codec. This helper is not a backup
 codec and does not count as an Android–web–Android round-trip test.
 
 ### Backup JSON formatting
