@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { searchPhrase } from '../src/domain/searchIndex.ts';
+import { averageTrigrams, searchPhrase } from '../src/domain/searchIndex.ts';
 import { looseningTokens, lyricText, matchedLyrics, rank } from '../src/domain/searchRank.ts';
 
 const row = (bookId, number, title, first, writer, body) => ({
@@ -20,4 +20,12 @@ test('search ranking: phrase fallback uses Android trigram minimum', () => {
   const rows = [row('a', 1, 'other', 'other', '', 'qux gap zor')];
   assert.equal(searchPhrase(rows, 'qux zor').length, 1);
   assert.equal(searchPhrase(rows, 'qux ab').length, 0);
+});
+
+test('search scoring: zero average cannot produce a non-finite denominator', () => {
+  assert.equal(averageTrigrams([]), 1);
+  assert.equal(averageTrigrams([0, 0]), 1);
+  assert.equal(averageTrigrams([2, 4]), 3);
+  const rows = [row('a', 1, 'other', 'other', '', '😀😁')];
+  assert.equal(searchPhrase(rows, '😀😁').length, 1);
 });

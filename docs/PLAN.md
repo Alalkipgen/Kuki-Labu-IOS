@@ -179,7 +179,7 @@ Unicode runtime differences remain documented upstream and do not block Phases 0
 4. `normalize` with its vectors.
 5. `number-jump` with `BookOrder`, `BookShortName`, `BarLabels`.
 6. `search`: rank and fixture-checked phrase index are in place; no-space, snippet, groups and did-you-mean remain; `search.json`
-   vectors; the fixture golden set in the `compat` job.
+   vectors; the fixture golden set in the `compat` job. Search scoring uses a finite fallback for a zero average trigram count.
 7. `repeat-marks`.
 8. `chords`: ChordPro, chord sheet, chord palette.
 9. `backup`: encode, parse, counts, settings restore.
