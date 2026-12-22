@@ -1,0 +1,1040 @@
+{
+  "schema": 1,
+  "name": "manifest-policy",
+  "source": "app/src/main/java/com/kukilabu/domain/HymnDataManifest.kt",
+  "twin": "src/domain/manifestPolicy.ts",
+  "generator": "SharedVectorsTest.manifestPolicy",
+  "cases": [
+    {
+      "name": "available",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "available",
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "packUrl": "https://github.com/Alalkipgen/Kuki-Labu-hymns/releases/download/data-v2/hymns-v2-aaaaaaaa.klp"
+      }
+    },
+    {
+      "name": "already installed version",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 2,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "upToDate"
+      }
+    },
+    {
+      "name": "same content",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "upToDate"
+      }
+    },
+    {
+      "name": "needs app update",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 2
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "needsAppUpdate",
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 2
+        }
+      }
+    },
+    {
+      "name": "staging dev",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "staging",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "dev",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "staging",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "staging",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "available",
+        "manifest": {
+          "schema": 1,
+          "channel": "staging",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "dev",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "staging",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "packUrl": "https://github.com/Alalkipgen/Kuki-Labu-hymns/releases/download/staging/hymns-v2-aaaaaaaa.klp"
+      }
+    },
+    {
+      "name": "bad schema",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 2,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "unknown manifest schema 2"
+      }
+    },
+    {
+      "name": "wrong channel",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "staging",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "manifest is for the staging channel"
+      }
+    },
+    {
+      "name": "bad format",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 1,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "unknown pack format 1"
+      }
+    },
+    {
+      "name": "wrong key identifier",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "other",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "pack sealed for key fixture-id"
+      }
+    },
+    {
+      "name": "bad version",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 0,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "bad data version"
+      }
+    },
+    {
+      "name": "bad digest",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "not-a-digest",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "bad digest"
+      }
+    },
+    {
+      "name": "production dev mode",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "dev",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "a production update must be a release pack"
+      }
+    },
+    {
+      "name": "mismatched tag",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v3",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "release tag does not match the data version"
+      }
+    },
+    {
+      "name": "bad filename",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "not-a-pack",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "bad pack file name"
+      }
+    },
+    {
+      "name": "empty pack",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 0,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "bad pack size"
+      }
+    },
+    {
+      "name": "oversize pack",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 8388609,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "bad pack size"
+      }
+    },
+    {
+      "name": "no books",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "the update holds no hymns"
+      }
+    },
+    {
+      "name": "duplicate books",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            },
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "a book is listed twice"
+      }
+    },
+    {
+      "name": "bad book",
+      "call": "check",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "UPPER",
+              "title": "Sample",
+              "hymns": 1
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "channel": "prod",
+        "keyId": "fixture-id",
+        "installedDataVersion": 1,
+        "installedContentHash": null,
+        "appVersionCode": 1
+      },
+      "expect": {
+        "kind": "invalid",
+        "reason": "bad book list"
+      }
+    },
+    {
+      "name": "pack matches",
+      "call": "packProblem",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "books": [
+          {
+            "id": "alpha",
+            "hymns": 2
+          }
+        ],
+        "rights": [
+          "permission"
+        ],
+        "songCount": 2
+      },
+      "expect": null
+    },
+    {
+      "name": "pack wrong book",
+      "call": "packProblem",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "books": [
+          {
+            "id": "beta",
+            "hymns": 2
+          }
+        ],
+        "rights": [
+          "permission"
+        ],
+        "songCount": 2
+      },
+      "expect": "the pack's books differ from its manifest"
+    },
+    {
+      "name": "pack wrong count",
+      "call": "packProblem",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "books": [
+          {
+            "id": "alpha",
+            "hymns": 3
+          }
+        ],
+        "rights": [
+          "permission"
+        ],
+        "songCount": 2
+      },
+      "expect": "the pack's hymn counts differ from its manifest"
+    },
+    {
+      "name": "pack wrong song count",
+      "call": "packProblem",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "books": [
+          {
+            "id": "alpha",
+            "hymns": 2
+          }
+        ],
+        "rights": [
+          "permission"
+        ],
+        "songCount": 3
+      },
+      "expect": "the pack's song count differs from its manifest"
+    },
+    {
+      "name": "unsettled production",
+      "call": "packProblem",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "prod",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "release",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "data-v2",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "books": [
+          {
+            "id": "alpha",
+            "hymns": 2
+          }
+        ],
+        "rights": [
+          "unknown"
+        ],
+        "songCount": 2
+      },
+      "expect": "a production update holds a book whose rights are not settled"
+    },
+    {
+      "name": "unsettled staging",
+      "call": "packProblem",
+      "input": {
+        "manifest": {
+          "schema": 1,
+          "channel": "staging",
+          "packFormat": 2,
+          "keyId": "fixture-id",
+          "dataVersion": 2,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "packMode": "dev",
+          "songCount": 2,
+          "books": [
+            {
+              "id": "alpha",
+              "title": "Sample",
+              "hymns": 2
+            }
+          ],
+          "tag": "staging",
+          "file": "hymns-v2-aaaaaaaa.klp",
+          "size": 100,
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "minAppVersionCode": 1
+        },
+        "books": [
+          {
+            "id": "alpha",
+            "hymns": 2
+          }
+        ],
+        "rights": [
+          "unknown"
+        ],
+        "songCount": 2
+      },
+      "expect": null
+    },
+    {
+      "name": "URLs prod",
+      "call": "urls",
+      "input": {
+        "channel": "prod"
+      },
+      "expect": {
+        "manifest": "https://github.com/Alalkipgen/Kuki-Labu-hymns/releases/latest/download/manifest.json",
+        "signature": "https://github.com/Alalkipgen/Kuki-Labu-hymns/releases/latest/download/manifest.json.sig"
+      }
+    },
+    {
+      "name": "URLs staging",
+      "call": "urls",
+      "input": {
+        "channel": "staging"
+      },
+      "expect": {
+        "manifest": "https://github.com/Alalkipgen/Kuki-Labu-hymns/releases/download/staging/manifest.json",
+        "signature": "https://github.com/Alalkipgen/Kuki-Labu-hymns/releases/download/staging/manifest.json.sig"
+      }
+    },
+    {
+      "name": "URLs debug",
+      "call": "urls",
+      "input": {
+        "channel": "debug"
+      },
+      "expect": {
+        "manifest": null,
+        "signature": null
+      }
+    }
+  ]
+}

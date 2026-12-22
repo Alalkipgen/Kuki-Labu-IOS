@@ -220,3 +220,7 @@ cites a decision only after naming the feature.
 
 - **Settings restore (W-46, 2026-12-22).** Android-backed settings restore with typed input,
   Android reset rules and phone-first merging. Preserve original unquoted literals for typed restore.
+
+- **Hymn manifest policy (W-47, 2026-12-22).** Shared structural validation follows Android;
+  web updates additionally require a release pack, matching version tag and settled rights.
+  Signature, size and hash verification remain mandatory before any pack import (W-7).

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "Alalkipgen/Kuki-Labu",
-  "commit": "99025eb8e881032f244b919a1c65535a74ff283b",
+  "commit": "4e052a2c96405e83ac049a019280620de832f408",
   "androidVersion": "1.0.3",
   "syncedAt": "2026-12-22",
   "vendored": {
@@ -48,6 +48,10 @@
     "upstream/vectors/history-days.json": {
       "from": "fixtures/test-vectors/history-days.json",
       "sha256": "5862006927355d269fbdff161a61e416da8db0393f60a1e35b149580784cb819"
+    },
+    "upstream/vectors/manifest-policy.json": {
+      "from": "fixtures/test-vectors/manifest-policy.json",
+      "sha256": "562e6777279a65a107c591de268b8c667104aa1dbea8d741682e033b1f52c507"
     },
     "upstream/vectors/no-space-search.json": {
       "from": "fixtures/test-vectors/no-space-search.json",
