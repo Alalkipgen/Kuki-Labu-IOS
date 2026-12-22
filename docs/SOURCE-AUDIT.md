@@ -10,3 +10,11 @@ worker, implement and test a same-origin-only rule for those exact files; do not
 The check does not yet establish UI-string generation, full Svelte-aware semantic analysis, IndexedDB
 transaction safety or signature verification. The phase audit must keep those as not applicable
 until reached, then fail closed until their real verification exists.
+
+## Domain AST audit
+
+`node tools/audit-domain-ast.mjs` parses TypeScript and JavaScript domain files using the pinned
+TypeScript compiler. It rejects unparseable or unsupported files, platform globals, dynamic imports
+and calls, prototype access, normalization methods, and imports outside domain/models. It detects
+syntactic escapes that a lexical-only guard can miss. It is a conservative guard, not a proof of
+all possible program behavior; Svelte/UI semantic checking remains separate and fail-closed.
