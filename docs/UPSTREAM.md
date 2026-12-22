@@ -204,3 +204,11 @@ The pinned fetched paths include Android's `Backup.kt`, `SetlistShare.kt`, `UiVa
 source objects against the locked commit, compiles them using integrity-checked pinned Kotlin
 artifacts and round-trips synthetic JSON through the Android codec alone. It is infrastructure
 for a future Android → web → Android test, not evidence that the web codec exists or is compatible.
+
+### Ordered JSON infrastructure
+
+The ordered JSON utility preserves object key order and numeric lexemes without
+converting 64-bit integers to JavaScript numbers. It accepts strict JSON only;
+it is not the Android backup codec or an interoperability test. Android's
+additional accepted syntax and backup-specific validation remain to be ported
+and verified against the pinned Kotlin implementation.
