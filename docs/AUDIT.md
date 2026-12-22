@@ -54,3 +54,7 @@ The `backup-android` CI job compiles the pinned Android backup source and tests 
 synthetic JSON round trip. This does not run a web codec and does not satisfy the Phase 1
 Android → web → Android backup gate. That gate remains failing until the real cross-platform
 round trip is implemented and verified.
+
+Backup Android smoke failures emit a GitHub Actions error annotation with the failure's first
+line. This aids diagnosis when CI job logs require sign-in; it never changes the exit status or
+prints backup contents.

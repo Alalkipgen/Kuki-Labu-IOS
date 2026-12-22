@@ -88,6 +88,11 @@ try {
   }
   console.log('Android backup codec smoke: pinned Kotlin source, synthetic JSON, stable encode/decode. Web interoperability not yet tested.');
 } catch (error) {
-  console.error(`Android backup codec smoke failed: ${error.message.split('\n')[0]}`);
+  const message = error.message.split('\n')[0];
+  console.error(`Android backup codec smoke failed: ${message}`);
+  if (process.env.GITHUB_ACTIONS) {
+    const escaped = message.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A');
+    console.error(`::error title=Android backup codec smoke::${escaped}`);
+  }
   process.exitCode = 1;
 }
