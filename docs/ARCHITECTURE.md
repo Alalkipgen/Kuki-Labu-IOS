@@ -53,7 +53,7 @@ Rules, checked in CI by an import-graph lint:
 
 ## 3. Repository layout
 
-The string generator reads pinned Android resources plus web-only XML, excludes listed Android-only resources, and checks generated TypeScript byte-for-byte. The scaffold builds the existing normalization module as a toolchain check. It is not yet an app shell; code arrives phase by phase (docs/PLAN.md).
+The string generator reads pinned Android resources plus web-only XML, excludes listed Android-only resources, and checks generated TypeScript byte-for-byte. The app shell boots without screens so far; code arrives phase by phase (docs/PLAN.md).
 
 ```
 Kuki-Labu-IOS/
@@ -64,6 +64,8 @@ Kuki-Labu-IOS/
 ├── .upstream/                 gitignored: fetched fixture, golden set, font TTFs, data tools
 ├── strings/web.xml            web-only UI strings, Android XML format
 ├── index.html                 iOS meta tags, manifest link, hashed inline theme-boot script
+├── vite.config.ts             app build; vite.sw.config.ts builds dist/sw.js after it
+├── playwright.config.ts       the offline reload in e2e/, on the built app
 ├── public/                    manifest.webmanifest, icons, _headers, _redirects, robots.txt, fonts/*.woff2
 ├── src/
 │   ├── models/                hymn.ts, user.ts, settings.ts, pack.ts, backup.ts
@@ -187,14 +189,18 @@ FTS5 table definition, loaded lazily (decision needed first).
 
 ## 9. Service worker and offline
 
-- Hand-written `src/sw.ts` (about 150 lines). Precache from the Vite manifest: `index.html`, hashed
-  JS and CSS, icons, the web manifest and the default font's four weights. Cache `shell-<buildHash>`.
-- Hashed assets: cache-first. `index.html`: from cache, revalidated in the background.
-- **Atomic app updates:** a new worker precaches everything, then waits. The app shows "Update
-  ready" with Reload; no `skipWaiting()` mid-session. Old caches are deleted on activate.
-  Registered with `updateViaCache: 'none'`; checked when the app becomes visible, at most every
-  6 hours.
-- **Never caches `/pack/*`.** Fonts chosen later go to a `fonts-v<n>` runtime cache.
+- Hand-written `src/sw.ts`, a classic script. It precaches the document (as `/`) and the hashed
+  JS and CSS listed by `vite.sw.config.ts`; icons, the web manifest and the default font's four
+  weights join the list when they exist. Cache `shell-<buildHash>`.
+- Cache-first for listed files only; every navigation gets `/`. Nothing is added at run time and
+  nothing is revalidated in place, so one version's document and assets always match.
+- **Atomic app updates:** a new worker precaches everything, then waits; no `skipWaiting()`
+  mid-session. Old `shell-*` caches are deleted on activate. Registered with
+  `updateViaCache: 'none'`; checked when the app becomes visible, at most every 6 hours.
+  `platform/swRegister.ts` reports a waiting version; the "Update ready" prompt with Reload is
+  Phase 3 (W-61).
+- **Never answers or caches `/pack/*`**, in any letter case or percent-encoding. Fonts chosen later
+  go to a `fonts-v<n>` runtime cache.
 
 ## 10. Startup and failure behaviour
 
