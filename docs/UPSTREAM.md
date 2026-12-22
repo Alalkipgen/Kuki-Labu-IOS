@@ -233,3 +233,9 @@ Backup JSON lexer: the token reader is tested against the Kotlin JSON parser on 
 ### Backup codec round trip
 
 The pinned Android backup vectors drive the codec tests. The Android–web–Android and web–Android–web synthetic round-trip harness compiles the pinned Kotlin codec. Java 17 decimal and hexadecimal numeric behavior is checked against Java; the round-trip also checks invalid inputs and a synthetic differential set. Phase 1 remains incomplete until all planned ports and pinned vectors pass the phase audit.
+
+
+### Setlist share vectors
+
+The pinned `setlist-share.json` runs against `src/domain/setlistShare.ts`, including byte-exact
+encoding, cleanup and invalid-input cases. Import and share UI are not built yet.

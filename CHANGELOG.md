@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Setlist share: Android-compatible file encoding and import validation are in place; sharing UI is not built yet.
 - Backup: Android-compatible file encoding and synthetic round-trip verification are in place; the restore UI is not built yet.
 - Search: zero-average fixture lengths no longer cause a non-finite score.
 - Book order: Android-compatible ordering is in place; library UI is not built yet.

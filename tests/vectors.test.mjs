@@ -9,6 +9,7 @@ import * as bookOrder from '../src/domain/bookOrder.ts';
 import * as repeat from '../src/domain/repeatMarks.ts';
 import * as searchRank from '../src/domain/searchRank.ts';
 import * as backup from '../src/domain/backup.ts';
+import * as setlistShare from '../src/domain/setlistShare.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -33,6 +34,10 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'setlist-share.json': {
+    encode: ({ name, keys }) => setlistShare.encode(name, keys),
+    parse: ({ raw }) => setlistShare.parse(raw),
+  },
   'backup.json': {
     encode: ({ contents }) => backup.encode(backupContents(contents)),
     parse: ({ raw }) => {
