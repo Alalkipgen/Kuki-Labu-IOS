@@ -35,3 +35,15 @@ Phase 2.
 `npm run strings:check` regenerates in memory from the pinned Android XML, the web XML and the
 Android-only exclusion list, then compares exact bytes with `src/strings.gen.ts`. The check is
 separate from UI-literal auditing, which remains required once UI files appear.
+
+## Phase gates and local WebKit
+
+Phase 1 requires domain fixture search and the Android backup round trip. Phase 2 introduces
+network isolation; Phase 3 introduces production search and UI boundaries and text checks.
+If a later feature appears early, its unfinished verification still fails closed. These gate
+positions do not implement or waive any missing test.
+
+On local Amazon Linux only, `--skip-local-webkit` reports WebKit as skipped, not passed; the
+flag is rejected in GitHub Actions and other CI. The Ubuntu `floor-spike` job must run real
+WebKit on every PR and on main, without that flag. A local result with the flag is not a
+substitute for CI. Physical iPhone testing remains a pre-launch requirement.

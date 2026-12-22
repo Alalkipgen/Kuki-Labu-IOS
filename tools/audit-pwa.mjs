@@ -8,9 +8,17 @@ import { scanSource } from './audit-source.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export function parsePhase(args) {
-  if (args.length !== 2 || args[0] !== '--phase' || !/^[0-6]$/.test(args[1])) throw new Error('Usage: node tools/audit-pwa.mjs --phase <0..6>');
+  if (![2, 3].includes(args.length) || args[0] !== '--phase' || !/^[0-6]$/.test(args[1]) || (args.length === 3 && args[2] !== '--skip-local-webkit')) throw new Error('Usage: node tools/audit-pwa.mjs --phase <0..6> [--skip-local-webkit]');
   return Number(args[1]);
 }
+export function localWebkitSkip(args, env, osRelease) {
+  if (args.length !== 3) return false;
+  if (env.CI || env.GITHUB_ACTIONS || !/^ID=["']?amzn["']?$/m.test(osRelease)) {
+    throw new Error('WebKit skip is allowed only on local Amazon Linux, never in CI');
+  }
+  return true;
+}
+export const gateIntroductions = Object.freeze({ productionSearch: 3, network: 2, uiStrings: 3, uiBoundaries: 3 });
 export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
 }
@@ -35,7 +43,7 @@ function sourceFiles(dir) {
     return /\.(?:[cm]?[jt]sx?|svelte)$/i.test(entry.name) ? [path] : [];
   });
 }
-function audit(phase) {
+function audit(phase, skipWebkit = false) {
   let failures = 0;
   function result(name, ok, info = '') {
     console.log(`${ok ? 'PASS' : 'FAIL'}: ${name}${info ? ` — ${info}` : ''}`);
@@ -57,9 +65,12 @@ function audit(phase) {
   result('All vendored vectors tested', !!pkg.scripts?.test && existsSync(join(root, 'tests/vectors.test.mjs')) && cmd('node', ['--test', 'tests/vectors.test.mjs']) && cmd('npm', ['test']), 'runner and npm test must both pass');
   result('Tracked-file path and credential-pattern scan', cmd('node', ['tools/scan-tracked.mjs']), 'pattern-based; not proof of absence');
   result('Search spike fixture and SQLite top-3', !!pkg.scripts?.['spike:search'] && cmd('npm', ['run', 'spike:search']));
-  const floorBuild = cmd('npm', ['--prefix', 'spikes/floor', 'run', 'build'], floorEnvironment(process.env));
-  const floorTest = cmd('npm', ['--prefix', 'spikes/floor', 'test'], floorEnvironment(process.env));
-  result('Floor spike: desktop WebKit build and tests', floorBuild && floorTest, 'physical iPhone testing remains pre-launch');
+  if (skipWebkit) console.log('SKIPPED: Floor spike: desktop WebKit — local only; CI WebKit remains mandatory');
+  else {
+    const floorBuild = cmd('npm', ['--prefix', 'spikes/floor', 'run', 'build'], floorEnvironment(process.env));
+    const floorTest = cmd('npm', ['--prefix', 'spikes/floor', 'test'], floorEnvironment(process.env));
+    result('Floor spike: desktop WebKit build and tests', floorBuild && floorTest, 'physical iPhone testing remains pre-launch');
+  }
   const sourceIssues = scanSource(root);
   for (const issue of sourceIssues) console.error(`FAIL: ${issue.path} — ${issue.rule}`);
   result('Present source: conservative lexical safety guards', sourceIssues.length === 0, 'not full semantic verification');
@@ -82,14 +93,14 @@ function audit(phase) {
   else pending('Toolchain build', 1);
   if (search) result('Search domain fixture: Android top-3', !!pkg.scripts?.['search:fixture'] && cmd('npm', ['run', 'search:fixture']), 'phrase index; remaining search features tracked separately');
   else pending('Search domain fixture: Android top-3', 1);
-  pending('Production fixture search: Android top-3', 1, appShell);
+  pending('Production fixture search: Android top-3', gateIntroductions.productionSearch, containsPath(/\/ui\/.*search[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i));
   const uiGuard = cmd('node', ['tools/audit-ui-ast.mjs']);
   result('UI/Svelte boundary guard regression tests', uiGuard && cmd('node', ['--test', 'tests/audit-ui-ast.test.mjs']));
   if (ui) result('Full UI/Svelte semantic layer boundaries', uiGuard);
-  else console.log('not applicable yet: Full UI/Svelte semantic layer boundaries — no UI source');
+  else pending('Full UI/Svelte semantic layer boundaries', gateIntroductions.uiBoundaries);
   const checks = [
-    ['Same-origin-only network isolation', 1, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
-    ['No hardcoded UI strings', 1, ui],
+    ['Same-origin-only network isolation', gateIntroductions.network, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
+    ['No hardcoded UI strings', gateIntroductions.uiStrings, ui],
     ['Android-compatible backup round trip', 1, backup],
     ['IndexedDB separation, atomicity and entry keys', 2, idb],
     ['Pack verification bypasses and negative tests', 2, manifest || pack],
@@ -101,10 +112,15 @@ function audit(phase) {
     ['Lyric card repeat marks and pre-rendered sharing', 5, lyricCard],
   ];
   for (const [name, introduced, exists] of checks) pending(name, introduced, exists);
-  console.log(`Phase ${phase}: ${failures ? `FAIL (${failures} checks)` : 'PASS'}`);
+  console.log(`Phase ${phase}: ${failures ? `FAIL (${failures} checks)` : 'PASS'}${skipWebkit ? ' (local WebKit skipped; CI required)' : ''}`);
   return failures ? 1 : 0;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  try { process.exitCode = audit(parsePhase(process.argv.slice(2))); }
+  try {
+    const args = process.argv.slice(2);
+    const phase = parsePhase(args);
+    const osRelease = args.length === 3 ? readFileSync('/etc/os-release', 'utf8') : '';
+    process.exitCode = audit(phase, localWebkitSkip(args, process.env, osRelease));
+  }
   catch (error) { console.error(`Phase audit failed: ${error.message.split('\n')[0]}`); process.exitCode = 1; }
 }
