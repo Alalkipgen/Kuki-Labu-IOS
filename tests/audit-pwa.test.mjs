@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { floorEnvironment, gateIntroductions, localWebkitSkip, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors } from '../tools/audit-pwa.mjs';
+import { floorEnvironment, gateIntroductions, localWebkitSkip, matchesSourcePath, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors } from '../tools/audit-pwa.mjs';
 
 test('phase audit requires an exact phase argument', () => {
   for (let i = 0; i <= 6; i++) assert.equal(parsePhase(['--phase', String(i)]), i);
@@ -66,5 +66,17 @@ test('phase one requires each chord and manifest vector pin', () => {
   for (const name of ['chord-sheet.json', 'chord-palette.json', 'manifest-policy.json']) {
     const missing = { ...vendored }; delete missing[`upstream/vectors/${name}`];
     assert.deepEqual(missingPhaseOne(() => true, { vendored: missing }), [`upstream/vectors/${name}`]);
+  }
+});
+
+// Source path matching: a parent directory named data must not activate pack checks.
+test('phase audit identifies features relative to the repository', () => {
+  const manifest = /\/data\/.*manifest[^/]*\.[cm]?[jt]sx?$/i;
+  const pack = /\/data\/.*(?:pack|sealed)[^/]*\.[cm]?[jt]sx?$/i;
+  for (const root of ['/data/ios/project', '/tmp/data/project', '/home/runner/work/project']) {
+    assert.equal(matchesSourcePath(root, `${root}/src/domain/hymnDataManifest.ts`, manifest), false);
+    assert.equal(matchesSourcePath(root, `${root}/src/data/releaseManifest.ts`, manifest), true);
+    assert.equal(matchesSourcePath(root, `${root}/src/domain/backup.ts`, pack), false);
+    assert.equal(matchesSourcePath(root, `${root}/src/data/sealedPack.ts`, pack), true);
   }
 });

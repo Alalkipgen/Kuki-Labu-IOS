@@ -230,3 +230,6 @@ cites a decision only after naming the feature.
 
 - **Chord sheet (W-49, 2026-12-22).** Chord sheet parsing, editing and repeat-marker rebasing
   follow Android, including Unicode word boundaries. Synced chord-sheet vectors remain mandatory.
+
+- **Phase audit source paths (W-50, 2026-12-22).** Feature detection uses repository-relative
+  paths, preventing a parent directory from activating future gates. Existing checks stay mandatory.
