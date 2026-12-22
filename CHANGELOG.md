@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Settings model: Android backup keys and default values are represented; settings UI is not built yet.
 - Entry rows: Android-compatible composite-key resolution is in place; the library UI is not built yet.
 - Solfa line: Android-compatible notation and display rules are in place; the reader UI is not built yet.
 - Share text: Android-compatible section and chorus formatting is in place; share UI is not built yet.
