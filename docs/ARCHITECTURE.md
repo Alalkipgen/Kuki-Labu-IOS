@@ -214,7 +214,7 @@ FTS5 table definition, loaded lazily (decision needed first).
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` → `check` | every PR and push | `npm ci`; upstream hashes (offline); regenerate strings and fail on a diff; import-graph lint; `svelte-check`; vitest (domain, vectors, data layer on `fake-indexeddb`, theme contrast); `vite build` of the fixture app; budgets |
-| `ci.yml` → `compat` | every PR and push | `npm run upstream:fetch`; build the fixture pack with Android's `pack_data.py`; seal with `PackSeal.java` and open with `packOpen.ts`, and the reverse with `tools/seal.mjs`, each with a throw-away key; the fixture golden set must give Android's exact top-3 |
+| `ci.yml` → `compat` | every PR and push | `npm run upstream:fetch`; build the fixture pack with Android's `pack_data.py`; seal with `PackSeal.java` and open with `packOpen.ts`, and the reverse with `tools/seal.mjs`, each with a throw-away key; the fixture golden set must give Android's exact top-3; the fixture build data (`tools/fixture-pack.mjs`) must import |
 | `ci.yml` → `e2e` | every PR and push | Playwright **WebKit** on the fixture build: boot, open a hymn, search, favourite, setlist, backup save and restore, offline reload |
 | `upstream-watch.yml` | weekly, on demand | docs/UPSTREAM.md §5 |
 | `preview.yml` | on demand, environment `preview` | the fixture build to a Cloudflare preview URL (a different origin from production) |
