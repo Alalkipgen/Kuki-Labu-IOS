@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Phase 3 verification: the reader must show repeat marks and read them aloud in words.
 - Phase 3 verification: the search screen must show Android's golden search results.
 - Offline: the app shell is saved on the phone and starts without a connection; it has no screens yet.
 - Storage: the installed app asks the phone to keep its data.

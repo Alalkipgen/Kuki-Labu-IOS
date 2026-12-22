@@ -90,3 +90,14 @@ Search (`tools/audit-search-ui.spec.mjs`, W-64), for every row of `golden-search
   with the rows for that value.
 - Each result row has `data-entry="bookId/number"`; the first three, in page order, equal the
   golden list.
+
+Reader (`tools/audit-reader-ui.spec.mjs`, W-65), on `/reader/:bookId/:number` for every fixture
+hymn with repeat marks:
+
+- Each lyric line is an element with `data-line` set to the source line, marks included.
+- A marked line draws words and `×n` pills (`[data-repeat]`) inside `[data-shown]`, which is
+  `aria-hidden="true"`; outside it, the line's readable text is `repeatMarks.spoken()` with the
+  `reader_repeat_*` strings. A plain line reads as its own text.
+- A line in a repeated group has `data-group-part` (`START`, `MIDDLE`, `END` or `ALONE`) and a
+  visible `[data-repeat-bar]` that is `aria-hidden="true"`.
+
