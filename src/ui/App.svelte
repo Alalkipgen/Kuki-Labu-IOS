@@ -1,0 +1,108 @@
+<script lang="ts">
+  // The app frame: the four tabs stay mounted, so each keeps its place; the reader opens over them.
+  // A browser tab shows the install guide and an in-app browser the "Open in Safari" screen
+  // (docs/DESIGN.md §8). Screens arrive item by item (docs/PLAN.md Phase 3).
+  import { app } from '../state/app.svelte.ts';
+  import { router } from '../state/router.svelte.ts';
+  import { TABS, type Tab } from '../state/routes.ts';
+  import { strings } from '../strings.gen.ts';
+  import PushedScreen from './components/PushedScreen.svelte';
+  import TabBar from './components/TabBar.svelte';
+  import UpdatePrompt from './components/UpdatePrompt.svelte';
+  import InAppBrowserGate from './screens/InAppBrowserGate.svelte';
+  import InstallGuide from './screens/InstallGuide.svelte';
+  import Library from './screens/Library.svelte';
+
+  // Tabs whose screens are not built yet show their title.
+  const titles: Record<Exclude<Tab, 'library'>, string> = {
+    search: strings.tab_search,
+    saved: strings.tab_saved,
+    settings: strings.tab_settings,
+  };
+  const covered = $derived(router.route.screen === 'reader');
+</script>
+
+{#if app.mode === 'browser'}
+  <InstallGuide />
+{:else if app.mode === 'inApp'}
+  <InAppBrowserGate />
+{:else}
+  <div class="frame">
+    <div class={['home', { covered }]}>
+      <div class="tabs">
+        {#each TABS as tab (tab)}
+          <main class={['tab', { active: router.tab === tab }]}>
+            {#if tab === 'library'}
+              <Library />
+            {:else}
+              <div class="title"><h1>{titles[tab]}</h1></div>
+            {/if}
+          </main>
+        {/each}
+      </div>
+      <TabBar />
+    </div>
+    {#if router.route.screen === 'reader'}
+      <PushedScreen onback={() => router.back()} />
+    {/if}
+  </div>
+{/if}
+
+{#if app.updateReady}
+  <UpdatePrompt onreload={() => app.applyUpdate()} />
+{/if}
+
+<style>
+  .frame {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+  .home {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Hidden while the reader covers it, and only after the slide has finished. */
+  .covered {
+    visibility: hidden;
+    transition: visibility 0s 300ms;
+  }
+  .tabs {
+    position: relative;
+    flex: 1;
+  }
+  .tab {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    visibility: hidden;
+    opacity: 0;
+  }
+  .tab.active {
+    visibility: visible;
+    opacity: 1;
+  }
+  .title {
+    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) 16px
+      calc(env(safe-area-inset-left) + 16px);
+  }
+  h1 {
+    margin: 0;
+    font-size: 28px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tab {
+      transition: opacity 150ms, visibility 0s 150ms;
+    }
+    .tab.active {
+      transition: opacity 150ms;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .covered {
+      transition: none;
+    }
+  }
+</style>

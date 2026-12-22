@@ -1,6 +1,6 @@
 // Environment detection (docs/DESIGN.md §8). User agents are shortened real shapes.
 import { describe, expect, it } from 'vitest';
-import { detectDisplayMode, type EnvSource } from '../../src/platform/env.ts';
+import { detectBrowser, detectDisplayMode, type EnvSource } from '../../src/platform/env.ts';
 
 const WEBKIT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
 const SAFARI = `${WEBKIT} Version/17.0 Mobile/15E148 Safari/604.1`;
@@ -42,5 +42,17 @@ describe('environment detection', () => {
 
   it('falls back to a browser tab when nothing is known', () => {
     expect(detectDisplayMode({})).toBe('browser');
+  });
+});
+
+describe('browser detection for the install steps', () => {
+  it.each([
+    ['safari', SAFARI],
+    ['chrome', `${WEBKIT} CriOS/120.0 Mobile/15E148 Safari/604.1`],
+    ['edge', `${WEBKIT} EdgiOS/120.0 Mobile/15E148 Safari/605.1.15`],
+    ['firefox', `${WEBKIT} FxiOS/121.0 Mobile/15E148 Safari/605.1.15`],
+    ['safari', ''],
+  ] as const)('recognizes %s', (browser, userAgent) => {
+    expect(detectBrowser(source(userAgent))).toBe(browser);
   });
 });

@@ -22,7 +22,11 @@ test('the app boots offline with the installed fixture hymns', async ({ page, co
   expect(rows.search.length).toBeGreaterThan(0);
   const html = page.locator('html');
 
+  // The Home Screen app; a browser tab gets the install guide.
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { configurable: true, get: () => true }));
   await page.goto('/');
+  await expect(html).toHaveAttribute('data-style', 'LIQUID_GLASS');
+  await expect(page.getByRole('heading', { level: 1, name: 'Kuki Labu' })).toBeVisible();
   await expect(html).toHaveAttribute('data-boot', 'ready');
   await expect(html).toHaveAttribute('data-hymns', '0');
   // The download screen does not exist yet, so the test installs the rows itself.
@@ -49,6 +53,7 @@ test('the app boots offline with the installed fixture hymns', async ({ page, co
   await context.setOffline(true);
   const reload = await page.reload();
   expect(reload?.fromServiceWorker()).toBe(true);
+  await expect(page.getByRole('heading', { level: 1, name: 'Kuki Labu' })).toBeVisible();
   await expect(html).toHaveAttribute('data-boot', 'ready');
   await expect(html).toHaveAttribute('data-hymns', hymns);
 

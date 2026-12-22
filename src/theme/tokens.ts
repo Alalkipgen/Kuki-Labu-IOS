@@ -14,6 +14,10 @@ export const parseThemeChoice = (stored: string | null | undefined): ThemeChoice
   THEME_CHOICES.find((name) => name === stored) ?? 'SYSTEM';
 
 // DYNAMIC comes from the Android wallpaper: unavailable here, drawn as SYSTEM, kept for backups.
+// The look is mirrored here for the first paint only (the inline boot script in index.html);
+// IndexedDB stays the truth (docs/ARCHITECTURE.md §6).
+export const LOOK_STORAGE_KEYS = Object.freeze({ style: 'kl.ui_style', theme: 'kl.theme' });
+
 export const isThemeAvailable = (theme: ThemeChoice): boolean => theme !== 'DYNAMIC';
 
 // Android's baseStyleFor gives a style the same tokens for every theme and either system mode.

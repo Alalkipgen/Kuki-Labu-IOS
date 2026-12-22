@@ -35,6 +35,15 @@ size result covers JavaScript only so far and says nothing about first-install s
 Android-only exclusion list, then compares exact bytes with `src/strings.gen.ts`. The check is
 separate from UI-literal auditing, which remains required once UI files appear.
 
+## UI strings
+
+`tools/audit-ui-strings.mjs` (also part of `npm run check`) parses every Svelte, TypeScript,
+JavaScript and CSS file under `src/ui/`. It fails on letters written in markup, snippet arguments
+or CSS `content`, on hardcoded `aria-*` text, `title`, `alt`, `placeholder` and similar attributes,
+on literal values of names such as `label` or `message`, and on any two-word sentence in code.
+Findings give the file and line, never the text. It is a lexical guard: a single word kept under an
+unrelated name and rendered later can pass, so review still matters.
+
 ## Phase gates and local WebKit
 
 Phase 1 requires domain fixture search and the Android backup round trip. Phase 2 introduces
@@ -66,3 +75,29 @@ prints backup contents.
 
 Backup test tooling may try fixed Maven Central mirrors if a download fails. Every downloaded
 artifact still must match its pinned digest; redirects are not followed.
+
+## Production screen gates
+
+Once a screen exists, or at phase 3, the audit runs its gate spec against the built app in WebKit
+with `tools/audit-ui.config.mjs`. The specs and the fixture setup live in `tools/`, so a feature
+change cannot edit them; feature code meets the page contract below. The setup reports the app as a
+Home Screen app, installs the synthetic fixture in IndexedDB and waits for `<html data-boot="ready">`.
+
+Search (`tools/audit-search-ui.spec.mjs`, W-64), for every row of `golden-search.tsv`:
+
+- `/search` has exactly one `searchbox` (an `<input type="search">`).
+- Results sit in `[data-search-results]`, which sets `data-query` to the typed value together
+  with the rows for that value.
+- Each result row has `data-entry="bookId/number"`; the first three, in page order, equal the
+  golden list.
+
+Reader (`tools/audit-reader-ui.spec.mjs`, W-65), on `/reader/:bookId/:number` for every fixture
+hymn with repeat marks:
+
+- Each lyric line is an element with `data-line` set to the source line, marks included.
+- A marked line draws words and `×n` pills (`[data-repeat]`) inside `[data-shown]`, which is
+  `aria-hidden="true"`; outside it, the line's readable text is `repeatMarks.spoken()` with the
+  `reader_repeat_*` strings. A plain line reads as its own text.
+- A line in a repeated group has `data-group-part` (`START`, `MIDDLE`, `END` or `ALONE`) and a
+  visible `[data-repeat-bar]` that is `aria-hidden="true"`.
+

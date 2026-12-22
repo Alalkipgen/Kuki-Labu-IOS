@@ -195,10 +195,9 @@ FTS5 table definition, loaded lazily (decision needed first).
 - Cache-first for listed files only; every navigation gets `/`. Nothing is added at run time and
   nothing is revalidated in place, so one version's document and assets always match.
 - **Atomic app updates:** a new worker precaches everything, then waits; no `skipWaiting()`
-  mid-session. Old `shell-*` caches are deleted on activate. Registered with
+  mid-session unless the reader taps Reload on "Update ready" (W-66), which then reloads the page. Old `shell-*` caches are deleted on activate. Registered with
   `updateViaCache: 'none'`; checked when the app becomes visible, at most every 6 hours.
-  `platform/swRegister.ts` reports a waiting version; the "Update ready" prompt with Reload is
-  Phase 3 (W-61).
+  `platform/swRegister.ts` reports a waiting version and applies it on Reload.
 - **Never answers or caches `/pack/*`**, in any letter case or percent-encoding. Fonts chosen later
   go to a `fonts-v<n>` runtime cache.
 

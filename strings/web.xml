@@ -1,2 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <!-- A newer app version has been downloaded; Reload starts it. -->
+    <string name="web_update_ready">Update ready</string>
+    <string name="web_update_reload">Reload</string>
+    <!-- The install guide, shown in a browser tab. -->
+    <string name="web_install_title">Add Kuki Labu to your Home Screen</string>
+    <string name="web_install_body">The hymns are saved on your phone and work without a connection.</string>
+    <string name="web_install_share_safari">Tap Share. On iOS 26, tap the ••• button first.</string>
+    <string name="web_install_share_chrome">Tap Share at the end of the address bar.</string>
+    <string name="web_install_share_menu">Open the browser menu, then tap Share.</string>
+    <string name="web_install_add">Choose Add to Home Screen. Scroll down if you don\'t see it.</string>
+    <string name="web_install_web_app">On iOS 26, keep Open as Web App turned on.</string>
+    <string name="web_install_open">Open Kuki Labu from your Home Screen.</string>
+    <!-- Inside another app\'s browser. -->
+    <string name="web_inapp_title">Open in Safari</string>
+    <string name="web_inapp_body">The browser inside this app can\'t add Kuki Labu to your Home Screen. Copy the link, then paste it in Safari.</string>
+    <string name="web_inapp_copy">Copy link</string>
+    <string name="web_inapp_copied">Link copied</string>
+    <string name="web_inapp_copy_failed">Couldn\'t copy. Touch and hold the address to copy it.</string>
+</resources>

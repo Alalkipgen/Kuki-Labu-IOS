@@ -97,4 +97,26 @@ describe('service-worker registration', () => {
     show('visible', UPDATE_CHECK_INTERVAL_MS);
     expect(registration.update).toHaveBeenCalledTimes(2);
   });
+
+  it('apply() asks the waiting version to take over and reloads once it controls', async () => {
+    const { env, registration } = setup(true);
+    const container = Object.assign(new EventTarget(), env.container) as unknown as ServiceWorkerContainer;
+    const reload = vi.fn();
+    const waiting = Object.assign(new Worker(), { postMessage: vi.fn() });
+    registration.waiting = waiting;
+    const updates = await registerServiceWorker({ ...env, container, reload });
+    updates!.apply();
+    expect(waiting.postMessage).toHaveBeenCalledWith({ type: 'SKIP_WAITING' });
+    expect(reload).not.toHaveBeenCalled();
+    container.dispatchEvent(new Event('controllerchange'));
+    container.dispatchEvent(new Event('controllerchange'));
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('apply() just reloads when no version waits any more', async () => {
+    const { env } = setup(true);
+    const reload = vi.fn();
+    (await registerServiceWorker({ ...env, reload }))!.apply();
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
 });

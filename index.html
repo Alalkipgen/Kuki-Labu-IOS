@@ -3,6 +3,22 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="rgba(231, 240, 254, 1)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+      // Theme boot (docs/ARCHITECTURE.md §5): the saved look before the first paint.
+      (function () {
+        var root = document.documentElement;
+        var style, theme;
+        try {
+          style = localStorage.getItem('kl.ui_style');
+          theme = localStorage.getItem('kl.theme');
+        } catch (e) {}
+        root.dataset.style = style || 'LIQUID_GLASS';
+        root.dataset.theme = theme || 'SYSTEM';
+      })();
+    </script>
     <title>Kuki Labu</title>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/icon-512.png" />

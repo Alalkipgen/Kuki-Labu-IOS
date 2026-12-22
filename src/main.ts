@@ -1,25 +1,50 @@
-// Composition root (docs/ARCHITECTURE.md §5). Screens arrive in Phase 3; until then the boot
-// outcome is reported as data attributes on <html>, which carry no UI text.
+// Composition root (docs/ARCHITECTURE.md §5): the one module that joins data/ and platform/ to
+// the screens. The boot outcome is also reported as data attributes on <html> (no UI text).
+import 'virtual:kl-themes.css';
+import './theme/base.css';
+import { mount } from 'svelte';
 import { hymnsSchema, openDatabase } from './data/db.ts';
 import { loadCorpus } from './data/importer.ts';
-import { detectDisplayMode } from './platform/env.ts';
+import { copyText } from './platform/clipboard.ts';
+import { detectBrowser, detectDisplayMode } from './platform/env.ts';
 import { requestPersistence } from './platform/persist.ts';
 import { registerServiceWorker } from './platform/swRegister.ts';
+import { app } from './state/app.svelte.ts';
+import { corpus } from './state/corpus.svelte.ts';
+import { router } from './state/router.svelte.ts';
+import App from './ui/App.svelte';
+
+const mode = detectDisplayMode();
 
 async function boot(): Promise<void> {
   const root = document.documentElement;
-  const mode = detectDisplayMode();
   root.dataset.mode = mode;
   // Only the Home Screen app keeps a corpus worth protecting from eviction.
   if (mode === 'homeScreen') void requestPersistence();
   try {
-    const corpus = await loadCorpus(await openDatabase(hymnsSchema));
-    root.dataset.hymns = String(corpus?.records.length ?? 0);
+    const loaded = await loadCorpus(await openDatabase(hymnsSchema));
+    corpus.load(loaded);
+    root.dataset.hymns = String(loaded?.records.length ?? 0);
     root.dataset.boot = 'ready';
   } catch {
+    corpus.fail();
     root.dataset.boot = 'failed';
   }
 }
 
+// The inline boot script has set data-style; the browser bar follows the style's background.
+// Read from the generated CSS, so the token tables stay out of the script bundle.
+function applyThemeColour(): void {
+  const colour = getComputedStyle(document.documentElement).getPropertyValue('--kl-bg').trim();
+  if (colour) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
+}
+
+applyThemeColour();
+app.mode = mode;
+app.browser = detectBrowser();
+app.link = `${location.origin}/`;
+app.copyLink = () => copyText(app.link);
+router.start();
+mount(App, { target: document.getElementById('app')! });
 void boot();
-void registerServiceWorker();
+void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));

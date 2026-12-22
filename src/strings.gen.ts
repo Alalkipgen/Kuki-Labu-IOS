@@ -508,7 +508,22 @@ export const strings = {
   "verse_heading": "Verse heading",
   "verse_inline": "Inline",
   "verse_label": "Label",
-  "verse_number_in_line": "Number in line"
+  "verse_number_in_line": "Number in line",
+  "web_inapp_body": "The browser inside this app can't add Kuki Labu to your Home Screen. Copy the link, then paste it in Safari.",
+  "web_inapp_copied": "Link copied",
+  "web_inapp_copy": "Copy link",
+  "web_inapp_copy_failed": "Couldn't copy. Touch and hold the address to copy it.",
+  "web_inapp_title": "Open in Safari",
+  "web_install_add": "Choose Add to Home Screen. Scroll down if you don't see it.",
+  "web_install_body": "The hymns are saved on your phone and work without a connection.",
+  "web_install_open": "Open Kuki Labu from your Home Screen.",
+  "web_install_share_chrome": "Tap Share at the end of the address bar.",
+  "web_install_share_menu": "Open the browser menu, then tap Share.",
+  "web_install_share_safari": "Tap Share. On iOS 26, tap the ••• button first.",
+  "web_install_title": "Add Kuki Labu to your Home Screen",
+  "web_install_web_app": "On iOS 26, keep Open as Web App turned on.",
+  "web_update_ready": "Update ready",
+  "web_update_reload": "Reload"
 } as const;
 
 export type StringKey = keyof typeof strings;

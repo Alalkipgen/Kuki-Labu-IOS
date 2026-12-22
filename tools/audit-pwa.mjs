@@ -84,6 +84,13 @@ export const disabledTest = (text) => /\.(?:skip|only|todo|skipIf|runIf|fails)\b
 export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
 }
+// Production screen gates (W-64): gate-owned specs in tools/ run against the built app in WebKit.
+export const uiGateConfig = 'tools/audit-ui.config.mjs';
+export const uiGateSpecs = Object.freeze({ search: 'tools/audit-search-ui.spec.mjs', reader: 'tools/audit-reader-ui.spec.mjs' });
+export function uiGateStatus(current, introduced, exists) {
+  if (exists) return 'run';
+  return current >= introduced ? 'missing screen' : 'not applicable yet';
+}
 // Source path matching: ignore directories above the repository root.
 export function matchesSourcePath(repoRoot, path, pattern) {
   return pattern.test('/' + relative(repoRoot, path).split(sep).join('/'));
@@ -164,7 +171,16 @@ function audit(phase, skipWebkit = false) {
   else pending('Toolchain build', 1);
   if (search) result('Search domain fixture: Android top-3', !!pkg.scripts?.['search:fixture'] && cmd('npm', ['run', 'search:fixture']), 'phrase index; remaining search features tracked separately');
   else pending('Search domain fixture: Android top-3', 1);
-  pending('Production fixture search: Android top-3', gateIntroductions.productionSearch, containsPath(/\/ui\/.*search[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i));
+  function uiGate(name, spec, introduced, exists) {
+    const status = uiGateStatus(phase, introduced, exists);
+    if (status === 'not applicable yet') console.log(`not applicable yet: ${name}`);
+    else if (status === 'missing screen') result(name, false, 'screen not built');
+    else if (skipWebkit) console.log(`SKIPPED: ${name} — local only; CI WebKit remains mandatory`);
+    else result(name, cmd('npx', ['--no-install', 'playwright', 'test', '--config', uiGateConfig, spec]), spec);
+  }
+  uiGate('Production fixture search: Android top-3', uiGateSpecs.search, gateIntroductions.productionSearch,
+    containsPath(/\/ui\/.*search[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i));
+  uiGate('Reader repeat marks and VoiceOver', uiGateSpecs.reader, 3, reader);
   const uiGuard = cmd('node', ['tools/audit-ui-ast.mjs']);
   result('UI/Svelte boundary guard regression tests', uiGuard && cmd('node', ['--test', 'tests/audit-ui-ast.test.mjs']));
   if (ui) result('Full UI/Svelte semantic layer boundaries', uiGuard);
@@ -209,10 +225,13 @@ function audit(phase, skipWebkit = false) {
     else if (skipWebkit) console.log(`SKIPPED: ${offline} — local only; CI WebKit remains mandatory`);
     else result(offline, cmd('npm', ['run', 'e2e']), offlineSpec);
   } else console.log(`not applicable yet: ${offline}`);
+  const uiStrings = 'No hardcoded UI strings';
+  if (ui || phase >= gateIntroductions.uiStrings) {
+    result(uiStrings, ui && cmd('node', ['tools/audit-ui-strings.mjs']) && cmd('node', ['--test', 'tests/audit-ui-strings.test.mjs']),
+      ui ? 'src/ui' : 'missing src/ui');
+  } else console.log(`not applicable yet: ${uiStrings}`);
   const checks = [
-    ['No hardcoded UI strings', gateIntroductions.uiStrings, ui],
     ['Robots and security headers', 2, headers],
-    ['Reader repeat marks and VoiceOver', 3, reader],
     ['Lyric card repeat marks and pre-rendered sharing', 5, lyricCard],
   ];
   for (const [name, introduced, exists] of checks) pending(name, introduced, exists);

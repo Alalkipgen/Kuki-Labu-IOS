@@ -1,5 +1,5 @@
 // Service-worker registration and update detection (docs/ARCHITECTURE.md §9). It only reports
-// that a new version is waiting; the "Update ready" prompt is Phase 3 UI (W-61).
+// that a new version is waiting; apply() lets it take over when the reader taps Reload (W-66).
 export const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 export interface ShellUpdates {
@@ -7,12 +7,15 @@ export interface ShellUpdates {
   readonly ready: boolean;
   /** Calls the listener once an update is ready, at once if it already is. Returns unsubscribe. */
   onReady(listener: () => void): () => void;
+  /** Lets the waiting version take over, then reloads the page into it. */
+  apply(): void;
 }
 
 export interface RegisterEnv {
   container?: ServiceWorkerContainer;
   document?: Pick<Document, 'addEventListener' | 'visibilityState'>;
   now?: () => number;
+  reload?: () => void;
 }
 
 // Resolves null where service workers are missing or refuse to register (a private tab, a dev
@@ -21,6 +24,7 @@ export async function registerServiceWorker({
   container = globalThis.navigator?.serviceWorker,
   document = globalThis.document,
   now = Date.now,
+  reload = () => globalThis.location.reload(),
 }: RegisterEnv = {}): Promise<ShellUpdates | null> {
   if (!container) return null;
   let registration: ServiceWorkerRegistration;
@@ -61,6 +65,13 @@ export async function registerServiceWorker({
       if (ready) listener();
       else listeners.add(listener);
       return () => { listeners.delete(listener); };
+    },
+    apply() {
+      const waiting = registration.waiting;
+      // Already active (another window applied it): a reload is enough.
+      if (!waiting) { reload(); return; }
+      container.addEventListener('controllerchange', () => reload(), { once: true });
+      waiting.postMessage({ type: 'SKIP_WAITING' });
     },
   };
 }
