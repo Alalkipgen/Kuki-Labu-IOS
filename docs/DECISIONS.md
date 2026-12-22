@@ -286,3 +286,9 @@ cites a decision only after naming the feature.
   iOS 15.4 runs only classic workers: `tools/sw-contract.mjs` executes `dist/sw.js` with fake
   caches and requests. The offline reload and size budget checks replace their placeholders.
   Hymn downloads and security headers stay unimplemented and fail closed.
+
+- **Environment detection (W-60, 2026-12-22).** `platform/env.ts` returns `homeScreen`, `inApp` or
+  `browser` (docs/DESIGN.md §8). Home Screen mode comes from `navigator.standalone` or the
+  standalone display mode, checked first. In-app browsers are named by their user-agent token, or
+  by an iPhone or iPad web view that does not say `Safari/`. An in-app browser that copies Safari's
+  user agent is seen as a browser tab and still gets the install guide.
