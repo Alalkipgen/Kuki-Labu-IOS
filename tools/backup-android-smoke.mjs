@@ -103,7 +103,7 @@ try {
   rmSync(classes, { recursive: true, force: true }); mkdirSync(classes, { recursive: true });
   execFileSync(java, ['-cp', cp, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', `-Xplugin=${plugin}`,
     '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt'), join(root, 'tests/kotlin/JsonBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
-  const run = (input) => execFileSync(java, ['-Dfile.encoding=UTF-8', '-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 10 * 1024 * 1024 });
+  const run = (input) => execFileSync(java, ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 10 * 1024 * 1024 });
   const input = JSON.stringify({ app: 'kuki-labu', format: 1, favourites: [{ book: 'synthetic', number: 3 }] });
   const output = run(input); const parsed = JSON.parse(output);
   if (parsed.app !== 'kuki-labu' || parsed.format !== 1 || parsed.favourites?.[0]?.book !== 'synthetic' || parsed.favourites?.[0]?.number !== 3 || run(output) !== output) {
@@ -111,9 +111,11 @@ try {
   }
   // Integer compatibility: compare with the pinned Kotlin codec, never a simulated Android implementation.
   const integerTokens = ['0', '-0', '001', '-001', '1e2', '10e-1', '-10e-1', '1e', '0e-100000',
-    '1e-2147483649', '-92233720368547758080e-1', '9223372036854775807', '-9223372036854775808',
+    '1e+2', '1e1-2', '1e++2', '1e+', '1e-', '1e-2147483649', '-92233720368547758080e-1', '9223372036854775807', '-9223372036854775808',
     '1.0', '+1', 'hello', '1e-1', '1e999', '0e99999', '9223372036854775808', '-9223372036854775809',
     '9223372036854775807e0', '--1'];
+  // Backup validation: verify the owner's strict exceptions against Android rather than hiding them.
+  const androidAcceptsMalformed = new Map([['1e', '1'], ['1e++2', '100'], ['1e+', '1'], ['1e-', '1']]);
   for (const token of integerTokens) {
     for (const quoted of [false, true]) {
       const text = `{"app":"kuki-labu","format":1,"createdAt":${quoted ? JSON.stringify(token) : token}}`;
@@ -122,7 +124,9 @@ try {
       if (child.error || ![0, 2].includes(child.status)) throw new Error('Android integer compatibility probe failed to run');
       const expected = parseKotlinLong(token);
       const actual = child.status === 0 ? child.stdout.match(/"createdAt":\s*(-?\d+)(?:,|\s)/)?.[1] : null;
-      if ((expected === null ? null : String(expected)) !== actual) throw new Error(`Android integer compatibility mismatch for synthetic token ${token}`);
+      if (androidAcceptsMalformed.has(token)) {
+        if (expected !== null || actual !== androidAcceptsMalformed.get(token)) throw new Error(`Backup exponent validation divergence changed for synthetic token ${token}`);
+      } else if ((expected === null ? null : String(expected)) !== actual) throw new Error(`Android integer compatibility mismatch for synthetic token ${token}`);
     }
   }
   const formatInputs = [input, '{"app":"kuki-labu","format":2,"createdAt":9223372036854775807,"settings":{"3":2,"2":1},"setlists":[{"name":"qux","entries":[{"book":"synthetic","number":3}]}],"collections":[{"name":"zor","entries":[]}]}', JSON.stringify({ app: 'kuki-labu', format: 1, settings: { text: 'qux"\n😀\u2028' }, setlists: [{ name: 'z/🙃', entries: [] }] })];
@@ -172,7 +176,7 @@ try {
   console.log(`Backup encoding: ${webSamples.length} synthetic examples match Android bytes.`);
   console.log(`Backup JSON lexer: ${jsonCases.length} synthetic cases match Kotlin JSON.`);
   console.log(`Android ordered JSON formatting: ${formatInputs.length} synthetic examples match pinned Kotlin.`);
-  console.log(`Android backup integer compatibility: ${integerTokens.length * 2} synthetic cases match pinned Kotlin.`);
+  console.log(`Android backup integer validation: ${integerTokens.length * 2} synthetic cases checked; malformed exponent exceptions are explicitly verified.`);
   console.log('Android backup codec smoke: pinned Kotlin source, synthetic JSON, stable encode/decode. Web interoperability not yet tested.');
 } catch (error) {
   const message = error.message.split('\n')[0];

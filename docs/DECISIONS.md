@@ -142,3 +142,10 @@ cites a decision only after naming the feature.
   their SHA-256 digests before use; do not serve them in the app. The initial smoke test uses only
   synthetic data and verifies Android's codec in isolation. It is not an Android–web round trip
   and does not satisfy the Phase 1 backup gate.
+
+- **Backup exponent validation (W-24, 2026-12-22).** At the owner's direction, reject
+  malformed exponent tokens, including missing digits and misplaced signs. Android's current
+  Kotlin decoder accepts some such malformed tokens (for example `1e` and `1e++2`); this is an
+  explicit web validation divergence, not a claim of identical parsing. Android-generated
+  backup numbers have valid syntax. CI tests both the stricter web result and the actual Android
+  result for these cases; full bidirectional backup verification remains mandatory.

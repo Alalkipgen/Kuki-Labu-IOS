@@ -1,10 +1,12 @@
-// Backup integer compatibility: match kotlinx.serialization's signed Long lexer.
+// Backup integer validation: Android Long semantics with strict exponent syntax (W-24).
 const MIN_LONG = -(1n << 63n);
 const MAX_LONG = (1n << 63n) - 1n;
 
-/** Decode a raw numeric token (without surrounding quotes), matching Android Long behavior. */
+/** Decode a raw token using Android Long arithmetic after validating exponent grammar. */
 export function parseKotlinLong(token: string): bigint | null {
   if (!token) return null;
+  // Backup exponent grammar: Android-generated numbers never contain malformed exponents.
+  if (/[eE]/.test(token) && !/^-?[0-9]+[eE][+-]?[0-9]+$/.test(token)) return null;
   let value = 0n, exponent = 0n;
   let negative = false, exponentPositive = false, hasExponent = false;
   let index = 0;

@@ -237,3 +237,6 @@ Backup audit gate: isolated type definitions and an unconsumed encoding helper
 are infrastructure, not an exposed backup feature. Any consumer, other backup
 source or additional helper export activates the early round-trip gate; the
 round-trip verification remains mandatory at Phase 1.
+
+Backup exponent validation: W-24 rejects malformed exponent tokens even where the pinned
+Android decoder accepts them. The differential test checks and reports the explicit exceptions.
