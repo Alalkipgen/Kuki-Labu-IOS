@@ -233,3 +233,5 @@ cites a decision only after naming the feature.
 
 - **Phase audit source paths (W-50, 2026-12-22).** Feature detection uses repository-relative
   paths, preventing a parent directory from activating future gates. Existing checks stay mandatory.
+- **Chord palette (W-51, 2026-12-22).** Note spelling, scales and chord suggestions follow
+  Android. Synced chord-palette vectors remain mandatory.

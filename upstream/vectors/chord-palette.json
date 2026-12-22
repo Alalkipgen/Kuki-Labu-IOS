@@ -1,0 +1,1142 @@
+{
+  "schema": 1,
+  "name": "chord-palette",
+  "source": "app/src/main/java/com/kukilabu/domain/ChordPalette.kt",
+  "twin": "src/domain/chordPalette.ts",
+  "generator": "SharedVectorsTest.chordPalette",
+  "cases": [
+    {
+      "name": "key C",
+      "call": "keyInfo",
+      "input": {
+        "key": "C"
+      },
+      "expect": {
+        "scale": [
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "B"
+        ],
+        "chords": [
+          "C",
+          "Dm",
+          "Em",
+          "F",
+          "G",
+          "Am",
+          "Bdim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "C",
+        "signature": 0,
+        "display": "C"
+      }
+    },
+    {
+      "name": "key G",
+      "call": "keyInfo",
+      "input": {
+        "key": "G"
+      },
+      "expect": {
+        "scale": [
+          "G",
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F#"
+        ],
+        "chords": [
+          "G",
+          "Am",
+          "Bm",
+          "C",
+          "D",
+          "Em",
+          "F#dim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "G",
+        "signature": 1,
+        "display": "G"
+      }
+    },
+    {
+      "name": "key D",
+      "call": "keyInfo",
+      "input": {
+        "key": "D"
+      },
+      "expect": {
+        "scale": [
+          "D",
+          "E",
+          "F#",
+          "G",
+          "A",
+          "B",
+          "C#"
+        ],
+        "chords": [
+          "D",
+          "Em",
+          "F#m",
+          "G",
+          "A",
+          "Bm",
+          "C#dim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "D",
+        "signature": 2,
+        "display": "D"
+      }
+    },
+    {
+      "name": "key A",
+      "call": "keyInfo",
+      "input": {
+        "key": "A"
+      },
+      "expect": {
+        "scale": [
+          "A",
+          "B",
+          "C#",
+          "D",
+          "E",
+          "F#",
+          "G#"
+        ],
+        "chords": [
+          "A",
+          "Bm",
+          "C#m",
+          "D",
+          "E",
+          "F#m",
+          "G#dim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "A",
+        "signature": 3,
+        "display": "A"
+      }
+    },
+    {
+      "name": "key E",
+      "call": "keyInfo",
+      "input": {
+        "key": "E"
+      },
+      "expect": {
+        "scale": [
+          "E",
+          "F#",
+          "G#",
+          "A",
+          "B",
+          "C#",
+          "D#"
+        ],
+        "chords": [
+          "E",
+          "F#m",
+          "G#m",
+          "A",
+          "B",
+          "C#m",
+          "D#dim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "E",
+        "signature": 4,
+        "display": "E"
+      }
+    },
+    {
+      "name": "key B",
+      "call": "keyInfo",
+      "input": {
+        "key": "B"
+      },
+      "expect": {
+        "scale": [
+          "B",
+          "C#",
+          "D#",
+          "E",
+          "F#",
+          "G#",
+          "A#"
+        ],
+        "chords": [
+          "B",
+          "C#m",
+          "D#m",
+          "E",
+          "F#",
+          "G#m",
+          "A#dim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "B",
+        "signature": 5,
+        "display": "B"
+      }
+    },
+    {
+      "name": "key F#",
+      "call": "keyInfo",
+      "input": {
+        "key": "F#"
+      },
+      "expect": {
+        "scale": [
+          "F#",
+          "G#",
+          "A#",
+          "B",
+          "C#",
+          "D#",
+          "E#"
+        ],
+        "chords": [
+          "F#",
+          "G#m",
+          "A#m",
+          "B",
+          "C#",
+          "D#m",
+          "E#dim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "F#",
+        "signature": 6,
+        "display": "F♯"
+      }
+    },
+    {
+      "name": "key Db",
+      "call": "keyInfo",
+      "input": {
+        "key": "Db"
+      },
+      "expect": {
+        "scale": [
+          "Db",
+          "Eb",
+          "F",
+          "Gb",
+          "Ab",
+          "Bb",
+          "C"
+        ],
+        "chords": [
+          "Db",
+          "Ebm",
+          "Fm",
+          "Gb",
+          "Ab",
+          "Bbm",
+          "Cdim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "Db",
+        "signature": -5,
+        "display": "D♭"
+      }
+    },
+    {
+      "name": "key Ab",
+      "call": "keyInfo",
+      "input": {
+        "key": "Ab"
+      },
+      "expect": {
+        "scale": [
+          "Ab",
+          "Bb",
+          "C",
+          "Db",
+          "Eb",
+          "F",
+          "G"
+        ],
+        "chords": [
+          "Ab",
+          "Bbm",
+          "Cm",
+          "Db",
+          "Eb",
+          "Fm",
+          "Gdim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "Ab",
+        "signature": -4,
+        "display": "A♭"
+      }
+    },
+    {
+      "name": "key Eb",
+      "call": "keyInfo",
+      "input": {
+        "key": "Eb"
+      },
+      "expect": {
+        "scale": [
+          "Eb",
+          "F",
+          "G",
+          "Ab",
+          "Bb",
+          "C",
+          "D"
+        ],
+        "chords": [
+          "Eb",
+          "Fm",
+          "Gm",
+          "Ab",
+          "Bb",
+          "Cm",
+          "Ddim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "Eb",
+        "signature": -3,
+        "display": "E♭"
+      }
+    },
+    {
+      "name": "key Bb",
+      "call": "keyInfo",
+      "input": {
+        "key": "Bb"
+      },
+      "expect": {
+        "scale": [
+          "Bb",
+          "C",
+          "D",
+          "Eb",
+          "F",
+          "G",
+          "A"
+        ],
+        "chords": [
+          "Bb",
+          "Cm",
+          "Dm",
+          "Eb",
+          "F",
+          "Gm",
+          "Adim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "Bb",
+        "signature": -2,
+        "display": "B♭"
+      }
+    },
+    {
+      "name": "key F",
+      "call": "keyInfo",
+      "input": {
+        "key": "F"
+      },
+      "expect": {
+        "scale": [
+          "F",
+          "G",
+          "A",
+          "Bb",
+          "C",
+          "D",
+          "E"
+        ],
+        "chords": [
+          "F",
+          "Gm",
+          "Am",
+          "Bb",
+          "C",
+          "Dm",
+          "Edim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "F",
+        "signature": -1,
+        "display": "F"
+      }
+    },
+    {
+      "name": "key Am",
+      "call": "keyInfo",
+      "input": {
+        "key": "Am"
+      },
+      "expect": {
+        "scale": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "chords": [
+          "Am",
+          "Bdim",
+          "C",
+          "Dm",
+          "Em",
+          "E",
+          "F",
+          "G"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "Am",
+        "signature": 0,
+        "display": "Am"
+      }
+    },
+    {
+      "name": "key Em",
+      "call": "keyInfo",
+      "input": {
+        "key": "Em"
+      },
+      "expect": {
+        "scale": [
+          "E",
+          "F#",
+          "G",
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "chords": [
+          "Em",
+          "F#dim",
+          "G",
+          "Am",
+          "Bm",
+          "B",
+          "C",
+          "D"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "Em",
+        "signature": 1,
+        "display": "Em"
+      }
+    },
+    {
+      "name": "key Dm",
+      "call": "keyInfo",
+      "input": {
+        "key": "Dm"
+      },
+      "expect": {
+        "scale": [
+          "D",
+          "E",
+          "F",
+          "G",
+          "A",
+          "Bb",
+          "C"
+        ],
+        "chords": [
+          "Dm",
+          "Edim",
+          "F",
+          "Gm",
+          "Am",
+          "A",
+          "Bb",
+          "C"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "Dm",
+        "signature": -1,
+        "display": "Dm"
+      }
+    },
+    {
+      "name": "key Gm",
+      "call": "keyInfo",
+      "input": {
+        "key": "Gm"
+      },
+      "expect": {
+        "scale": [
+          "G",
+          "A",
+          "Bb",
+          "C",
+          "D",
+          "Eb",
+          "F"
+        ],
+        "chords": [
+          "Gm",
+          "Adim",
+          "Bb",
+          "Cm",
+          "Dm",
+          "D",
+          "Eb",
+          "F"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "Gm",
+        "signature": -2,
+        "display": "Gm"
+      }
+    },
+    {
+      "name": "key Cm",
+      "call": "keyInfo",
+      "input": {
+        "key": "Cm"
+      },
+      "expect": {
+        "scale": [
+          "C",
+          "D",
+          "Eb",
+          "F",
+          "G",
+          "Ab",
+          "Bb"
+        ],
+        "chords": [
+          "Cm",
+          "Ddim",
+          "Eb",
+          "Fm",
+          "Gm",
+          "G",
+          "Ab",
+          "Bb"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "Cm",
+        "signature": -3,
+        "display": "Cm"
+      }
+    },
+    {
+      "name": "key F#m",
+      "call": "keyInfo",
+      "input": {
+        "key": "F#m"
+      },
+      "expect": {
+        "scale": [
+          "F#",
+          "G#",
+          "A",
+          "B",
+          "C#",
+          "D",
+          "E"
+        ],
+        "chords": [
+          "F#m",
+          "G#dim",
+          "A",
+          "Bm",
+          "C#m",
+          "C#",
+          "D",
+          "E"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "F#m",
+        "signature": 3,
+        "display": "F♯m"
+      }
+    },
+    {
+      "name": "key Ebm",
+      "call": "keyInfo",
+      "input": {
+        "key": "Ebm"
+      },
+      "expect": {
+        "scale": [
+          "Eb",
+          "F",
+          "Gb",
+          "Ab",
+          "Bb",
+          "Cb",
+          "Db"
+        ],
+        "chords": [
+          "Ebm",
+          "Fdim",
+          "Gb",
+          "Abm",
+          "Bbm",
+          "Bb",
+          "Cb",
+          "Db"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "Ebm",
+        "signature": -6,
+        "display": "E♭m"
+      }
+    },
+    {
+      "name": "key G#m",
+      "call": "keyInfo",
+      "input": {
+        "key": "G#m"
+      },
+      "expect": {
+        "scale": [
+          "G#",
+          "A#",
+          "B",
+          "C#",
+          "D#",
+          "E",
+          "F#"
+        ],
+        "chords": [
+          "G#m",
+          "A#dim",
+          "B",
+          "C#m",
+          "D#m",
+          "D#",
+          "E",
+          "F#"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "G#m",
+        "signature": 5,
+        "display": "G♯m"
+      }
+    },
+    {
+      "name": "key Bbm",
+      "call": "keyInfo",
+      "input": {
+        "key": "Bbm"
+      },
+      "expect": {
+        "scale": [
+          "Bb",
+          "C",
+          "Db",
+          "Eb",
+          "F",
+          "Gb",
+          "Ab"
+        ],
+        "chords": [
+          "Bbm",
+          "Cdim",
+          "Db",
+          "Ebm",
+          "Fm",
+          "F",
+          "Gb",
+          "Ab"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "Bbm",
+        "signature": -5,
+        "display": "B♭m"
+      }
+    },
+    {
+      "name": "key Fm",
+      "call": "keyInfo",
+      "input": {
+        "key": "Fm"
+      },
+      "expect": {
+        "scale": [
+          "F",
+          "G",
+          "Ab",
+          "Bb",
+          "C",
+          "Db",
+          "Eb"
+        ],
+        "chords": [
+          "Fm",
+          "Gdim",
+          "Ab",
+          "Bbm",
+          "Cm",
+          "C",
+          "Db",
+          "Eb"
+        ],
+        "numerals": [
+          "i",
+          "ii°",
+          "III",
+          "iv",
+          "v",
+          "V",
+          "VI",
+          "VII"
+        ],
+        "tonic": "Fm",
+        "signature": -4,
+        "display": "Fm"
+      }
+    },
+    {
+      "name": "key D#",
+      "call": "keyInfo",
+      "input": {
+        "key": "D#"
+      },
+      "expect": {
+        "scale": [
+          "D#",
+          "E#",
+          "G",
+          "G#",
+          "A#",
+          "B#",
+          "D"
+        ],
+        "chords": [
+          "D#",
+          "E#m",
+          "Gm",
+          "G#",
+          "A#",
+          "B#m",
+          "Ddim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "D#",
+        "signature": 5,
+        "display": "D♯"
+      }
+    },
+    {
+      "name": "key G#",
+      "call": "keyInfo",
+      "input": {
+        "key": "G#"
+      },
+      "expect": {
+        "scale": [
+          "G#",
+          "A#",
+          "B#",
+          "C#",
+          "D#",
+          "E#",
+          "G"
+        ],
+        "chords": [
+          "G#",
+          "A#m",
+          "B#m",
+          "C#",
+          "D#",
+          "E#m",
+          "Gdim"
+        ],
+        "numerals": [
+          "I",
+          "ii",
+          "iii",
+          "IV",
+          "V",
+          "vi",
+          "vii°"
+        ],
+        "tonic": "G#",
+        "signature": 6,
+        "display": "G♯"
+      }
+    },
+    {
+      "name": "key H",
+      "call": "keyInfo",
+      "input": {
+        "key": "H"
+      },
+      "expect": {
+        "scale": null,
+        "chords": [],
+        "numerals": [],
+        "tonic": null,
+        "signature": 0,
+        "display": "H"
+      }
+    },
+    {
+      "name": "key Bbb",
+      "call": "keyInfo",
+      "input": {
+        "key": "Bbb"
+      },
+      "expect": {
+        "scale": null,
+        "chords": [],
+        "numerals": [],
+        "tonic": null,
+        "signature": 0,
+        "display": "B♭b"
+      }
+    },
+    {
+      "name": "key ",
+      "call": "keyInfo",
+      "input": {
+        "key": ""
+      },
+      "expect": {
+        "scale": null,
+        "chords": [],
+        "numerals": [],
+        "tonic": null,
+        "signature": 0,
+        "display": ""
+      }
+    },
+    {
+      "name": "key c",
+      "call": "keyInfo",
+      "input": {
+        "key": "c"
+      },
+      "expect": {
+        "scale": null,
+        "chords": [],
+        "numerals": [],
+        "tonic": null,
+        "signature": 0,
+        "display": "c"
+      }
+    },
+    {
+      "name": "flat major seventh",
+      "call": "chordInfo",
+      "input": {
+        "chord": "Ebmaj7",
+        "ending": "7",
+        "bass": "G"
+      },
+      "expect": {
+        "root": "Eb",
+        "display": "E♭maj7",
+        "withEnding": "Eb7",
+        "withBass": "Ebmaj7/G"
+      }
+    },
+    {
+      "name": "minor replace ending",
+      "call": "chordInfo",
+      "input": {
+        "chord": "Cm",
+        "ending": "maj7",
+        "bass": "E"
+      },
+      "expect": {
+        "root": "C",
+        "display": "Cm",
+        "withEnding": "Cmaj7",
+        "withBass": "Cm/E"
+      }
+    },
+    {
+      "name": "replace existing bass",
+      "call": "chordInfo",
+      "input": {
+        "chord": "C/E",
+        "ending": "sus4",
+        "bass": "G"
+      },
+      "expect": {
+        "root": "C",
+        "display": "C/E",
+        "withEnding": "Csus4",
+        "withBass": "C/G"
+      }
+    },
+    {
+      "name": "sharp root",
+      "call": "chordInfo",
+      "input": {
+        "chord": "F#m",
+        "ending": "add9",
+        "bass": "C#"
+      },
+      "expect": {
+        "root": "F#",
+        "display": "F♯m",
+        "withEnding": "F#add9",
+        "withBass": "F#m/C#"
+      }
+    },
+    {
+      "name": "minor bass root",
+      "call": "chordInfo",
+      "input": {
+        "chord": "C",
+        "ending": "m7",
+        "bass": "Em"
+      },
+      "expect": {
+        "root": "C",
+        "display": "C",
+        "withEnding": "Cm7",
+        "withBass": "C/E"
+      }
+    },
+    {
+      "name": "invalid root",
+      "call": "chordInfo",
+      "input": {
+        "chord": "x",
+        "ending": "7",
+        "bass": "?"
+      },
+      "expect": {
+        "root": null,
+        "display": "x",
+        "withEnding": null,
+        "withBass": "x/?"
+      }
+    },
+    {
+      "name": "empty strings",
+      "call": "chordInfo",
+      "input": {
+        "chord": "",
+        "ending": "",
+        "bass": ""
+      },
+      "expect": {
+        "root": null,
+        "display": "",
+        "withEnding": null,
+        "withBass": "/"
+      }
+    },
+    {
+      "name": "offered endings",
+      "call": "endings",
+      "input": {},
+      "expect": [
+        "7",
+        "m7",
+        "maj7",
+        "sus4",
+        "add9"
+      ]
+    }
+  ]
+}
