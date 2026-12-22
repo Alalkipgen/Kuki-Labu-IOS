@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Phase 2 verification: storage and pack work must pass required tests and Android compatibility checks.
 - Phase audit: feature gates identify source files relative to the repository.
 - Chord palette: Android-compatible note spelling and chord suggestions are in place; the chord UI is not built yet.
 - Chord sheet: Android-compatible parsing, chord editing and lyric alignment are in place; chord UI is not built yet.

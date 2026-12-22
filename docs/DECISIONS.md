@@ -235,3 +235,10 @@ cites a decision only after naming the feature.
   paths, preventing a parent directory from activating future gates. Existing checks stay mandatory.
 - **Chord palette (W-51, 2026-12-22).** Note spelling, scales and chord suggestions follow
   Android. Synced chord-palette vectors remain mandatory.
+
+- **Phase 2 data gates (W-52, 2026-12-22).** The phase audit replaces its two "not implemented"
+  placeholders for IndexedDB and pack verification with real checks. Once a listed source exists,
+  its feature is detected or phase 2 is audited, the planned module and its test suite are both
+  required, with no disabled or focused cases. A `compat` CI job compares sealed packs and manifest
+  signatures with Android's `PackSeal.java` at the pin. No existing check is removed. Service worker,
+  header, budget and offline-reload checks stay unimplemented and still fail closed.

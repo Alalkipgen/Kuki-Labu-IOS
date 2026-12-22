@@ -47,6 +47,26 @@ export function missingPhaseOne(hasFile, lock) {
     ...phaseOneVectors.filter((file) => !lock?.vendored?.[`upstream/vectors/${file}`]).map((file) => `upstream/vectors/${file}`),
   ];
 }
+// Phase 2 data gates: the listed source, its use, or phase 2 requires these suites; never skipped.
+export const phaseTwoDataGates = Object.freeze({
+  storage: Object.freeze([
+    { source: 'src/data/db.ts', test: 'tests/vitest/data-db.test.ts' },
+    { source: 'src/data/importer.ts', test: 'tests/vitest/data-importer.test.ts' },
+  ]),
+  pack: Object.freeze([
+    { source: 'src/data/packOpen.ts', test: 'tests/vitest/data-pack-open.test.ts' },
+    { source: 'src/data/manifest.ts', test: 'tests/vitest/data-manifest.test.ts' },
+  ]),
+});
+export function requiredDataSuites(entries, phase, detected, hasFile) {
+  if (phase < 2 && !detected && !entries.some((entry) => hasFile(entry.source))) return null;
+  let required = entries.filter((entry) => phase >= 2 || hasFile(entry.source));
+  // A feature detected under another file name must still use the planned module and its suite.
+  if (!required.length) required = entries.slice(0, 1);
+  const missing = required.flatMap((entry) => [entry.source, entry.test]).filter((file) => !hasFile(file));
+  return { tests: required.map((entry) => entry.test), missing };
+}
+export const disabledTest = (text) => /\.(?:skip|only|todo|skipIf|runIf|fails)\b|\b(?:skip|only|todo)\s*:/.test(text);
 export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
 }
@@ -137,11 +157,22 @@ function audit(phase, skipWebkit = false) {
   else pending('Full UI/Svelte semantic layer boundaries', gateIntroductions.uiBoundaries);
   if (backup) result('Android-compatible backup round trip', !!pkg.scripts?.['backup:roundtrip'] && cmd('npm', ['run', 'backup:roundtrip']), 'actual Android–web–Android and web–Android–web synthetic cases');
   else pending('Android-compatible backup round trip', 1);
+  function dataGate(name, entries, detected, extra) {
+    const hasFile = (path) => existsSync(join(root, path));
+    const gate = requiredDataSuites(entries, phase, detected, hasFile);
+    if (!gate) { console.log(`not applicable yet: ${name}`); return; }
+    if (gate.missing.length) return result(name, false, `missing ${gate.missing.join(', ')}`);
+    const disabled = gate.tests.filter((file) => disabledTest(readFileSync(join(root, file), 'utf8')));
+    if (disabled.length) return result(name, false, `disabled or focused cases in ${disabled.join(', ')}`);
+    const unit = cmd('npx', ['--no-install', 'vitest', 'run', '--config', 'vitest.config.ts', ...gate.tests]);
+    result(name, unit && (!extra || extra()), gate.tests.join(', '));
+  }
+  dataGate('IndexedDB separation, atomicity and entry keys', phaseTwoDataGates.storage, idb);
+  dataGate('Pack verification bypasses and negative tests', phaseTwoDataGates.pack, manifest || pack,
+    () => cmd('node', ['tools/compat-check.mjs']));
   const checks = [
     ['Same-origin-only network isolation', gateIntroductions.network, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
     ['No hardcoded UI strings', gateIntroductions.uiStrings, ui],
-    ['IndexedDB separation, atomicity and entry keys', 2, idb],
-    ['Pack verification bypasses and negative tests', 2, manifest || pack],
     ['Robots and security headers', 2, headers],
     ['Service worker never caches pack', 2, sw],
     ['Build and size budgets with exact component sizes', 2, sw || appShell],
