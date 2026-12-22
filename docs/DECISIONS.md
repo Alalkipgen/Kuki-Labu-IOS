@@ -184,3 +184,6 @@ cites a decision only after naming the feature.
 
 - **Auto-scroll math (W-34, 2026-12-22).** Timing, clamping and per-book song durations follow
   Android math. Synced auto-scroll vectors remain mandatory; reader wiring is separate.
+
+- **Search snippet (W-35, 2026-12-22).** Selection, highlighting and snippet windows follow
+  Android phrase-first and UTF-16 rules. Synced snippet vectors remain mandatory.
