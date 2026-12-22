@@ -2,11 +2,11 @@
   // The base button: 48 px tall (docs/DESIGN.md §10), filled or text.
   import type { Snippet } from 'svelte';
 
-  interface Props { onclick: () => void; children: Snippet; variant?: 'filled' | 'text' }
-  let { onclick, children, variant = 'filled' }: Props = $props();
+  interface Props { onclick: () => void; children: Snippet; variant?: 'filled' | 'text'; disabled?: boolean }
+  let { onclick, children, variant = 'filled', disabled = false }: Props = $props();
 </script>
 
-<button type="button" class={variant} {onclick}>{@render children()}</button>
+<button type="button" class={variant} {disabled} {onclick}>{@render children()}</button>
 
 <style>
   button {
@@ -23,6 +23,10 @@
   .filled {
     background: var(--kl-accent);
     color: var(--kl-on-accent);
+  }
+  button:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
   .text {
     background: transparent;

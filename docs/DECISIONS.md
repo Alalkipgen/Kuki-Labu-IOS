@@ -329,3 +329,8 @@ cites a decision only after naming the feature.
   turns them into rows with the shared domain rules, so screens never read storage. Book order, both
   sorts and the book bar follow Android; each book and order keeps its own scroll place (Android D-41).
   Hymn of the Day stays off until its setting arrives with the style customizer.
+
+- **Number keypad (W-70, 2026-12-22).** The Library's # button opens Android's Go to hymn number
+  sheet as a modal `<dialog>` with its own keys, so the iOS keyboard never opens. Swiping changes the
+  book and keeps the number; holding delete clears it. Android's key lean and haptics are left out.
+  The reader's number opens the same sheet once the reader is built.

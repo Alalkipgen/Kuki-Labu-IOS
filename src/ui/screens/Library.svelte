@@ -7,6 +7,9 @@
   import { formatString, strings } from '../../strings.gen.ts';
   import BookBar from '../components/BookBar.svelte';
   import HymnRow from '../components/HymnRow.svelte';
+  import NumberPad from '../components/NumberPad.svelte';
+  import Sheet from '../components/Sheet.svelte';
+  import { router } from '../../state/router.svelte.ts';
 
   // Opt-in, as on Android (D-40); its setting comes with the style customizer (Phase 5).
   let { showHymnOfDay = false }: { showHymnOfDay?: boolean } = $props();
@@ -14,6 +17,7 @@
   let picked = $state<string | null>(null);
   let alpha = $state(false);
   let list = $state<HTMLDivElement>();
+  let pad = $state(false);
   const places = new Map<string, number>();
 
   const bookId = $derived(picked ?? corpus.books[0]?.id ?? '');
@@ -26,6 +30,11 @@
     alpha = nextAlpha;
     await tick();
     if (list) list.scrollTop = places.get(`${nextBook}:${nextAlpha}`) ?? 0;
+  }
+
+  function open(book: string, number: number): void {
+    pad = false;
+    router.open(`/reader/${book}/${number}`);
   }
 </script>
 
@@ -62,10 +71,19 @@
       {/if}
     {/if}
   </div>
+  {#if corpus.books.length}
+    <button type="button" class="jump" aria-label={strings.jump_number_cd} onclick={() => (pad = true)}><span aria-hidden="true">#</span></button>
+  {/if}
+  {#if pad}
+    <Sheet title={strings.jump_number_title} closeLabel={strings.jump_close} onclose={() => (pad = false)}>
+      <NumberPad initialBook={bookId} onopen={open} />
+    </Sheet>
+  {/if}
 </div>
 
 <style>
   .library {
+    position: relative;
     display: flex;
     flex-direction: column;
     height: 100%;
@@ -82,7 +100,7 @@
     flex: 1;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 6px calc(env(safe-area-inset-right) + 14px) 16px calc(env(safe-area-inset-left) + 14px);
+    padding: 6px calc(env(safe-area-inset-right) + 14px) 88px calc(env(safe-area-inset-left) + 14px);
   }
   h2 {
     margin: 0;
@@ -128,6 +146,22 @@
   .daily h2 {
     padding: 4px 12px;
     color: var(--kl-accent);
+  }
+  .jump {
+    position: absolute;
+    right: calc(env(safe-area-inset-right) + 16px);
+    bottom: 16px;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--kl-pill-active-bg);
+    color: var(--kl-pill-active-text);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    font: inherit;
+    font-size: 24px;
+    font-weight: 600;
+    touch-action: manipulation;
   }
   .empty {
     text-align: center;
