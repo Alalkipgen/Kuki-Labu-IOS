@@ -18,6 +18,7 @@ import * as historyDays from '../src/domain/historyDays.ts';
 import * as readingFormat from '../src/domain/readingFormat.ts';
 import * as titleCase from '../src/domain/titleCase.ts';
 import * as recentSearches from '../src/domain/recentSearches.ts';
+import * as autoScrollMath from '../src/domain/autoScrollMath.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -42,6 +43,19 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'auto-scroll-math.json': {
+    clampDurationSec: ({ value }) => autoScrollMath.clampDurationSec(value),
+    clampDelaySec: ({ value }) => autoScrollMath.clampDelaySec(value),
+    snapDurationSec: ({ value }) => autoScrollMath.snapDurationSec(value),
+    formatDuration: ({ value }) => autoScrollMath.formatDuration(value),
+    pixelsPerSecond: ({ pixels, duration, speed }) => autoScrollMath.pixelsPerSecond(pixels, duration, speed),
+    remainingSec: ({ duration, progress }) => autoScrollMath.remainingSec(duration, progress),
+    reducedMotionJump: ({ owed, jump }) => autoScrollMath.reducedMotionJump(owed, jump),
+    setlistAdvanceHoldSec: ({ viewport, speed }) => autoScrollMath.setlistAdvanceHoldSec(viewport, speed),
+    songKey: ({ book, number }) => autoScrollMath.songKey(book, number),
+    parsePerSongDurations: ({ raw }) => Object.fromEntries(autoScrollMath.parsePerSongDurations(raw)),
+    serializePerSongDurations: ({ values }) => autoScrollMath.serializePerSongDurations(new Map(Object.entries(values))),
+  },
   'recent-searches.json': {
     record: ({ current, value }) => recentSearches.record(current, value),
     remove: ({ current, value }) => recentSearches.remove(current, value),

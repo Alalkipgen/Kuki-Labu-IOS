@@ -1,0 +1,249 @@
+{
+  "schema": 1,
+  "name": "auto-scroll-math",
+  "source": "app/src/main/java/com/kukilabu/domain/AutoScrollMath.kt",
+  "twin": "src/domain/autoScrollMath.ts",
+  "generator": "SharedVectorsTest.autoScrollMath",
+  "cases": [
+    {
+      "name": "duration below minimum",
+      "call": "clampDurationSec",
+      "input": {
+        "value": 1
+      },
+      "expect": 30
+    },
+    {
+      "name": "duration above maximum",
+      "call": "clampDurationSec",
+      "input": {
+        "value": 601
+      },
+      "expect": 600
+    },
+    {
+      "name": "duration in range",
+      "call": "clampDurationSec",
+      "input": {
+        "value": 150
+      },
+      "expect": 150
+    },
+    {
+      "name": "delay below minimum",
+      "call": "clampDelaySec",
+      "input": {
+        "value": -1
+      },
+      "expect": 0
+    },
+    {
+      "name": "delay above maximum",
+      "call": "clampDelaySec",
+      "input": {
+        "value": 31
+      },
+      "expect": 30
+    },
+    {
+      "name": "snap down",
+      "call": "snapDurationSec",
+      "input": {
+        "value": 154
+      },
+      "expect": 150
+    },
+    {
+      "name": "snap half up",
+      "call": "snapDurationSec",
+      "input": {
+        "value": 155
+      },
+      "expect": 160
+    },
+    {
+      "name": "snap clamps",
+      "call": "snapDurationSec",
+      "input": {
+        "value": 0
+      },
+      "expect": 30
+    },
+    {
+      "name": "negative format",
+      "call": "formatDuration",
+      "input": {
+        "value": -1
+      },
+      "expect": "0:00"
+    },
+    {
+      "name": "minute zero padding",
+      "call": "formatDuration",
+      "input": {
+        "value": 65
+      },
+      "expect": "1:05"
+    },
+    {
+      "name": "normal speed",
+      "call": "pixelsPerSecond",
+      "input": {
+        "pixels": 1500.0,
+        "duration": 150,
+        "speed": 1.0
+      },
+      "expect": 10.0
+    },
+    {
+      "name": "zero scroll",
+      "call": "pixelsPerSecond",
+      "input": {
+        "pixels": 0.0,
+        "duration": 150,
+        "speed": 1.0
+      },
+      "expect": 0.0
+    },
+    {
+      "name": "clamped speed and duration",
+      "call": "pixelsPerSecond",
+      "input": {
+        "pixels": 150.0,
+        "duration": 10,
+        "speed": 3.0
+      },
+      "expect": 12.5
+    },
+    {
+      "name": "remaining at start",
+      "call": "remainingSec",
+      "input": {
+        "duration": 150,
+        "progress": 0.0
+      },
+      "expect": 150
+    },
+    {
+      "name": "remaining rounds up",
+      "call": "remainingSec",
+      "input": {
+        "duration": 150,
+        "progress": 0.25
+      },
+      "expect": 113
+    },
+    {
+      "name": "remaining at end",
+      "call": "remainingSec",
+      "input": {
+        "duration": 150,
+        "progress": 1.0
+      },
+      "expect": 0
+    },
+    {
+      "name": "remaining past end",
+      "call": "remainingSec",
+      "input": {
+        "duration": 150,
+        "progress": 2.0
+      },
+      "expect": 0
+    },
+    {
+      "name": "hold before threshold",
+      "call": "reducedMotionJump",
+      "input": {
+        "owed": 2.0,
+        "jump": 3.0
+      },
+      "expect": 0.0
+    },
+    {
+      "name": "jump at threshold",
+      "call": "reducedMotionJump",
+      "input": {
+        "owed": 3.0,
+        "jump": 3.0
+      },
+      "expect": 3.0
+    },
+    {
+      "name": "negative owed",
+      "call": "reducedMotionJump",
+      "input": {
+        "owed": -1.0,
+        "jump": 3.0
+      },
+      "expect": 0.0
+    },
+    {
+      "name": "invalid speed",
+      "call": "setlistAdvanceHoldSec",
+      "input": {
+        "viewport": 100.0,
+        "speed": 0.0
+      },
+      "expect": 5
+    },
+    {
+      "name": "clamp short hold",
+      "call": "setlistAdvanceHoldSec",
+      "input": {
+        "viewport": 100.0,
+        "speed": 100.0
+      },
+      "expect": 5
+    },
+    {
+      "name": "clamp long hold",
+      "call": "setlistAdvanceHoldSec",
+      "input": {
+        "viewport": 1000.0,
+        "speed": 1.0
+      },
+      "expect": 120
+    },
+    {
+      "name": "rounded hold",
+      "call": "setlistAdvanceHoldSec",
+      "input": {
+        "viewport": 105.0,
+        "speed": 10.0
+      },
+      "expect": 11
+    },
+    {
+      "name": "parse durations and replace duplicate without reordering",
+      "call": "parsePerSongDurations",
+      "input": {
+        "raw": " alpha:1=45 \ninvalid\nbeta:1=999\nalpha:1=61\nz:2=nope"
+      },
+      "expect": {
+        "alpha:1": 61,
+        "beta:1": 600
+      }
+    },
+    {
+      "name": "serialize and clamp durations",
+      "call": "serializePerSongDurations",
+      "input": {
+        "values": {
+          "alpha:1": 20,
+          "beta:1": 700
+        }
+      },
+      "expect": "alpha:1=30\nbeta:1=600"
+    },
+    {
+      "name": "book and number form key",
+      "call": "songKey",
+      "input": {
+        "book": "alpha",
+        "number": 21
+      },
+      "expect": "alpha:21"
+    }
+  ]
+}
