@@ -211,3 +211,6 @@ cites a decision only after naming the feature.
 
 - **Search service (W-43, 2026-12-22).** Search applies Android's book-filtered fallback,
   global FTS statistics and 150-result snippet limit. Golden and SQLite fixture checks remain mandatory.
+
+- **Search groups (W-44, 2026-12-22).** Result groups and collapsed caps follow Android,
+  preserving original hit order. Synced search-groups vectors remain mandatory.
