@@ -3,12 +3,31 @@
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import ts from 'typescript';
 
 const sourceExtensions = /\.(?:[cm]?[jt]sx?|svelte)$/i;
 const domainGlobals = /\b(?:window|document|navigator|globalThis|indexedDB|fetch|XMLHttpRequest|WebSocket|EventSource|Svelte|localStorage|sessionStorage|eval|Function)\b/;
 const network = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeerConnection|importScripts)\b|\bnew\s+Request\s*\(/;
 const dynamicImport = /\b(?:import\s*\(|require\s*\(|eval\s*\(|new\s+Function\s*\()/;
 const importFrom = /\b(?:import\s*(?:type\s*)?(?:[^;'"]*?\bfrom\s*)?|export\s*(?:type\s*)?(?:\*|\{[^}]*\})\s*from\s*)['"]([^'"]+)['"]/gs;
+
+function hasDynamicCode(path, text) {
+  if (/\.svelte$/i.test(path)) return dynamicImport.test(text);
+  const kind = /\.[cm]?jsx?$/i.test(path) ? ts.ScriptKind.JS : /\.tsx$/i.test(path) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, kind);
+  if (source.parseDiagnostics.length) return true;
+  let found = false;
+  function visit(node) {
+    if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+      const expression = node.expression;
+      const name = ts.isIdentifier(expression) ? expression.text : ts.isPropertyAccessExpression(expression) ? expression.name.text : '';
+      if (expression.kind === ts.SyntaxKind.ImportKeyword || ['require', 'eval', 'Function'].includes(name)) found = true;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(source);
+  return found;
+}
 
 export function inspectSource(path, text) {
   const issues = [];
@@ -20,7 +39,7 @@ export function inspectSource(path, text) {
   if (domain && domainGlobals.test(text)) add('domain globals');
   if (network.test(text) || /["'`]\s*(?:https?:|wss?:)\/\//i.test(text)) add('network not yet permitted');
   if (/\buserAgent(?:Data)?\b/.test(text)) add('user-agent detection');
-  if (dynamicImport.test(text)) add('dynamic code or imports');
+  if (hasDynamicCode(path, text)) add('dynamic code or imports');
   for (const match of text.matchAll(importFrom)) {
     const specifier = match[1];
     if (domain) {

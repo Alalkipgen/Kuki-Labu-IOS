@@ -130,3 +130,8 @@ cites a decision only after naming the feature.
   TypeScript, svelte-check and Vitest for the stack in W-8. The initial Vite build compiles the
   existing pure normalization module; it is a toolchain check, not an app shell or bundle-budget
   result. The real shell and its size checks are required when the shell is implemented.
+
+- **String XML parsing (W-22, 2026-12-22).** Use pinned `@xmldom/xmldom` only during
+  generation to parse Android and web resource XML. Reject unsupported markup and escapes instead
+  of guessing. Generated output is checked byte-for-byte in CI; this dependency is not served to
+  readers. Android-only app-update and Drive strings are excluded explicitly.

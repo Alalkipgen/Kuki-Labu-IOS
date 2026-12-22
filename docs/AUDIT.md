@@ -6,7 +6,7 @@ not passes. The initial harness is intentionally incomplete and must be expanded
 features arrive. The tracked-path check is not a complete content or secret scan.
 
 Phase 0 requires pinned vectors with complete runners, the fixture search spike, the tracked-content
-pattern scan, present-source lexical guards, the TypeScript domain AST boundary/purity guard and a real desktop WebKit floor-spike run. CI installs WebKit,
+pattern scan, present-source guards, the TypeScript domain AST boundary/purity guard and a real desktop WebKit floor-spike run. CI installs WebKit,
 fetches the synthetic fixture and runs the phase audit. WebKit is forced even if a browser override
 is set. Physical iPhone testing remains mandatory before production, not a Phase 0 CI gate (W-19).
 Desktop tests do not establish device results. Unicode runtime differences remain open (W-20).
@@ -29,3 +29,9 @@ The Phase 1 scaffold builds an existing domain module with Vite and checks TypeS
 This is not a PWA app shell and does not produce shell, font, fixture-pack or first-install size
 results. The size-budget gate becomes applicable when the actual shell appears, and no later than
 Phase 2.
+
+## Generated strings
+
+`npm run strings:check` regenerates in memory from the pinned Android XML, the web XML and the
+Android-only exclusion list, then compares exact bytes with `src/strings.gen.ts`. The check is
+separate from UI-literal auditing, which remains required once UI files appear.

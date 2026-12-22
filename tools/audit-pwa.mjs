@@ -64,6 +64,7 @@ function audit(phase) {
   for (const issue of sourceIssues) console.error(`FAIL: ${issue.path} — ${issue.rule}`);
   result('Present source: conservative lexical safety guards', sourceIssues.length === 0, 'not full semantic verification');
   result('Domain AST boundary and purity guard', cmd('node', ['tools/audit-domain-ast.mjs']), 'UI/Svelte verification remains separate');
+  result('Generated strings match pinned sources', cmd('npm', ['run', 'strings:check']));
   const source = sourceFiles(join(root, 'src'));
   const containsPath = (pattern) => source.some((path) => pattern.test(path));
   const ui = existsSync(join(root, 'src/ui'));
@@ -82,7 +83,7 @@ function audit(phase) {
   const checks = [
     ['Full UI/Svelte semantic layer boundaries', 1, ui],
     ['Same-origin-only network isolation', 1, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
-    ['Generated strings and no hardcoded UI strings', 1, ui],
+    ['No hardcoded UI strings', 1, ui],
     ['Production fixture search: Android top-3', 1, search],
     ['Android-compatible backup round trip', 1, backup],
     ['IndexedDB separation, atomicity and entry keys', 2, idb],

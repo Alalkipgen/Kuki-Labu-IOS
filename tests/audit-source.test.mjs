@@ -32,3 +32,9 @@ test('source audit requires issue-linked TODO and rejects FIXME or stubs', () =>
   has('src/domain/a.ts', '// stub', 'unresolved marker');
   assert.deepEqual(inspectSource('src/domain/a.ts', '// TODO https://github.com/a/b/issues/12'), []);
 });
+
+test('source audit distinguishes a string literal from an executable import', () => {
+  assert.deepEqual(inspectSource('src/strings.gen.ts', `export const x = "import(hello)";`), []);
+  has('src/state/a.ts', `const x = import('../data/a')`, 'dynamic code or imports');
+  has('src/state/a.ts', `const x = obj.require('x')`, 'dynamic code or imports');
+});
