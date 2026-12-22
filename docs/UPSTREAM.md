@@ -102,7 +102,8 @@ Each vector file covers one Android domain file. Android writes it; this repo re
 |---|---|---|
 | `normalize.json` | `Normalize.kt` | `src/domain/normalize.ts` |
 | `search.json` (fixture corpus, by content hash: queries → exact top-3 EntryKeys, tier, group, snippet spans) | `HymnRepository.search`, `SearchRank.kt`, `NoSpaceSearch.kt`, `Snippet.kt`, `SearchGroups.kt`, `DidYouMean.kt` | `src/domain/search*.ts` |
-| `number-jump.json` | `NumberJump.kt`, `BookShortName.kt` | `numberJump.ts`, `bookShortName.ts` |
+| `number-jump.json` | `NumberJump.kt` | `numberJump.ts` |
+| `book-short-name.json` (upstream pending) | `BookShortName.kt` | `bookShortName.ts` |
 | `repeat-marks.json` | `RepeatMarks.kt` | `repeatMarks.ts` |
 | `chordpro.json`, `chord-sheet.json`, `chord-palette.json` | `ChordPro.kt`, `ChordSheet.kt`, `ChordPalette.kt` | same names |
 | `backup.json` (encode bytes, decode, counts, every error) | `Backup.kt`, `SettingsStore.restoreBackupValues` | `backup.ts`, `settingsRestore.ts` |
