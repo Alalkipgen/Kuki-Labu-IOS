@@ -105,7 +105,7 @@ try {
   if (!plugin) throw new Error('Missing Kotlin serialization compiler');
   rmSync(classes, { recursive: true, force: true }); mkdirSync(classes, { recursive: true });
   execFileSync(java, ['-cp', cp, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', `-Xplugin=${plugin}`,
-    '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt'), join(root, 'tests/kotlin/JsonBridge.kt'), join(root, 'tests/kotlin/HexFloatBridge.kt'), join(root, 'tests/kotlin/DoubleStringBridge.kt'), join(root, 'tests/kotlin/BackupBatchBridge.kt'), join(root, 'tests/kotlin/VariantBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
+    '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt'), join(root, 'tests/kotlin/JsonBridge.kt'), join(root, 'tests/kotlin/HexFloatBridge.kt'), join(root, 'tests/kotlin/DoubleStringBridge.kt'), join(root, 'tests/kotlin/BackupBatchBridge.kt'), join(root, 'tests/kotlin/VariantBridge.kt'), join(root, 'tests/kotlin/SettingValuesBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
   const run = (input) => execFileSync(java, ['-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 10 * 1024 * 1024 });
   const input = JSON.stringify({ app: 'kuki-labu', format: 1, favourites: [{ book: 'synthetic', number: 3 }] });
   const output = run(input); const parsed = JSON.parse(output);
@@ -162,6 +162,30 @@ try {
     }
     console.log(`UI variants ${mode}: ${cases.length} synthetic cases match Kotlin.`);
   }
+  // Settings restore: compare input literal types with Android Backup.settingValues.
+  const { parse: parseBackup } = await import('../src/domain/backup.ts');
+  const { restore: restoreSettings } = await import('../src/domain/settingsRestore.ts');
+  const settingNumbers = ['0', '00', '01', '1', '-1', '+1', '10', '100', '99999999999999999999',
+    '2147483647', '2147483648', '-2147483648', '0.1', '1.0'];
+  const settingExponents = ['e', 'E', 'e0', 'e1', 'e+1', 'e-1', 'e++2', 'e1-2', 'e--1', 'e999', 'e-999'];
+  const settingTokens = [...new Set([...settingNumbers, ...settingNumbers.flatMap((v) => settingExponents.map((e) => v + e)),
+    'true', 'false', 'TRUE', 'False', 'null', '"true"', '"sample"', 'sample', 'NaN', '100e-1', '[]', '{}'])];
+  const settingTypes = { show_solfa: 'boolean', theme: 'string', reader_text_step: 'number' };
+  const settingCases = Object.keys(settingTypes).flatMap((key) => settingTokens.map((token) => ({ key,
+    text: `{\"app\":\"kuki-labu\",\"format\":1,\"settings\":{\"${key}\":${token}}}` })));
+  const settingProbe = spawnSync(java, ['-cp', [classes, ...jars].join(delimiter), 'SettingValuesBridgeKt'],
+    { input: settingCases.map((item) => item.text).join('\n') + '\n', encoding: 'utf8', maxBuffer: 1024 * 1024 });
+  if (settingProbe.status !== 0) throw new Error('Android setting-values probe failed');
+  const settingExpected = settingProbe.stdout.trim().split('\n').map((line) => JSON.parse(line));
+  if (settingExpected.length !== settingCases.length) throw new Error('Android setting-values probe incomplete');
+  for (const [index, { key, text }] of settingCases.entries()) {
+    const decoded = parseBackup(text);
+    const actual = decoded.kind === 'ok' ? restoreSettings({}, decoded.contents.settings).settings : {};
+    const candidate = settingExpected[index]?.[key], type = settingTypes[key];
+    const expected = typeof candidate === type && (type !== 'number' || Number.isInteger(candidate)) ? { [key]: candidate } : {};
+    if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`Android setting-values mismatch at synthetic case ${index}`);
+  }
+  console.log(`Settings restore types: ${settingCases.length} synthetic cases match Kotlin.`);
   // Backup JSON lexer: compare synthetic structures with Kotlin's actual JSON parser.
   const jsonCases = ['{}', '[]', 'null', 'true', 'false', 'foo', '001', '1e', '"text"', '"line\nnext"',
     '"\\u0061"', '"\\uD800"', '"bad\\x"', 'bad\\token', '{"3":1,"2":"two","3":3}',

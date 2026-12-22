@@ -6,9 +6,9 @@ export interface BackupSetlist { name: string; createdAt: bigint; entries: Backu
 export interface BackupChord extends BackupEntry { chordPro: string; updatedAt: bigint }
 export interface BackupCollection { name: string; createdAt: bigint; entries: BackupEntry[] }
 export type BackupSetting =
-  | { kind: 'string'; value: string }
+  | { kind: 'string'; value: string; sourceUnquoted?: string }
   // Backup numeric settings: raw is a canonical Android JSON numeric lexeme.
-  | { kind: 'number'; raw: string }
+  | { kind: 'number'; raw: string; sourceUnquoted?: string }
   | { kind: 'boolean'; value: boolean }
   | { kind: 'null' };
 export interface BackupContents {

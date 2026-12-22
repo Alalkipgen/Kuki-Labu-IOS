@@ -217,3 +217,6 @@ cites a decision only after naming the feature.
 
 - **UI variants (W-45, 2026-12-22).** Override defaults, reader choices and saved-theme
   handling follow Android. Synced ui-variants vectors and Kotlin codec checks remain mandatory.
+
+- **Settings restore (W-46, 2026-12-22).** Android-backed settings restore with typed input,
+  Android reset rules and phone-first merging. Preserve original unquoted literals for typed restore.

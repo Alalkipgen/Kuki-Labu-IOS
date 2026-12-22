@@ -107,7 +107,8 @@ const settings = (value: KotlinJson | undefined): Map<string, BackupSetting> => 
     else if (item.raw === 'null') setting = { kind: 'null' };
     else {
       const numeric = numericSetting(item.raw);
-      setting = numeric === null ? { kind: 'string', value: item.text } : { kind: 'number', raw: numeric };
+      setting = numeric === null ? { kind: 'string', value: item.text, sourceUnquoted: item.raw }
+        : { kind: 'number', raw: numeric, sourceUnquoted: item.raw };
     }
     result.set(key, setting);
   }
