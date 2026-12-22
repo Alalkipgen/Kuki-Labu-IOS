@@ -114,3 +114,4 @@ cites a decision only after naming the feature.
   `node tools/audit-pwa.mjs --phase <N>` and fix the root cause of every failure. Checks for
   features not yet reached report not applicable; missing applicable verification fails closed.
   No test, security check or real-device result may be skipped, replaced with a stub or fabricated.
+  Child checks retain their output, including failures; tests must not log hymn text or secrets.
