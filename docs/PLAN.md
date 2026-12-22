@@ -208,7 +208,8 @@ Unicode runtime differences remain documented upstream and do not block Phases 0
 
 **Upstream:** theme tokens export.
 
-**Exit:** the fixture build, installed from a preview URL on an iPhone, cold-starts offline.
+**Exit:** the synthetic fixture build cold-starts offline in Playwright WebKit. An installed iPhone
+offline cold start remains a Phase 6 pre-launch test (W-19).
 
 ### Phase 3: read and find (2–3 weeks, 12 PRs + 1 upstream)
 
@@ -227,8 +228,8 @@ Unicode runtime differences remain documented upstream and do not block Phases 0
 
 **Upstream:** real-data checks in Kuki-Labu-Data CI.
 
-**Exit:** the real golden set passes in private CI; a first real deploy to `kuki-labu.pages.dev` for
-the owner's own devices (the link is not shared yet).
+**Exit:** the synthetic fixture golden set passes and the reader flow is verified in WebKit. Real-data
+golden checks and any production deployment remain deferred until after review (W-16, W-19).
 
 ### Phase 4: user data (1.5 weeks, 7 PRs + 2 upstream)
 
@@ -242,7 +243,8 @@ the owner's own devices (the link is not shared yet).
 
 **Upstream:** lyric card layout vector; font subset check.
 
-**Exit:** Android → iPhone → Android backup round trip with every row type and setting.
+**Exit:** Android → web → Android backup round trip with every row type and setting using synthetic
+fixtures. The corresponding real-iPhone round trip remains a Phase 6 pre-launch test (W-19).
 
 ### Phase 5: polish and parity (2 weeks, 10 PRs)
 
