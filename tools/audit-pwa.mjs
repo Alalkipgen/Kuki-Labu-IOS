@@ -67,7 +67,7 @@ function audit(phase) {
   result('Generated strings match pinned sources', cmd('npm', ['run', 'strings:check']));
   const source = sourceFiles(join(root, 'src'));
   const containsPath = (pattern) => source.some((path) => pattern.test(path));
-  const ui = existsSync(join(root, 'src/ui'));
+  const ui = source.some((path) => path.startsWith(join(root, 'src/ui') + '/'));
   const sw = containsPath(/\/sw\.[cm]?[jt]s$/i);
   const search = containsPath(/\/(?:domain|state)\/.*search[^/]*\.[cm]?[jt]sx?$/i);
   const backup = containsPath(/\/backup[^/]*\.[cm]?[jt]sx?$/i);
@@ -83,8 +83,11 @@ function audit(phase) {
   if (search) result('Search domain fixture: Android top-3', !!pkg.scripts?.['search:fixture'] && cmd('npm', ['run', 'search:fixture']), 'phrase index; remaining search features tracked separately');
   else pending('Search domain fixture: Android top-3', 1);
   pending('Production fixture search: Android top-3', 1, appShell);
+  const uiGuard = cmd('node', ['tools/audit-ui-ast.mjs']);
+  result('UI/Svelte boundary guard regression tests', uiGuard && cmd('node', ['--test', 'tests/audit-ui-ast.test.mjs']));
+  if (ui) result('Full UI/Svelte semantic layer boundaries', uiGuard);
+  else console.log('not applicable yet: Full UI/Svelte semantic layer boundaries — no UI source');
   const checks = [
-    ['Full UI/Svelte semantic layer boundaries', 1, ui],
     ['Same-origin-only network isolation', 1, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
     ['No hardcoded UI strings', 1, ui],
     ['Android-compatible backup round trip', 1, backup],

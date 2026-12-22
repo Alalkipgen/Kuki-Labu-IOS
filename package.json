@@ -6,7 +6,7 @@
     "upstream:check": "node tools/upstream-sync.mjs --check",
     "upstream:fetch": "node tools/upstream-sync.mjs --fetch",
     "upstream:sync": "node tools/upstream-sync.mjs",
-    "check": "npm run upstream:check && npm run strings:check && npm run check:types && node tools/audit-domain-ast.mjs && npm test",
+    "check": "npm run upstream:check && npm run strings:check && npm run check:types && node tools/audit-domain-ast.mjs && node tools/audit-ui-ast.mjs && npm test",
     "test": "npm run test:node && npm run test:vitest",
     "build": "vite build",
     "check:types": "svelte-check --tsconfig ./tsconfig.json",

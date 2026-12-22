@@ -248,3 +248,7 @@ to audit), Kotlin/JS or Kotlin/Wasm (stdlib size, and Wasm GC needs Safari 18.2+
 - Drive sync is out of scope for v1 (W-17); a later release needs a new owner decision.
 - No copy of Android behaviour that is not pinned and tested: if it is shared, it comes through the
   vectors.
+
+### UI boundary audit
+
+UI layer boundaries: `tools/audit-ui-ast.mjs` parses Svelte scripts and markup and TypeScript/JavaScript imports; direct data/platform imports, unsupported sources and dynamic imports fail closed. The audit includes regression tests. When UI source is absent, the source check reports not applicable yet.
