@@ -50,6 +50,18 @@
     },
     "tool": {
       "gitSha": "7cc5e0b15b95e426755082ec196e36f2e97e83c3"
+    },
+    "app/src/main/java/com/kukilabu/domain/Backup.kt": {
+      "gitSha": "56cb51117ca7f7c324309f28703ea2f719ce2bce"
+    },
+    "app/src/main/java/com/kukilabu/domain/SetlistShare.kt": {
+      "gitSha": "2fb27a3b845e749275ea2fc7da5e1ecfee920f6a"
+    },
+    "app/src/main/java/com/kukilabu/domain/UiVariantModels.kt": {
+      "gitSha": "4d8b445f92f3247e3e47107e024b613651c2dfdc"
+    },
+    "app/src/main/java/com/kukilabu/domain/model/Models.kt": {
+      "gitSha": "aaa0f325c33c4d376b41b38cd3e088655bf8bbbb"
     }
   }
 }

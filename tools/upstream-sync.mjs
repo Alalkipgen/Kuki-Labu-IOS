@@ -14,7 +14,13 @@ const fixed = {
   'upstream/strings.xml': 'app/src/main/res/values/strings.xml',
 };
 const optional = { 'upstream/keys/web-signing.pub': 'tool/keys/web-signing.pub' };
-const fetched = ['fixtures/data', 'fixtures/test-data/golden-search.tsv', 'app/src/main/res/font', 'tool'];
+const previousFetched = ['fixtures/data', 'fixtures/test-data/golden-search.tsv', 'app/src/main/res/font', 'tool'];
+const fetched = [...previousFetched,
+  'app/src/main/java/com/kukilabu/domain/Backup.kt',
+  'app/src/main/java/com/kukilabu/domain/SetlistShare.kt',
+  'app/src/main/java/com/kukilabu/domain/UiVariantModels.kt',
+  'app/src/main/java/com/kukilabu/domain/model/Models.kt',
+];
 const vectorSource = 'fixtures/test-vectors';
 const git = (args, cwd = checkout) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');
@@ -26,7 +32,7 @@ function vendorPath(path, source) {
   return fixed[path] === source || optional[path] === source ||
     (/^upstream\/vectors\/[a-z0-9-]+\.json$/.test(path) && source === `${vectorSource}/${path.split('/').pop()}`);
 }
-export function validateLock(lock) {
+export function validateLock(lock, allowPreviousFetched = false) {
   assert(lock && lock.schema === 1 && lock.repo === 'Alalkipgen/Kuki-Labu', 'Invalid upstream lock schema or repository');
   assert(hex(lock.commit, 40), 'Lock must contain a full commit SHA');
   assert(/^\d+\.\d+\.\d+$/.test(lock.androidVersion), 'Invalid Android release version');
@@ -36,8 +42,11 @@ export function validateLock(lock) {
     assert(item && vendorPath(path, item.from) && hex(item.sha256, 64), `Invalid vendored entry: ${path}`);
   }
   for (const [path, source] of Object.entries(fixed)) assert(lock.vendored[path]?.from === source, `Missing ${path}`);
-  assert(Object.keys(lock.fetched).sort().join('\n') === [...fetched].sort().join('\n'), 'Unexpected fetched paths');
-  for (const path of fetched) assert(hex(lock.fetched[path]?.gitSha, 40), `Invalid fetched hash: ${path}`);
+  const found = Object.keys(lock.fetched).sort().join('\n');
+  const oldShape = [...previousFetched].sort().join('\n');
+  const newShape = [...fetched].sort().join('\n');
+  assert(found === newShape || (allowPreviousFetched && found === oldShape), 'Unexpected fetched paths');
+  for (const path of Object.keys(lock.fetched)) assert(hex(lock.fetched[path]?.gitSha, 40), `Invalid fetched hash: ${path}`);
 }
 function filesUnder(dir, prefix = '') {
   if (!existsSync(dir)) return [];
@@ -47,8 +56,8 @@ function filesUnder(dir, prefix = '') {
     return entry.isDirectory() ? filesUnder(join(dir, entry.name), name) : [name];
   });
 }
-export function checkVendor(base, lock) {
-  validateLock(lock);
+export function checkVendor(base, lock, allowPreviousFetched = false) {
+  validateLock(lock, allowPreviousFetched);
   const actual = filesUnder(join(base, 'upstream')).map((p) => `upstream/${p}`).sort();
   assert(actual.join('\n') === Object.keys(lock.vendored).sort().join('\n'), 'Vendored file list differs from lock');
   for (const [path, item] of Object.entries(lock.vendored)) {
@@ -111,7 +120,7 @@ function fetchLocked() {
   console.log(`Upstream fetch verified at ${lock.commit.slice(0, 12)} (Android ${lock.androidVersion}).`);
 }
 function sync(ref) {
-  if (existsSync(lockPath)) checkVendor(root, loadLock());
+  if (existsSync(lockPath)) checkVendor(root, loadLock(), true);
   prepare(); const commit = resolveMain(ref); checkoutAt(commit);
   const tag = git(['tag', '--merged', commit, '--list', 'v[0-9]*', '--sort=-v:refname']).split('\n').find((t) => /^v\d+\.\d+\.\d+$/.test(t));
   assert(tag, 'No Android release tag at or before the pin');
