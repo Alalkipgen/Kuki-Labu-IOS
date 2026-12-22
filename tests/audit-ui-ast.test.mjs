@@ -8,6 +8,7 @@ const has = (path, text, rule) => assert.ok(inspectUi(path, text).includes(rule)
 
 test('UI AST guard rejects direct data and platform imports and aliases', () => {
   for (const text of ["import{x}from'../data/x'", "export{x}from'../platform/x'", "import type {X} from '@/data/x'", "import x from '../../outside'"]) has('src/ui/a.ts', text, 'UI import boundary');
+  has('src/ui/a.ts', "import x from 'svelte/../../data/x'", 'UI import boundary');
   assert.deepEqual(inspectUi('src/ui/a.ts', "import{x}from'../state/x'; import {tick} from 'svelte';"), []);
   assert.deepEqual(inspectUi('src/ui/a.jsx', "import {x} from '../state/x'; const el = <p>{x}</p>;"), []);
 });

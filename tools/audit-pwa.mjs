@@ -67,7 +67,7 @@ function audit(phase) {
   result('Generated strings match pinned sources', cmd('npm', ['run', 'strings:check']));
   const source = sourceFiles(join(root, 'src'));
   const containsPath = (pattern) => source.some((path) => pattern.test(path));
-  const ui = existsSync(join(root, 'src/ui'));
+  const ui = source.some((path) => path.startsWith(join(root, 'src/ui') + '/'));
   const sw = containsPath(/\/sw\.[cm]?[jt]s$/i);
   const search = containsPath(/\/(?:domain|state)\/.*search[^/]*\.[cm]?[jt]sx?$/i);
   const backup = containsPath(/\/backup[^/]*\.[cm]?[jt]sx?$/i);

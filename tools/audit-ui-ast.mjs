@@ -12,7 +12,7 @@ export function inspectUi(path, text) {
   const checkModule = (name) => {
     if (typeof name !== 'string' || name.includes('\\')) { findings.add('UI import boundary'); return; }
     if (!name.startsWith('.')) {
-      if (!/^svelte(?:\/|$)/.test(name)) findings.add('UI import boundary');
+      if (!/^svelte(?:\/|$)/.test(name) || name.split('/').some((part) => part === '.' || part === '..')) findings.add('UI import boundary');
       return;
     }
     const dest = resolve('/', dirname(path), name).split(sep).join('/');
