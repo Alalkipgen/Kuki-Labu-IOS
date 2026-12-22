@@ -207,8 +207,9 @@ for a future Android → web → Android test, not evidence that the web codec e
 
 ### Ordered JSON infrastructure
 
-The ordered JSON utility preserves object key order and numeric lexemes without
-converting 64-bit integers to JavaScript numbers. It accepts strict JSON only;
+The ordered JSON utility uses the shared Kotlin lexer to preserve object key order
+and numeric lexemes without converting 64-bit integers to JavaScript numbers.
+It validates and accepts strict JSON only;
 it is not the Android backup codec or an interoperability test. Android's
 additional accepted syntax and backup-specific validation remain to be ported
 and verified against the pinned Kotlin implementation.

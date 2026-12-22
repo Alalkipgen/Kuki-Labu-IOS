@@ -1,3 +1,5 @@
+import { parseKotlinJson, type KotlinJson } from './kotlinJson.ts';
+
 /** Ordered JSON values retain numeric lexemes and object insertion order. */
 export type OrderedJson =
   | { kind: 'object'; entries: Map<string, OrderedJson> }
@@ -7,71 +9,37 @@ export type OrderedJson =
   | { kind: 'boolean'; value: boolean }
   | { kind: 'null' };
 
-type Frame =
-  | { kind: 'object'; node: Extract<OrderedJson, { kind: 'object' }>; key?: string; expectingKey: boolean }
-  | { kind: 'array'; node: Extract<OrderedJson, { kind: 'array' }> };
-
-/** Strict JSON only; Android's permissive backup syntax requires separate handling. */
+/** Parse strict JSON with the shared Kotlin lexer while retaining numeric lexemes. */
 export function parseOrderedJson(text: string): OrderedJson {
-  // Validate grammar without using the lossy result. The scanner preserves number lexemes.
+  // JSON.parse enforces the strict grammar; its number-coerced result is discarded.
   JSON.parse(text);
-  let root: OrderedJson | undefined;
-  const stack: Frame[] = [];
-  let index = 0;
-  const tokenPattern = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null/y;
-  const attach = (node: OrderedJson) => {
-    const frame = stack.at(-1);
-    if (!frame) { root = node; return; }
-    if (frame.kind === 'array') frame.node.items.push(node);
-    else {
-      if (frame.key === undefined) throw new SyntaxError('Missing object key');
-      frame.node.entries.set(frame.key, node);
-      frame.key = undefined;
-      frame.expectingKey = false;
-    }
-  };
-  while (index < text.length) {
-    const ch = text[index];
-    if (ch === ' ' || ch === '\n' || ch === '\r' || ch === '\t') { index++; continue; }
-    if (ch === ':' ) { index++; continue; }
-    if (ch === ',') {
-      const frame = stack.at(-1);
-      if (frame && frame.kind === 'object') frame.expectingKey = true;
-      index++; continue;
-    }
-    if (ch === '}' || ch === ']') { stack.pop(); index++; continue; }
-    if (ch === '{' || ch === '[') {
-      if (ch === '{') {
-        const node: Extract<OrderedJson, { kind: 'object' }> = { kind: 'object', entries: new Map() };
-        attach(node); stack.push({ kind: 'object', node, expectingKey: true });
-      } else {
-        const node: Extract<OrderedJson, { kind: 'array' }> = { kind: 'array', items: [] };
-        attach(node); stack.push({ kind: 'array', node });
-      }
-      index++; continue;
-    }
-    if (ch === '"') {
-      const start = index++;
-      while (index < text.length) {
-        if (text[index] === '\\') { index += 2; continue; }
-        if (text[index++] === '"') break;
-      }
-      const value: string = JSON.parse(text.slice(start, index));
-      const frame = stack.at(-1);
-      if (frame && frame.kind === 'object' && frame.expectingKey) {
-        frame.key = value; frame.expectingKey = false;
-      } else attach({ kind: 'string', value });
-      continue;
-    }
-    tokenPattern.lastIndex = index;
-    const token = tokenPattern.exec(text)?.[0];
-    if (!token) throw new SyntaxError('Unexpected JSON token');
-    index += token.length;
-    if (token === 'null') attach({ kind: 'null' });
-    else if (token === 'true' || token === 'false') attach({ kind: 'boolean', value: token === 'true' });
-    else attach({ kind: 'number', raw: token });
+  const source = parseKotlinJson(text);
+  function scalar(node: KotlinJson): OrderedJson {
+    if (node.kind === 'object') return { kind: 'object', entries: new Map() };
+    if (node.kind === 'array') return { kind: 'array', items: [] };
+    if (node.quoted) return { kind: 'string', value: node.text };
+    if (node.raw === 'null') return { kind: 'null' };
+    if (node.raw === 'true' || node.raw === 'false') return { kind: 'boolean', value: node.raw === 'true' };
+    return { kind: 'number', raw: node.raw };
   }
-  if (!root || stack.length) throw new SyntaxError('Incomplete JSON');
+  const root = scalar(source);
+  const pending: { source: KotlinJson; target: OrderedJson }[] = [{ source, target: root }];
+  while (pending.length) {
+    const { source: current, target } = pending.pop()!;
+    if (current.kind === 'object' && target.kind === 'object') {
+      for (const [key, child] of current.entries) {
+        const converted = scalar(child);
+        target.entries.set(key, converted);
+        pending.push({ source: child, target: converted });
+      }
+    } else if (current.kind === 'array' && target.kind === 'array') {
+      for (const child of current.items) {
+        const converted = scalar(child);
+        target.items.push(converted);
+        pending.push({ source: child, target: converted });
+      }
+    }
+  }
   return root;
 }
 
