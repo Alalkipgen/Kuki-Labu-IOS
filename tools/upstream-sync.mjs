@@ -14,13 +14,14 @@ const fixed = {
   'upstream/strings.xml': 'app/src/main/res/values/strings.xml',
 };
 const optional = { 'upstream/keys/web-signing.pub': 'tool/keys/web-signing.pub' };
-const previousFetched = ['fixtures/data', 'fixtures/test-data/golden-search.tsv', 'app/src/main/res/font', 'tool'];
-const fetched = [...previousFetched,
+const previousFetched = ['fixtures/data', 'fixtures/test-data/golden-search.tsv', 'app/src/main/res/font', 'tool',
   'app/src/main/java/com/kukilabu/domain/Backup.kt',
   'app/src/main/java/com/kukilabu/domain/SetlistShare.kt',
   'app/src/main/java/com/kukilabu/domain/UiVariantModels.kt',
   'app/src/main/java/com/kukilabu/domain/model/Models.kt',
 ];
+// The Home Screen icon (W-63) is Android's Lyre artwork, the app's default launcher icon.
+const fetched = [...previousFetched, 'docs/brand/kuki-labu-lyre-512.png'];
 const vectorSource = 'fixtures/test-vectors';
 const git = (args, cwd = checkout) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const sha256 = (data) => createHash('sha256').update(data).digest('hex');

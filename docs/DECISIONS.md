@@ -305,6 +305,13 @@ cites a decision only after naming the feature.
   from `src/strings.gen.ts`. `tools/audit-ui-strings.mjs` replaces the placeholder gate; it runs in
   `npm run check`, and the phase audit requires it once `src/ui/` exists or at phase 3.
 
+- **Web manifest and icon (W-63, 2026-12-22).** The owner split the static manifest and icon out of
+  the web-channel work so the install guide can rely on a standalone app. The icon is Android's
+  default launcher artwork (the Lyre), pinned in `upstream.lock.json` and copied at build time;
+  one 512 px PNG serves the manifest and `apple-touch-icon`. Launch colours are Android's splash
+  sky. Deploy, headers, robots, keys and publishing stay with web-channel, blocked until the owner
+  approves.
+
 - **Production search gate (W-64, 2026-12-22).** The golden set is checked on the real screen, not
   only the domain index. The WebKit spec and fixture setup are gate files in `tools/`; the search
   screen meets the page contract in `docs/AUDIT.md`.

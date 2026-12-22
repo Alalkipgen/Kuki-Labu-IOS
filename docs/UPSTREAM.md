@@ -14,6 +14,7 @@ document says what it owns, how its files reach this repo, and how the two stay 
 | Backup file format | **Android** | `domain/Backup.kt`, `fixtures/test-vectors/backup.json` | vendored vectors; port in `src/domain/backup.ts` |
 | Design tokens, sizes, styles and themes | **Android** | `ui/theme/`, `ui/reader/RepeatBadges.kt`, `ui/share/LyricCardLayout.kt`; exported as `fixtures/test-vectors/theme-tokens.json` and `card-layout.json` | vendored vectors |
 | UI strings | **Android** | `app/src/main/res/values/strings.xml` | **vendored** as `upstream/strings.xml`, generated into `src/strings.gen.ts` |
+| Home Screen icon | **Android** | `docs/brand/kuki-labu-lyre-512.png` (the Lyre, the default launcher icon) | fetched at the pin; copied into the build as `icons/icon-512.png` |
 | Fonts (subset TTFs, OFL texts) | **Android** | `app/src/main/res/font/`, `app/src/main/res/raw/ofl_1_1.txt` | fetched at the pin; converted to WOFF2 into `public/fonts/` with their source hashes |
 | Pack format (KLP2), manifest format and acceptance rules | **Android** | `tool/PackSeal.java`, `tool/publish_pack.py`, `domain/HymnDataManifest.kt`, docs/DATA.md | ported opener; compatibility test runs `PackSeal.java` at the pin |
 | Web signing **public** key | **Android** | `tool/keys/web-signing.pub` (new) | vendored as `upstream/keys/web-signing.pub` |

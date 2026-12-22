@@ -6,17 +6,19 @@ import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
 
 const dist = fileURLToPath(new URL('./dist/', import.meta.url));
-// An allow list: the document and its hashed assets. Hymn data is never listed.
+// An allow list: the document, what Add to Home Screen needs, and the hashed assets. Hymn data is
+// never listed.
+const install = ['manifest.webmanifest', 'icons/icon-512.png'];
 const assets = readdirSync(join(dist, 'assets'), { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile())
   .map((entry) => join(entry.parentPath, entry.name).slice(dist.length).replaceAll('\\', '/'))
   .sort();
-const files = ['index.html', ...assets];
+const files = ['index.html', ...install, ...assets];
 const hash = createHash('sha256');
 for (const file of files) hash.update(file).update('\0').update(readFileSync(join(dist, file)));
 // "/", not "/index.html": the host redirects the latter, and a redirected page cannot be served
 // to a navigation.
-const shell = ['/', ...assets.map((file) => `/${file}`)];
+const shell = ['/', ...[...install, ...assets].map((file) => `/${file}`)];
 
 export default defineConfig({
   publicDir: false,

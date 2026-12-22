@@ -189,9 +189,9 @@ FTS5 table definition, loaded lazily (decision needed first).
 
 ## 9. Service worker and offline
 
-- Hand-written `src/sw.ts`, a classic script. It precaches the document (as `/`) and the hashed
-  JS and CSS listed by `vite.sw.config.ts`; icons, the web manifest and the default font's four
-  weights join the list when they exist. Cache `shell-<buildHash>`.
+- Hand-written `src/sw.ts`, a classic script. It precaches the document (as `/`), the web
+  manifest, the Home Screen icon and the hashed JS and CSS listed by `vite.sw.config.ts`; the
+  default font's four weights join the list when they exist. Cache `shell-<buildHash>`.
 - Cache-first for listed files only; every navigation gets `/`. Nothing is added at run time and
   nothing is revalidated in place, so one version's document and assets always match.
 - **Atomic app updates:** a new worker precaches everything, then waits; no `skipWaiting()`
