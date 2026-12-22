@@ -4,6 +4,7 @@ import { encode, parse } from '../../src/domain/backup';
 describe('backup decimal settings compatibility', () => {
   it.each([
     ['1e23', '9.999999999999999E22'],
+    ['1.424047269444609e-306', '1.4240472694446089E-306'],
     ['2.4369319274504397e25', '2.4369319274504396E25'],
   ])('preserves the Android 17 canonical form for %s', (input, expected) => {
     const result = parse(`{"app":"kuki-labu","format":1,"settings":{"n":${input}}}`);

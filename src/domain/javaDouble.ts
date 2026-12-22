@@ -26,7 +26,8 @@ export function javaDouble(input: number): string {
   if (input === 0) return Object.is(input, -0) ? '-0.0' : '0.0';
   const negative = input < 0, value = Math.abs(input), encoded = bits(value), exact = fraction(encoded);
   const lower = half(plus(exact, fraction(encoded - 1n)));
-  const upper = encoded === 0x7fefffffffffffffn
+  const upper = encoded === 0x7fefffffffffffffn ||
+    ((encoded & ((1n << 52n) - 1n)) === 0n && encoded > 0x0010000000000000n)
     ? plus(exact, half(minus(exact, fraction(encoded - 1n))))
     : half(plus(exact, fraction(encoded + 1n)));
   const binaryExponent = Number((encoded >> 52n) & 2047n) - 1023;
