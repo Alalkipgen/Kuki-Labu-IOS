@@ -7,11 +7,13 @@ class CorpusState {
   status = $state<'loading' | 'ready' | 'failed'>('loading');
   books = $state.raw<BookInfo[]>([]);
   records = $state.raw<SearchRecord[]>([]);
+  variants = $state.raw<Record<string, string>>({});
   summaries = $derived<HymnSummary[]>(this.records.map((record) => record.index.summary));
 
-  load(corpus: { books: BookInfo[]; records: SearchRecord[] } | null): void {
+  load(corpus: { books: BookInfo[]; records: SearchRecord[]; meta?: { normalization: Record<string, string> } } | null): void {
     this.books = corpus ? libraryBooks(corpus.books) : [];
     this.records = corpus?.records ?? [];
+    this.variants = corpus?.meta?.normalization ?? {};
     this.status = 'ready';
   }
 

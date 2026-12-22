@@ -12,10 +12,10 @@
   import InAppBrowserGate from './screens/InAppBrowserGate.svelte';
   import InstallGuide from './screens/InstallGuide.svelte';
   import Library from './screens/Library.svelte';
+  import Search from './screens/Search.svelte';
 
   // Tabs whose screens are not built yet show their title.
-  const titles: Record<Exclude<Tab, 'library'>, string> = {
-    search: strings.tab_search,
+  const titles: Record<Exclude<Tab, 'library' | 'search'>, string> = {
     saved: strings.tab_saved,
     settings: strings.tab_settings,
   };
@@ -34,6 +34,8 @@
           <main class={['tab', { active: router.tab === tab }]}>
             {#if tab === 'library'}
               <Library />
+            {:else if tab === 'search'}
+              <Search />
             {:else}
               <div class="title"><h1>{titles[tab]}</h1></div>
             {/if}

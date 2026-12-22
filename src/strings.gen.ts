@@ -522,6 +522,7 @@ export const strings = {
   "web_install_share_safari": "Tap Share. On iOS 26, tap the ••• button first.",
   "web_install_title": "Add Kuki Labu to your Home Screen",
   "web_install_web_app": "On iOS 26, keep Open as Web App turned on.",
+  "web_recent_save_failed": "Couldn't save recent searches on this device.",
   "web_update_ready": "Update ready",
   "web_update_reload": "Reload"
 } as const;

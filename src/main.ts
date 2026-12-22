@@ -3,7 +3,8 @@
 import 'virtual:kl-themes.css';
 import './theme/base.css';
 import { mount } from 'svelte';
-import { hymnsSchema, openDatabase } from './data/db.ts';
+import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
+import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
 import { loadCorpus } from './data/importer.ts';
 import { copyText } from './platform/clipboard.ts';
 import { detectBrowser, detectDisplayMode } from './platform/env.ts';
@@ -12,6 +13,7 @@ import { registerServiceWorker } from './platform/swRegister.ts';
 import { app } from './state/app.svelte.ts';
 import { corpus } from './state/corpus.svelte.ts';
 import { router } from './state/router.svelte.ts';
+import { recentSearches } from './state/recentSearches.svelte.ts';
 import App from './ui/App.svelte';
 
 const mode = detectDisplayMode();
@@ -47,4 +49,5 @@ app.copyLink = () => copyText(app.link);
 router.start();
 mount(App, { target: document.getElementById('app')! });
 void boot();
+void openDatabase(userSchema).then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));
