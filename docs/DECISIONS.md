@@ -321,3 +321,7 @@ cites a decision only after naming the feature.
   one, so Back returns to the tab below; a deep link's Back opens the Library. All four tabs stay
   mounted and scroll in their own containers. Tab icons are Android's default pack paths.
 
+- **Install guide and in-app gate (W-68, 2026-12-22).** Steps vary by browser, read from the user
+  agent in `platform/env.ts`; they use text and line icons, not screenshots. The welcome screen and
+  first download wait for the web signing public key (Phase 2 item 8) and a download network gate.
+

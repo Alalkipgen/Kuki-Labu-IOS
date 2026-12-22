@@ -25,3 +25,15 @@ test('a reader link opens over the tabs and Back returns to the Library', async 
   await expect(page).toHaveURL('/');
   await expect(page.getByRole('navigation')).toBeVisible();
 });
+
+test.describe('outside the Home Screen app', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { configurable: true, get: () => false }));
+  });
+
+  test('a browser tab shows the install guide without the tabs', async ({ page }) => {
+    await page.goto('/search');
+    await expect(page.getByRole('heading', { name: 'Add Kuki Labu to your Home Screen' })).toBeVisible();
+    await expect(page.getByRole('navigation')).toHaveCount(0);
+  });
+});

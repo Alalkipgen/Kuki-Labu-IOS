@@ -1,6 +1,7 @@
 <script lang="ts">
   // The app frame: the four tabs stay mounted, so each keeps its place; the reader opens over them.
-  // Screens arrive item by item (docs/PLAN.md Phase 3).
+  // A browser tab shows the install guide and an in-app browser the "Open in Safari" screen
+  // (docs/DESIGN.md §8). Screens arrive item by item (docs/PLAN.md Phase 3).
   import { app } from '../state/app.svelte.ts';
   import { router } from '../state/router.svelte.ts';
   import { TABS, type Tab } from '../state/routes.ts';
@@ -8,6 +9,8 @@
   import PushedScreen from './components/PushedScreen.svelte';
   import TabBar from './components/TabBar.svelte';
   import UpdatePrompt from './components/UpdatePrompt.svelte';
+  import InAppBrowserGate from './screens/InAppBrowserGate.svelte';
+  import InstallGuide from './screens/InstallGuide.svelte';
 
   const titles: Record<Tab, string> = {
     library: strings.app_name,
@@ -18,21 +21,27 @@
   const covered = $derived(router.route.screen === 'reader');
 </script>
 
-<div class="frame">
-  <div class={['home', { covered }]}>
-    <div class="tabs">
-      {#each TABS as tab (tab)}
-        <main class={['tab', { active: router.tab === tab }]}>
-          <h1>{titles[tab]}</h1>
-        </main>
-      {/each}
+{#if app.mode === 'browser'}
+  <InstallGuide />
+{:else if app.mode === 'inApp'}
+  <InAppBrowserGate />
+{:else}
+  <div class="frame">
+    <div class={['home', { covered }]}>
+      <div class="tabs">
+        {#each TABS as tab (tab)}
+          <main class={['tab', { active: router.tab === tab }]}>
+            <h1>{titles[tab]}</h1>
+          </main>
+        {/each}
+      </div>
+      <TabBar />
     </div>
-    <TabBar />
+    {#if router.route.screen === 'reader'}
+      <PushedScreen onback={() => router.back()} />
+    {/if}
   </div>
-  {#if router.route.screen === 'reader'}
-    <PushedScreen onback={() => router.back()} />
-  {/if}
-</div>
+{/if}
 
 {#if app.updateReady}
   <UpdatePrompt onreload={() => app.applyUpdate()} />
