@@ -10,6 +10,7 @@ import { detectBrowser, detectDisplayMode } from './platform/env.ts';
 import { requestPersistence } from './platform/persist.ts';
 import { registerServiceWorker } from './platform/swRegister.ts';
 import { app } from './state/app.svelte.ts';
+import { corpus } from './state/corpus.svelte.ts';
 import { router } from './state/router.svelte.ts';
 import App from './ui/App.svelte';
 
@@ -21,10 +22,12 @@ async function boot(): Promise<void> {
   // Only the Home Screen app keeps a corpus worth protecting from eviction.
   if (mode === 'homeScreen') void requestPersistence();
   try {
-    const corpus = await loadCorpus(await openDatabase(hymnsSchema));
-    root.dataset.hymns = String(corpus?.records.length ?? 0);
+    const loaded = await loadCorpus(await openDatabase(hymnsSchema));
+    corpus.load(loaded);
+    root.dataset.hymns = String(loaded?.records.length ?? 0);
     root.dataset.boot = 'ready';
   } catch {
+    corpus.fail();
     root.dataset.boot = 'failed';
   }
 }
