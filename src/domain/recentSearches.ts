@@ -10,7 +10,7 @@ function lowerChar(ch: string): string {
   const lower = ch.toLowerCase();
   return [...lower].length === 1 ? lower : [...lower][0];
 }
-function sameIgnoreCase(a: string, b: string): boolean {
+export function sameIgnoreCase(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   const aPoints = [...a], bPoints = [...b];
   if (aPoints.length !== bPoints.length) return false;
