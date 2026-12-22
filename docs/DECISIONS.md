@@ -165,3 +165,7 @@ cites a decision only after naming the feature.
 - **Page swipe math (W-28, 2026-12-22).** Gesture following, unavailable-neighbour resistance
   and settle thresholds follow Android Float32 arithmetic and its synced vectors. Reader gesture
   wiring and physical-iPhone testing remain separate work.
+
+- **Search suggestions (W-29, 2026-12-22).** Suggestions follow Android normalized tokens,
+  UTF-16 edit distance and vocabulary iteration order for ties. Synced suggestion vectors remain
+  mandatory; search UI is separate.

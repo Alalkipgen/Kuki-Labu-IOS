@@ -13,6 +13,7 @@ import * as setlistShare from '../src/domain/setlistShare.ts';
 import * as chordPro from '../src/domain/chordPro.ts';
 import * as noSpace from '../src/domain/noSpaceSearch.ts';
 import * as pageSwipe from '../src/domain/pageSwipe.ts';
+import * as didYouMean from '../src/domain/didYouMean.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -37,6 +38,10 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'did-you-mean.json': {
+    suggest: ({ query, vocabulary, variants }) => didYouMean.suggest(query, new Set(vocabulary), variants),
+    editDistance: ({ a, b }) => didYouMean.editDistance(a, b),
+  },
   'page-swipe.json': {
     follow: ({ offset, delta, canPrev, canNext, width }) => pageSwipe.follow(offset, delta, canPrev, canNext, width),
     settle: ({ offset, velocity, canPrev, canNext, width, flingSpeed }) => pageSwipe.settle(offset, velocity, canPrev, canNext, width, flingSpeed),

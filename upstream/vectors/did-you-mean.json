@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "name": "did-you-mean",
+  "source": "app/src/main/java/com/kukilabu/domain/DidYouMean.kt",
+  "twin": "src/domain/didYouMean.ts",
+  "generator": "SharedVectorsTest.didYouMean",
+  "cases": [
+    {
+      "name": "empty vocabulary",
+      "call": "suggest",
+      "input": {
+        "query": "quxx",
+        "vocabulary": [],
+        "variants": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "empty query",
+      "call": "suggest",
+      "input": {
+        "query": " ",
+        "vocabulary": [
+          "quux"
+        ],
+        "variants": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "exact word",
+      "call": "suggest",
+      "input": {
+        "query": "quux",
+        "vocabulary": [
+          "quux"
+        ],
+        "variants": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "short word is untouched",
+      "call": "suggest",
+      "input": {
+        "query": "qux",
+        "vocabulary": [
+          "quux"
+        ],
+        "variants": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "single edit",
+      "call": "suggest",
+      "input": {
+        "query": "quxx",
+        "vocabulary": [
+          "quux"
+        ],
+        "variants": {}
+      },
+      "expect": "quux"
+    },
+    {
+      "name": "two edits",
+      "call": "suggest",
+      "input": {
+        "query": "quxx",
+        "vocabulary": [
+          "quuz"
+        ],
+        "variants": {}
+      },
+      "expect": "quuz"
+    },
+    {
+      "name": "more than two edits",
+      "call": "suggest",
+      "input": {
+        "query": "zzzz",
+        "vocabulary": [
+          "quux"
+        ],
+        "variants": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "ties retain vocabulary order",
+      "call": "suggest",
+      "input": {
+        "query": "quxx",
+        "vocabulary": [
+          "quux",
+          "quzx"
+        ],
+        "variants": {}
+      },
+      "expect": "quux"
+    },
+    {
+      "name": "closest candidate wins",
+      "call": "suggest",
+      "input": {
+        "query": "quxx",
+        "vocabulary": [
+          "quuz",
+          "quux"
+        ],
+        "variants": {}
+      },
+      "expect": "quux"
+    },
+    {
+      "name": "multiple tokens",
+      "call": "suggest",
+      "input": {
+        "query": "QUXX ZORR",
+        "vocabulary": [
+          "quux",
+          "zorr",
+          "zorro"
+        ],
+        "variants": {}
+      },
+      "expect": "quux zorr"
+    },
+    {
+      "name": "normalization variant",
+      "call": "suggest",
+      "input": {
+        "query": "QAXX",
+        "vocabulary": [
+          "quux"
+        ],
+        "variants": {
+          "a": "u"
+        }
+      },
+      "expect": "quux"
+    },
+    {
+      "name": "equal",
+      "call": "editDistance",
+      "input": {
+        "a": "quux",
+        "b": "quux"
+      },
+      "expect": 0
+    },
+    {
+      "name": "empty first",
+      "call": "editDistance",
+      "input": {
+        "a": "",
+        "b": "qux"
+      },
+      "expect": 3
+    },
+    {
+      "name": "empty second",
+      "call": "editDistance",
+      "input": {
+        "a": "zor",
+        "b": ""
+      },
+      "expect": 3
+    },
+    {
+      "name": "substitution",
+      "call": "editDistance",
+      "input": {
+        "a": "quux",
+        "b": "quxx"
+      },
+      "expect": 1
+    },
+    {
+      "name": "insertion",
+      "call": "editDistance",
+      "input": {
+        "a": "qux",
+        "b": "quux"
+      },
+      "expect": 1
+    },
+    {
+      "name": "transposition costs two",
+      "call": "editDistance",
+      "input": {
+        "a": "ab",
+        "b": "ba"
+      },
+      "expect": 2
+    },
+    {
+      "name": "UTF-16 code units",
+      "call": "editDistance",
+      "input": {
+        "a": "😀",
+        "b": ""
+      },
+      "expect": 2
+    }
+  ]
+}
