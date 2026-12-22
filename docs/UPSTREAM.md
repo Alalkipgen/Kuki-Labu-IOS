@@ -330,3 +330,8 @@ chorus repetition and text formatting using synthetic inputs. Share UI is not bu
 
 The pinned `solfa-line.json` runs against `src/domain/solfaLine.ts`, covering note spellings,
 accidentals and optional start text. The reader UI is not built yet.
+
+### Entry rows vectors
+
+The pinned `entry-rows.json` runs against `src/domain/entryRows.ts`, covering requested order,
+missing rows, duplicates and explicit map-key lookup. The library UI is not built yet.

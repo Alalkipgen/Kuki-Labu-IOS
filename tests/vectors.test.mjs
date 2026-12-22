@@ -25,6 +25,7 @@ import * as setlistOrder from '../src/domain/setlistOrder.ts';
 import * as setlistRun from '../src/domain/setlistRun.ts';
 import * as shareText from '../src/domain/shareText.ts';
 import * as solfaLine from '../src/domain/solfaLine.ts';
+import * as entryRows from '../src/domain/entryRows.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -51,6 +52,9 @@ const backupContents = (contents) => ({
 const shareEntry = (input) => ({ number: input.number, text: { title: input.title, verses: input.verses,
   chorus: input.chorus, chorusAfterEachVerse: input.repeatChorus } });
 const runners = {
+  'entry-rows.json': {
+    resolve: ({ keys, summaries }) => entryRows.resolve(keys, summaries),
+  },
   'solfa-line.json': {
     parse: ({ raw }) => solfaLine.parse(raw),
     display: ({ raw }) => solfaLine.display(raw),
