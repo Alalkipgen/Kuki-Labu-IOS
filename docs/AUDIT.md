@@ -47,3 +47,10 @@ On local Amazon Linux only, `--skip-local-webkit` reports WebKit as skipped, not
 flag is rejected in GitHub Actions and other CI. The Ubuntu `floor-spike` job must run real
 WebKit on every PR and on main, without that flag. A local result with the flag is not a
 substitute for CI. Physical iPhone testing remains a pre-launch requirement.
+
+## Android backup codec smoke
+
+The `backup-android` CI job compiles the pinned Android backup source and tests its own
+synthetic JSON round trip. This does not run a web codec and does not satisfy the Phase 1
+Android → web → Android backup gate. That gate remains failing until the real cross-platform
+round trip is implemented and verified.

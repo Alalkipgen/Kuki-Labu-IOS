@@ -135,3 +135,10 @@ cites a decision only after naming the feature.
   generation to parse Android and web resource XML. Reject unsupported markup and escapes instead
   of guessing. Generated output is checked byte-for-byte in CI; this dependency is not served to
   readers. Android-only app-update and Drive strings are excluded explicitly.
+
+- **Backup interoperability tooling (W-23, 2026-12-22).** Use the pinned Kotlin JVM compiler,
+  serialization compiler plugin and runtime solely in CI and developer tests to compile the exact
+  Android backup source at the pinned commit. Download version-pinned Maven artifacts and verify
+  their SHA-256 digests before use; do not serve them in the app. The initial smoke test uses only
+  synthetic data and verifies Android's codec in isolation. It is not an Android–web round trip
+  and does not satisfy the Phase 1 backup gate.

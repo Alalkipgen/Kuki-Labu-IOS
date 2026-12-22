@@ -195,3 +195,12 @@ sync does not generate them. Review each bump and run the compatibility tests be
 | Web channel in publish-pack | `publish_pack.py --channel web` (key id `web-1`, public key `tool/keys/web-signing.pub`, a web `minAppVersionCode`), tests in `tool/test_publish_pack.py` |
 | Font subset check | Android's Merriweather subset keeps 1 603 glyphs (Inter: 614); subset it to the app's glyph set, which helps both apps |
 | Real-data checks | Kuki-Labu-Data CI: the web golden search on the real corpus, and the no-hymn-text scan of §4.3 |
+
+## Backup interoperability source
+
+The pinned fetched paths include Android's `Backup.kt`, `SetlistShare.kt`, `UiVariantModels.kt`
+ and `domain/model/Models.kt`, with Git object IDs in `upstream.lock.json`. Run
+`npm run upstream:fetch` before `npm run backup:android-smoke`. The smoke test validates those
+source objects against the locked commit, compiles them using integrity-checked pinned Kotlin
+artifacts and round-trips synthetic JSON through the Android codec alone. It is infrastructure
+for a future Android → web → Android test, not evidence that the web codec exists or is compatible.

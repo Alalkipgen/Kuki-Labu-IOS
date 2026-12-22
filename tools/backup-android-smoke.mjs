@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// Backup interoperability: compile the pinned Android codec and exercise synthetic JSON only.
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { get } from 'node:https';
+import { delimiter, dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const android = join(root, '.upstream/android');
+const cache = join(root, '.upstream/kotlin');
+const classes = join(cache, 'classes');
+const base = 'https://repo.maven.apache.org/maven2/';
+const artifacts = [
+  ['org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.21/kotlin-compiler-embeddable-2.3.21.jar', 'd3e70fb011675e77ef00f1a68918d3cd91eed26058977d1e3ea2a37a293233af'],
+  ['org/jetbrains/kotlin/kotlin-daemon-embeddable/2.3.21/kotlin-daemon-embeddable-2.3.21.jar', '222fc10a3c22e74d30369bf8a0ca6c4f9372eac7d4a0081e290c256fa4d30fb2'],
+  ['org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.jar', '3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203'],
+  ['org/jetbrains/kotlin/kotlin-script-runtime/2.3.21/kotlin-script-runtime-2.3.21.jar', 'ec61bf1229c837fa9f4255f34ca69816138b73158e7ae9b8d964cf92ca6dfd2e'],
+  ['org/jetbrains/kotlin/kotlin-serialization-compiler-plugin-embeddable/2.3.21/kotlin-serialization-compiler-plugin-embeddable-2.3.21.jar', '542a36fe5ae5c35b7bb4cc297100f3634d3b5f97c7b5f78ce443621830bbbef4'],
+  ['org/jetbrains/kotlin/kotlin-stdlib/2.3.21/kotlin-stdlib-2.3.21.jar', '6f64eac736db9434dd6925b4a518b9d1d17177652320c37916cf9ba3ce7d7d7a'],
+  ['org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.jar', '9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5'],
+  ['org/jetbrains/kotlinx/kotlinx-serialization-core-jvm/1.13.0/kotlinx-serialization-core-jvm-1.13.0.jar', 'db2eb98f585a408970ce726af9dfbaccbdfe5df498ccd9dba9918d208974302d'],
+  ['org/jetbrains/kotlinx/kotlinx-serialization-json-jvm/1.13.0/kotlinx-serialization-json-jvm-1.13.0.jar', '389b0dd9b4b952db889c160a2478b1cbe54680804f5315756108389dbe9df251'],
+  ['org/jetbrains/annotations/13.0/annotations-13.0.jar', 'ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478'],
+];
+const sources = [
+  'app/src/main/java/com/kukilabu/domain/Backup.kt',
+  'app/src/main/java/com/kukilabu/domain/SetlistShare.kt',
+  'app/src/main/java/com/kukilabu/domain/UiVariantModels.kt',
+  'app/src/main/java/com/kukilabu/domain/model/Models.kt',
+];
+const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const git = (...args) => execFileSync('git', args, { cwd: android, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+function checkSources() {
+  const lock = JSON.parse(readFileSync(join(root, 'upstream.lock.json'), 'utf8'));
+  if (git('rev-parse', 'HEAD') !== lock.commit) throw new Error('Android checkout is not at the locked commit');
+  for (const path of sources) {
+    const file = join(android, path);
+    if (!lstatSync(file).isFile() || lstatSync(file).isSymbolicLink()) throw new Error('Invalid pinned source file');
+    const expected = lock.fetched?.[path]?.gitSha;
+    if (!expected || git('rev-parse', `${lock.commit}:${path}`) !== expected || git('hash-object', file) !== expected) {
+      throw new Error(`Pinned Android source mismatch: ${path}`);
+    }
+  }
+}
+function download(url) {
+  return new Promise((resolveDownload, reject) => {
+    const request = get(url, (response) => {
+      if (response.statusCode !== 200) { response.resume(); reject(new Error(`Artifact request failed: ${response.statusCode}`)); return; }
+      const chunks = []; let total = 0;
+      response.on('data', (chunk) => { total += chunk.length; if (total > 128 * 1024 * 1024) response.destroy(new Error('Artifact too large')); else chunks.push(chunk); });
+      response.on('end', () => resolveDownload(Buffer.concat(chunks)));
+      response.on('error', reject);
+    });
+    request.setTimeout(60000, () => request.destroy(new Error('Artifact download timed out')));
+    request.on('error', reject);
+  });
+}
+async function jarFiles() {
+  mkdirSync(cache, { recursive: true });
+  const result = [];
+  for (const [path, expected] of artifacts) {
+    const dest = join(cache, path.split('/').at(-1));
+    if (existsSync(dest) && (!lstatSync(dest).isFile() || lstatSync(dest).isSymbolicLink())) throw new Error('Invalid artifact cache entry');
+    const bytes = existsSync(dest) ? readFileSync(dest) : await download(base + path);
+    if (hash(bytes) !== expected) throw new Error(`Kotlin artifact integrity mismatch: ${path.split('/').at(-1)}`);
+    if (!existsSync(dest)) writeFileSync(dest, bytes, { flag: 'wx' });
+    result.push(dest);
+  }
+  return result;
+}
+try {
+  checkSources();
+  const jars = await jarFiles();
+  const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin/java') : 'java';
+  const cp = jars.join(delimiter);
+  const plugin = jars.find((path) => path.includes('serialization-compiler-plugin'));
+  if (!plugin) throw new Error('Missing Kotlin serialization compiler');
+  rmSync(classes, { recursive: true, force: true }); mkdirSync(classes, { recursive: true });
+  execFileSync(java, ['-cp', cp, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', `-Xplugin=${plugin}`,
+    '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
+  const run = (input) => execFileSync(java, ['-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 10 * 1024 * 1024 });
+  const input = JSON.stringify({ app: 'kuki-labu', format: 1, favourites: [{ book: 'synthetic', number: 3 }] });
+  const output = run(input); const parsed = JSON.parse(output);
+  if (parsed.app !== 'kuki-labu' || parsed.format !== 1 || parsed.favourites?.[0]?.book !== 'synthetic' || parsed.favourites?.[0]?.number !== 3 || run(output) !== output) {
+    throw new Error('Android codec synthetic smoke test failed');
+  }
+  console.log('Android backup codec smoke: pinned Kotlin source, synthetic JSON, stable encode/decode. Web interoperability not yet tested.');
+} catch (error) {
+  console.error(`Android backup codec smoke failed: ${error.message.split('\n')[0]}`);
+  process.exitCode = 1;
+}
