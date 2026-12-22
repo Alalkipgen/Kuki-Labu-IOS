@@ -11,6 +11,7 @@ import * as searchRank from '../src/domain/searchRank.ts';
 import * as backup from '../src/domain/backup.ts';
 import * as setlistShare from '../src/domain/setlistShare.ts';
 import * as chordPro from '../src/domain/chordPro.ts';
+import * as noSpace from '../src/domain/noSpaceSearch.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -35,6 +36,15 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'no-space-search.json': {
+    compact: ({ raw }) => noSpace.compact(raw),
+    compactQuery: ({ raw }) => noSpace.compactQuery(raw),
+    entryOf: ({ lines, variants }) => noSpace.entryOf({ id: 'fixture', bookId: 'fixture', number: 1, title: '', firstLine: '' }, lines, variants).compactLines,
+    matches: ({ entries, query, book, exclude }) => noSpace.matches(entries.map((entry) => ({
+      summary: { id: entry.id, ...entry.key, title: '', firstLine: '' }, compactLines: entry.compactLines,
+    })), query, book, exclude).map(({ summary }) => ({ bookId: summary.bookId, number: summary.number })),
+    snippet: ({ lines, query, variants }) => noSpace.snippet(lines, query, variants),
+  },
   'chordpro.json': {
     isChord: ({ raw }) => chordPro.isChord(raw),
     isKey: ({ raw }) => chordPro.isKey(raw),

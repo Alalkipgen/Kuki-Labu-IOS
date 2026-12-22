@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "Alalkipgen/Kuki-Labu",
-  "commit": "9e20274f21f849c0ac483f114a21a7f15d5794d0",
+  "commit": "f1e099feec5e20543da30b58b4ad7730d48a2240",
   "androidVersion": "1.0.3",
   "syncedAt": "2026-12-22",
   "vendored": {
@@ -11,7 +11,7 @@
     },
     "upstream/vectors/backup.json": {
       "from": "fixtures/test-vectors/backup.json",
-      "sha256": "1e282fcb74f10bcad5cfb92e84624277885c5aa82271071e975f0c8bb9d9c295"
+      "sha256": "4f1a10069543945067d0128d9e661e3f9f1bf0c9eb8dcd5b8645d4e81181f04e"
     },
     "upstream/vectors/bar-labels.json": {
       "from": "fixtures/test-vectors/bar-labels.json",
@@ -28,6 +28,10 @@
     "upstream/vectors/chordpro.json": {
       "from": "fixtures/test-vectors/chordpro.json",
       "sha256": "460bd2cb261fce884566238bd0389e0ac2592cf19ce4b95af34c40ca184075be"
+    },
+    "upstream/vectors/no-space-search.json": {
+      "from": "fixtures/test-vectors/no-space-search.json",
+      "sha256": "be732f6270b56be94ea939dbb85dbab3226fc96bac506c573c14e73c83ab2a91"
     },
     "upstream/vectors/normalize.json": {
       "from": "fixtures/test-vectors/normalize.json",

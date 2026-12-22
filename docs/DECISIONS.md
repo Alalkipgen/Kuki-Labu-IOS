@@ -157,3 +157,7 @@ cites a decision only after naming the feature.
 - **ChordPro parsing (W-26, 2026-12-22).** Chord tokens, UTF-16 marker offsets, line
   alignment and word grouping follow Android. Invalid or misaligned input is rejected rather
   than showing chords against different text. Synced Android vectors remain mandatory.
+
+- **No-space search (W-27, 2026-12-22).** Compact-line matching, query eligibility, book-number
+  exclusions and UTF-16 highlight spans follow Android. Unmatched spelling variants may have no
+  highlight; all synced search and backup edge vectors remain mandatory.
