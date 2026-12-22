@@ -47,7 +47,16 @@ function checkSources() {
 function download(url) {
   return new Promise((resolveDownload, reject) => {
     const request = get(url, (response) => {
-      if (response.statusCode !== 200) { response.resume(); reject(new Error(`Artifact request failed: ${response.statusCode}`)); return; }
+      if (response.statusCode !== 200) {
+        let redirect = '';
+        try {
+          if (response.headers.location) {
+            const destination = new URL(response.headers.location, url);
+            redirect = `; redirect to ${destination.protocol}//${destination.hostname}`;
+          }
+        } catch { redirect = '; invalid redirect'; }
+        response.resume(); reject(new Error(`Artifact request failed: ${response.statusCode}${redirect}`)); return;
+      }
       const chunks = []; let total = 0;
       response.on('data', (chunk) => { total += chunk.length; if (total > 128 * 1024 * 1024) response.destroy(new Error('Artifact too large')); else chunks.push(chunk); });
       response.on('end', () => resolveDownload(Buffer.concat(chunks)));
