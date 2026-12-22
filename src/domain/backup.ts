@@ -37,6 +37,7 @@ export function encode(contents: BackupContents): string {
 
 import { parseKotlinJson, type KotlinJson } from './kotlinJson.ts';
 import { parseKotlinLong } from './kotlinInteger.ts';
+import { javaDouble } from './javaDouble.ts';
 import { trimKotlin } from './normalize.ts';
 import type { BackupSetting } from '../models/backup.ts';
 
@@ -95,15 +96,7 @@ const numericSetting = (raw: string): string | null => {
     if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(suffixFree)) return null;
     value = Number(suffixFree);
   }
-  if (!Number.isFinite(value)) return value < 0 ? '-Infinity' : 'Infinity';
-  if (value === 0) return Object.is(value, -0) ? '-0.0' : '0.0';
-  const absolute = Math.abs(value);
-  if (absolute >= 1e7 || absolute < 1e-3) {
-    const [mantissa, exponent] = value.toExponential().split('e');
-    return `${mantissa.includes('.') ? mantissa : `${mantissa}.0`}E${Number(exponent)}`;
-  }
-  const result = String(value);
-  return result.includes('.') ? result : `${result}.0`;
+  return javaDouble(value);
 };
 const settings = (value: KotlinJson | undefined): Map<string, BackupSetting> => {
   if (value === undefined) return new Map();
