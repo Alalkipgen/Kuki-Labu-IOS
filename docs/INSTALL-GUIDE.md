@@ -1,7 +1,7 @@
 # Install guide: copy and picture draft
 
-> **Not launched yet.** This is copy for a future install screen. The address, supported iOS floor,
-> browser steps and first download must be verified on devices before it is shown to readers.
+> **Not launched yet.** This is copy for a future install screen. The address, browser steps and first download must be verified on devices
+> before it is shown to readers. The owner chose iOS 15.4; device support is not yet verified.
 
 ## Reader copy
 

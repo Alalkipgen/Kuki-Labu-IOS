@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Final plan for this repo. Owner decisions recorded: public web edition (W-2) and the permanent origin `kuki-labu.pages.dev` (W-3). Still open: iOS floor (OD-4), Drive sync (OD-5), where the link is shared (OD-7). |
+| **Status** | Final plan for this repo. Owner decisions recorded: public web edition (W-2) and the permanent origin `kuki-labu.pages.dev` (W-3). iOS floor (OD-4) decided: 15.4 (W-15). Still open: Drive sync (OD-5), where the link is shared (OD-7). |
 | **Upstream** | `Alalkipgen/Kuki-Labu` `main` at `d108c13` = Android **1.0.3** (data schema 2, Android decisions up to D-206). |
 | **Replaces** | Final Plan v3 (monorepo, 2026-12-22) and the owner's "iOS PWA Final Plan V2". |
 | **Date** | 2026-12-22 |
@@ -48,7 +48,7 @@
 | 13 | Pack 513 KB → 115 KB | That was the fixture; the real pack is 769 KB JSON, 201 KB gzip | Budgets in §7 |
 | 14 | `aria-label` on the line | VoiceOver often ignores it there | Visually hidden text with Android's strings |
 | 15 | `toBlob` then `navigator.share` | Async work loses the tap's activation | Render before the tap |
-| 16 | iOS floor implicit | "Old phones" is a design principle | OD-4, 15.4 recommended |
+| 16 | iOS floor implicit | "Old phones" is a design principle | OD-4 decided: 15.4 (W-15) |
 | 17 | 5–7 weeks | One task per PR of about 400 lines | 10–14 weeks (§5) |
 
 ---
@@ -88,7 +88,7 @@ reminder, hymn updates by hand, install guide, About and Licences.
 | **Origin (OD-2)** | The permanent address | **Decided: `kuki-labu.pages.dev` → W-3.** |
 | **Hymn data (OD-3)** | Where the web pack comes from | **Resolved by W-7:** a `web` channel from Kuki-Labu-Data with Android's tools. |
 | **Keys (OD-6)** | Web pack and signing keys | **Resolved by W-7:** `web-1` and a web signing key in the `web` environment; the owner approves each deploy. |
-| **iOS floor (OD-4)** | Lowest iOS supported | **Open.** Recommended **15.4** (iPhone 6s, 7 and SE 1st gen reach 15.x). Costs: fflate for gzip, no `color-mix()` (already avoided), no OffscreenCanvas, a fixed-root scroll fallback. Keep-awake needs 18.4 and is hidden below. Decide in Phase 0 after the device spike. |
+| **iOS floor (OD-4)** | Lowest iOS supported | **Decided: 15.4 (W-15).** Costs: fflate for gzip, no `color-mix()` (already avoided), no OffscreenCanvas, a fixed-root scroll fallback. Keep-awake needs 18.4 and is hidden below. Real-device testing remains required. |
 | **Drive sync (OD-5)** | Sync with Google on iPhone | **Open.** Recommended: a 2-day spike in Phase 5; v1 ships with the backup file. Sign-in redirects in a Home Screen app are unreliable. |
 | **Sharing the link (OD-7)** | Where readers get the link | **Open.** Recommended: an "iPhone" button on the website's Download section and church groups, only after launch. |
 
@@ -146,7 +146,7 @@ Each line is one PR here (about 400 lines), named by feature. "Upstream" lines a
 - Create on his own computer: the `web-1` pack key (32 random bytes, base64) and an ECDSA P-256
   signing key pair. Private parts → `web` secrets; the public key → the upstream web-channel PR.
 - Add a read-only deploy key for this repo on Kuki-Labu-Data → `DATA_DEPLOY_KEY`.
-- Decide the iOS floor (OD-4) after spike 3.
+- iOS floor (OD-4): **15.4 decided** (W-15); test the floor device in spike 3.
 
 **This repo:**
 1. `upstream-sync`: `upstream.lock.json` at `d108c13`, `tools/upstream-sync.mjs` (`--to`, `--check`,
@@ -155,7 +155,7 @@ Each line is one PR here (about 400 lines), named by feature. "Upstream" lines a
    against the fixture golden set. Result: parity, or a decision for sqlite-wasm.
 3. Floor-device spike: a small fixture page on a preview URL that imports in one IndexedDB
    transaction, gunzips with the fflate fallback, and shares a pre-rendered image; tried on iOS 15.x,
-   17.x and 18.4+. Result written in this plan and OD-4 decided.
+   17.x and 18.4+. Record the results in this plan; the iOS floor is already decided (W-15).
 4. `install-guide` copy and pictures: the steps for Safari, Chrome and Edge on iOS 15–26 (docs only).
 
 **Upstream:** web edition record; shared test vectors part 1; web channel in publish-pack.
