@@ -239,3 +239,9 @@ The pinned Android backup vectors drive the codec tests. The Android–web–And
 
 The pinned `setlist-share.json` runs against `src/domain/setlistShare.ts`, including byte-exact
 encoding, cleanup and invalid-input cases. Import and share UI are not built yet.
+
+
+### ChordPro vectors
+
+The pinned `chordpro.json` runs against `src/domain/chordPro.ts`; it covers chord validation,
+UTF-16 positions and word grouping. The chord editor and display are not built yet.
