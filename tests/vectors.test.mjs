@@ -30,6 +30,7 @@ import * as searchGroups from '../src/domain/searchGroups.ts';
 import * as uiVariants from '../src/domain/uiVariants.ts';
 import * as manifestPolicy from '../src/domain/hymnDataManifest.ts';
 import * as chordSheet from '../src/domain/chordSheet.ts';
+import * as chordPalette from '../src/domain/chordPalette.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -62,6 +63,15 @@ const themeToJson = (t) => ({ ...t, overrides: variantToJson(t.overrides) });
 // Manifest policy vectors: Android's release base is injected only in tests; web fetches stay same-origin.
 const androidReleases = 'https://github.com/Alalkipgen/Kuki-Labu-hymns/releases';
 const runners = {
+  'chord-palette.json': {
+    keyInfo: ({ key }) => ({ scale: chordPalette.scale(key), chords: chordPalette.inKey(key),
+      numerals: chordPalette.numerals(key), tonic: chordPalette.tonic(key),
+      signature: chordPalette.signature(key), display: chordPalette.display(key) }),
+    chordInfo: ({ chord, ending, bass }) => ({ root: chordPalette.root(chord),
+      display: chordPalette.display(chord), withEnding: chordPalette.withEnding(chord, ending),
+      withBass: chordPalette.withBass(chord, bass) }),
+    endings: () => chordPalette.endings,
+  },
   'chord-sheet.json': {
     keyFromSolfa: ({ raw }) => chordSheet.keyFromSolfa(raw),
     words: ({ text }) => chordSheet.words(text).map(({ text: word, at, span }) =>

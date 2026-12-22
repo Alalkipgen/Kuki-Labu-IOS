@@ -377,3 +377,8 @@ rejects missing runners and executes every vendored case. A missing vector is ne
 
 The pinned `chord-sheet.json` runs against `src/domain/chordSheet.ts`, covering key hints, word
 spans, file names, read/write and chord editing using synthetic placeholders.
+
+### Chord palette
+
+The pinned `chord-palette.json` runs against `src/domain/chordPalette.ts`, covering note spelling,
+scales, key signatures and chord transformations.
