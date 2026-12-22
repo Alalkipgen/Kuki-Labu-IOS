@@ -1,0 +1,473 @@
+{
+  "schema": 1,
+  "name": "search-groups",
+  "source": "app/src/main/java/com/kukilabu/domain/SearchGroups.kt",
+  "twin": "src/domain/searchGroups.ts",
+  "generator": "SharedVectorsTest.searchGroups",
+  "cases": [
+    {
+      "name": "tier -1",
+      "call": "groupOf",
+      "input": {
+        "tier": -1
+      },
+      "expect": "NUMBER"
+    },
+    {
+      "name": "tier 0",
+      "call": "groupOf",
+      "input": {
+        "tier": 0
+      },
+      "expect": "NUMBER"
+    },
+    {
+      "name": "tier 1",
+      "call": "groupOf",
+      "input": {
+        "tier": 1
+      },
+      "expect": "TITLES"
+    },
+    {
+      "name": "tier 2",
+      "call": "groupOf",
+      "input": {
+        "tier": 2
+      },
+      "expect": "LYRICS"
+    },
+    {
+      "name": "tier 3",
+      "call": "groupOf",
+      "input": {
+        "tier": 3
+      },
+      "expect": "LYRICS"
+    },
+    {
+      "name": "tier 4",
+      "call": "groupOf",
+      "input": {
+        "tier": 4
+      },
+      "expect": "WRITER"
+    },
+    {
+      "name": "tier 5",
+      "call": "groupOf",
+      "input": {
+        "tier": 5
+      },
+      "expect": "NO_SPACE"
+    },
+    {
+      "name": "tier 6",
+      "call": "groupOf",
+      "input": {
+        "tier": 6
+      },
+      "expect": "LYRICS"
+    },
+    {
+      "name": "tier 2147483647",
+      "call": "groupOf",
+      "input": {
+        "tier": 2147483647
+      },
+      "expect": "LYRICS"
+    },
+    {
+      "name": "empty groups",
+      "call": "of",
+      "input": {
+        "hits": []
+      },
+      "expect": []
+    },
+    {
+      "name": "interleaved group order and stable members",
+      "call": "of",
+      "input": {
+        "hits": [
+          {
+            "id": "a",
+            "tier": 5
+          },
+          {
+            "id": "b",
+            "tier": 2
+          },
+          {
+            "id": "c",
+            "tier": 0
+          },
+          {
+            "id": "d",
+            "tier": 3
+          },
+          {
+            "id": "e",
+            "tier": 1
+          },
+          {
+            "id": "f",
+            "tier": 4
+          },
+          {
+            "id": "g",
+            "tier": 99
+          },
+          {
+            "id": "h",
+            "tier": -1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "group": "NUMBER",
+          "hits": [
+            {
+              "id": "c",
+              "tier": 0
+            },
+            {
+              "id": "h",
+              "tier": -1
+            }
+          ]
+        },
+        {
+          "group": "TITLES",
+          "hits": [
+            {
+              "id": "e",
+              "tier": 1
+            }
+          ]
+        },
+        {
+          "group": "LYRICS",
+          "hits": [
+            {
+              "id": "b",
+              "tier": 2
+            },
+            {
+              "id": "d",
+              "tier": 3
+            },
+            {
+              "id": "g",
+              "tier": 99
+            }
+          ]
+        },
+        {
+          "group": "WRITER",
+          "hits": [
+            {
+              "id": "f",
+              "tier": 4
+            }
+          ]
+        },
+        {
+          "group": "NO_SPACE",
+          "hits": [
+            {
+              "id": "a",
+              "tier": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "duplicate hits",
+      "call": "of",
+      "input": {
+        "hits": [
+          {
+            "id": "a",
+            "tier": 5
+          },
+          {
+            "id": "a",
+            "tier": 5
+          }
+        ]
+      },
+      "expect": [
+        {
+          "group": "NO_SPACE",
+          "hits": [
+            {
+              "id": "a",
+              "tier": 5
+            },
+            {
+              "id": "a",
+              "tier": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty rows",
+      "call": "visible",
+      "input": {
+        "rows": [],
+        "expanded": false
+      },
+      "expect": []
+    },
+    {
+      "name": "below cap",
+      "call": "visible",
+      "input": {
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23
+        ],
+        "expanded": false
+      },
+      "expect": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "name": "at cap",
+      "call": "visible",
+      "input": {
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24
+        ],
+        "expanded": false
+      },
+      "expect": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "name": "above cap",
+      "call": "visible",
+      "input": {
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "expanded": false
+      },
+      "expect": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24
+      ]
+    },
+    {
+      "name": "expanded",
+      "call": "visible",
+      "input": {
+        "rows": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          22,
+          23,
+          24,
+          25
+        ],
+        "expanded": true
+      },
+      "expect": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25
+      ]
+    }
+  ]
+}

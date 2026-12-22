@@ -345,3 +345,8 @@ Restore behavior and its merge rules are implemented separately.
 
 `src/domain/searchService.ts` composes the pinned Android domain twins. The synthetic golden
 fixture checks unfiltered and book-filtered top-three results against SQLite FTS5.
+
+### Search groups vectors
+
+The pinned `search-groups.json` runs against `src/domain/searchGroups.ts`, covering tier mapping,
+group ordering, duplicates and visible limits. The search UI is not built yet.

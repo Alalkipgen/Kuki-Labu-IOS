@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Search groups: Android-compatible ordering and collapsed-group limits are in place; the search UI is not built yet.
 - Search service: Android-compatible phrase, no-space and snippet orchestration is in place; the search UI is not built yet.
 - Settings model: Android backup keys and default values are represented; settings UI is not built yet.
 - Entry rows: Android-compatible composite-key resolution is in place; the library UI is not built yet.
