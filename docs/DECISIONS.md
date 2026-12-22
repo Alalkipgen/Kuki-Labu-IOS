@@ -149,3 +149,7 @@ cites a decision only after naming the feature.
   content only. Java 17 formatting and hexadecimal number parsing have deterministic comparisons
   against the real Java 17 JVM; CI pins that major version, and an interoperability mismatch fails the gate. These tests do not establish
   real-device behavior or complete the remaining Phase 1 ports.
+
+- **Setlist sharing (W-25, 2026-12-22).** Shared files use Android's JSON format, bounded
+  names, 64 KiB text limit and 500 distinct entry limit. Entries retain book and number together.
+  Upstream-generated vectors are synced at the pinned commit and run without exclusions.

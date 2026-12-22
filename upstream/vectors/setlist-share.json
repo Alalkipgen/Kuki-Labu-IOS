@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "name": "setlist-share",
+  "source": "app/src/main/java/com/kukilabu/domain/SetlistShare.kt",
+  "twin": "src/domain/setlistShare.ts",
+  "generator": "SharedVectorsTest.setlistShare",
+  "cases": [
+    {
+      "name": "encode entries",
+      "call": "encode",
+      "input": {
+        "name": "Qux",
+        "keys": [
+          {
+            "bookId": "synthetic",
+            "number": 3
+          },
+          {
+            "bookId": "other",
+            "number": 7
+          }
+        ]
+      },
+      "expect": "{\n    \"name\": \"Qux\",\n    \"entries\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 3\n        },\n        {\n            \"book\": \"other\",\n            \"number\": 7\n        }\n    ]\n}"
+    },
+    {
+      "name": "round trip",
+      "call": "parse",
+      "input": {
+        "raw": "{\n    \"name\": \"Qux\",\n    \"entries\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 3\n        },\n        {\n            \"book\": \"other\",\n            \"number\": 7\n        }\n    ]\n}"
+      },
+      "expect": {
+        "kind": "ok",
+        "name": "Qux",
+        "keys": [
+          {
+            "bookId": "synthetic",
+            "number": 3
+          },
+          {
+            "bookId": "other",
+            "number": 7
+          }
+        ]
+      }
+    },
+    {
+      "name": "trim and deduplicate",
+      "call": "parse",
+      "input": {
+        "raw": "{\"name\":\"  Qux  \",\"entries\":[{\"book\":\" synthetic \",\"number\":3},{\"book\":\"synthetic\",\"number\":3},{\"book\":\" \",\"number\":4},{\"book\":\"synthetic\",\"number\":0}]}"
+      },
+      "expect": {
+        "kind": "ok",
+        "name": "Qux",
+        "keys": [
+          {
+            "bookId": "synthetic",
+            "number": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown fields",
+      "call": "parse",
+      "input": {
+        "raw": "{\"name\":\"Zor\",\"extra\":1,\"entries\":[]}"
+      },
+      "expect": {
+        "kind": "ok",
+        "name": "Zor",
+        "keys": []
+      }
+    },
+    {
+      "name": "blank name",
+      "call": "parse",
+      "input": {
+        "raw": "{\"name\":\"  \",\"entries\":[]}"
+      },
+      "expect": {
+        "kind": "notASetlist"
+      }
+    },
+    {
+      "name": "missing entries",
+      "call": "parse",
+      "input": {
+        "raw": "{\"name\":\"Qux\"}"
+      },
+      "expect": {
+        "kind": "notASetlist"
+      }
+    },
+    {
+      "name": "invalid JSON",
+      "call": "parse",
+      "input": {
+        "raw": "{"
+      },
+      "expect": {
+        "kind": "notASetlist"
+      }
+    }
+  ]
+}
