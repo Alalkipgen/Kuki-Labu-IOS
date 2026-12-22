@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="865" viewBox="0 0 390 865" role="img" aria-labelledby="title desc">
+  <title id="title">Add Kuki Labu to your Home Screen</title>
+  <desc id="desc">Safari: Share. Chrome: Share beside the address. Edge: menu, then Share. In each browser choose Add to Home Screen, then Add. This is a simplified guide, not a screenshot.</desc>
+  <rect width="390" height="865" fill="#f8f8fc"/>
+  <g font-family="Arial, sans-serif">
+    <text x="20" y="39" font-size="22" font-weight="700" fill="#202b4a">Add to your Home Screen</text>
+    <text x="20" y="67" font-size="15" fill="#4d5870">Choose your browser. Menus may vary.</text>
+    <g fill="#fff" stroke="#d8dce7"><rect x="20" y="89" width="350" height="214" rx="12"/><rect x="20" y="320" width="350" height="214" rx="12"/><rect x="20" y="551" width="350" height="214" rx="12"/></g>
+    <g fill="#202b4a" font-size="21" font-weight="700"><text x="40" y="124">Safari</text><text x="40" y="355">Chrome</text><text x="40" y="586">Edge</text></g>
+    <g fill="#f0f3fa"><rect x="40" y="140" width="310" height="54" rx="8"/><rect x="40" y="371" width="310" height="54" rx="8"/><rect x="40" y="602" width="310" height="54" rx="8"/></g>
+    <g fill="none" stroke="#304a89" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M58 164 v16 h22 v-16 M69 174 v-25 M62 156 l7-7 7 7"/>
+      <path d="M58 395 v16 h22 v-16 M69 405 v-25 M62 387 l7-7 7 7"/>
+      <circle cx="61" cy="629" r="1.5" fill="#304a89"/><circle cx="69" cy="629" r="1.5" fill="#304a89"/><circle cx="77" cy="629" r="1.5" fill="#304a89"/>
+    </g>
+    <g fill="#202b4a" font-size="16" font-weight="700"><text x="100" y="173">Tap Share</text><text x="100" y="404">Tap Share by the address</text><text x="100" y="635">Tap menu, then Share</text></g>
+    <g fill="#34415e" font-size="16"><text x="40" y="226">Scroll to <tspan font-weight="700">Add to Home Screen</tspan>.</text><text x="40" y="252">Tap <tspan font-weight="700">Add</tspan>.</text><text x="40" y="457">Scroll to <tspan font-weight="700">Add to Home Screen</tspan>.</text><text x="40" y="483">Tap <tspan font-weight="700">Add</tspan>.</text><text x="40" y="688">Scroll to <tspan font-weight="700">Add to Home Screen</tspan>.</text><text x="40" y="714">Tap <tspan font-weight="700">Add</tspan>.</text></g>
+    <rect x="20" y="785" width="350" height="60" rx="10" fill="#e8eefb"/>
+    <text x="35" y="810" font-size="15" font-weight="700" fill="#253d76">Open the Home Screen app.</text>
+    <text x="35" y="832" font-size="15" fill="#253d76">Then download the hymns inside it.</text>
+  </g>
+</svg>

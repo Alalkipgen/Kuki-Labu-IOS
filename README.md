@@ -64,6 +64,7 @@ Kuki Baptist Convention; do not extract it.
 | [docs/UPSTREAM.md](docs/UPSTREAM.md) | what the Android repo owns; the pin; how test vectors stay in sync |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | how the web app fits together; storage, search, offline, tests and CI |
 | [docs/DESIGN.md](docs/DESIGN.md) | screens, tokens, fonts, reader, share card, iOS specifics, feature names |
+| [docs/INSTALL-GUIDE.md](docs/INSTALL-GUIDE.md) | draft install copy, browser steps and illustration |
 | [docs/DATA.md](docs/DATA.md) | the web channel, the pack, user data and backups, keys and secrets, deploy |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | every decision, numbered W-n and dated |
 | [docs/PLAN.md](docs/PLAN.md) | the final plan: phases, PRs, QA, budgets, risks |
