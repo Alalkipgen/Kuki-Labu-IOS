@@ -15,7 +15,8 @@
     "strings:generate": "node tools/gen-strings.mjs",
     "strings:check": "node tools/gen-strings.mjs --check",
     "search:fixture": "node tools/check-search-golden.mjs",
-    "backup:android-smoke": "node tools/backup-android-smoke.mjs"
+    "backup:android-smoke": "node tools/backup-android-smoke.mjs",
+    "backup:roundtrip": "node tools/backup-roundtrip.mjs"
   },
   "type": "module",
   "devDependencies": {

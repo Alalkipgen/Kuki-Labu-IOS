@@ -1,0 +1,173 @@
+{
+  "schema": 1,
+  "name": "backup",
+  "source": "app/src/main/java/com/kukilabu/domain/Backup.kt",
+  "twin": "src/domain/backup.ts",
+  "generator": "SharedVectorsTest.backup",
+  "cases": [
+    {
+      "name": "empty format one",
+      "call": "encode",
+      "input": {
+        "contents": {
+          "app": "kuki-labu",
+          "format": 1,
+          "createdAt": 0,
+          "favourites": [],
+          "history": [],
+          "setlists": [],
+          "chords": [],
+          "settings": {},
+          "collections": []
+        }
+      },
+      "expect": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": 0,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {},\n    \"collections\": []\n}"
+    },
+    {
+      "name": "complete format two",
+      "call": "encode",
+      "input": {
+        "contents": {
+          "app": "kuki-labu",
+          "format": 2,
+          "createdAt": 123,
+          "favourites": [
+            {
+              "book": "synthetic",
+              "number": 3,
+              "addedAt": 10
+            }
+          ],
+          "history": [
+            {
+              "book": "synthetic",
+              "number": 4,
+              "viewedAt": 20
+            }
+          ],
+          "setlists": [
+            {
+              "name": "Qux",
+              "createdAt": 30,
+              "entries": [
+                {
+                  "book": "synthetic",
+                  "number": 3
+                }
+              ]
+            }
+          ],
+          "chords": [
+            {
+              "book": "synthetic",
+              "number": 3,
+              "chordPro": "[C]qux",
+              "updatedAt": 40
+            }
+          ],
+          "settings": {
+            "keep_screen_on": true,
+            "reader_text_step": 3
+          },
+          "collections": [
+            {
+              "name": "Zor",
+              "createdAt": 50,
+              "entries": [
+                {
+                  "book": "synthetic",
+                  "number": 3
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "expect": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 2,\n    \"createdAt\": 123,\n    \"favourites\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 3,\n            \"addedAt\": 10\n        }\n    ],\n    \"history\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 4,\n            \"viewedAt\": 20\n        }\n    ],\n    \"setlists\": [\n        {\n            \"name\": \"Qux\",\n            \"createdAt\": 30,\n            \"entries\": [\n                {\n                    \"book\": \"synthetic\",\n                    \"number\": 3\n                }\n            ]\n        }\n    ],\n    \"chords\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 3,\n            \"chordPro\": \"[C]qux\",\n            \"updatedAt\": 40\n        }\n    ],\n    \"settings\": {\n        \"keep_screen_on\": true,\n        \"reader_text_step\": 3\n    },\n    \"collections\": [\n        {\n            \"name\": \"Zor\",\n            \"createdAt\": 50,\n            \"entries\": [\n                {\n                    \"book\": \"synthetic\",\n                    \"number\": 3\n                }\n            ]\n        }\n    ]\n}"
+    },
+    {
+      "name": "full round trip",
+      "call": "parse",
+      "input": {
+        "raw": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 2,\n    \"createdAt\": 123,\n    \"favourites\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 3,\n            \"addedAt\": 10\n        }\n    ],\n    \"history\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 4,\n            \"viewedAt\": 20\n        }\n    ],\n    \"setlists\": [\n        {\n            \"name\": \"Qux\",\n            \"createdAt\": 30,\n            \"entries\": [\n                {\n                    \"book\": \"synthetic\",\n                    \"number\": 3\n                }\n            ]\n        }\n    ],\n    \"chords\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 3,\n            \"chordPro\": \"[C]qux\",\n            \"updatedAt\": 40\n        }\n    ],\n    \"settings\": {\n        \"keep_screen_on\": true,\n        \"reader_text_step\": 3\n    },\n    \"collections\": [\n        {\n            \"name\": \"Zor\",\n            \"createdAt\": 50,\n            \"entries\": [\n                {\n                    \"book\": \"synthetic\",\n                    \"number\": 3\n                }\n            ]\n        }\n    ]\n}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 2,\n    \"createdAt\": 123,\n    \"favourites\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 3,\n            \"addedAt\": 10\n        }\n    ],\n    \"history\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 4,\n            \"viewedAt\": 20\n        }\n    ],\n    \"setlists\": [\n        {\n            \"name\": \"Qux\",\n            \"createdAt\": 30,\n            \"entries\": [\n                {\n                    \"book\": \"synthetic\",\n                    \"number\": 3\n                }\n            ]\n        }\n    ],\n    \"chords\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 3,\n            \"chordPro\": \"[C]qux\",\n            \"updatedAt\": 40\n        }\n    ],\n    \"settings\": {\n        \"keep_screen_on\": true,\n        \"reader_text_step\": 3\n    },\n    \"collections\": [\n        {\n            \"name\": \"Zor\",\n            \"createdAt\": 50,\n            \"entries\": [\n                {\n                    \"book\": \"synthetic\",\n                    \"number\": 3\n                }\n            ]\n        }\n    ]\n}"
+      }
+    },
+    {
+      "name": "defaults and unknown fields",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"extra\":\"ignored\"}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": 0,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {},\n    \"collections\": []\n}"
+      }
+    },
+    {
+      "name": "long upper boundary",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"createdAt\":9223372036854775807}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": 9223372036854775807,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {},\n    \"collections\": []\n}"
+      }
+    },
+    {
+      "name": "long overflow rejected",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"createdAt\":9223372036854775808}"
+      },
+      "expect": {
+        "kind": "notABackup"
+      }
+    },
+    {
+      "name": "wrong app",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"other\",\"format\":1}"
+      },
+      "expect": {
+        "kind": "notABackup"
+      }
+    },
+    {
+      "name": "future format",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":3}"
+      },
+      "expect": {
+        "kind": "tooNew"
+      }
+    },
+    {
+      "name": "invalid JSON",
+      "call": "parse",
+      "input": {
+        "raw": "{"
+      },
+      "expect": {
+        "kind": "notABackup"
+      }
+    },
+    {
+      "name": "bad and duplicate entries",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"favourites\":[{\"book\":\"synthetic\",\"number\":2},{\"book\":\"synthetic\",\"number\":2},{\"book\":\" \",\"number\":3},{\"book\":\"synthetic\",\"number\":0}]}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": 0,\n    \"favourites\": [\n        {\n            \"book\": \"synthetic\",\n            \"number\": 2,\n            \"addedAt\": 0\n        }\n    ],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {},\n    \"collections\": []\n}"
+      }
+    }
+  ]
+}

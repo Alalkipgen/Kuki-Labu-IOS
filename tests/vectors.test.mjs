@@ -8,6 +8,7 @@ import * as barLabels from '../src/domain/barLabels.ts';
 import * as bookOrder from '../src/domain/bookOrder.ts';
 import * as repeat from '../src/domain/repeatMarks.ts';
 import * as searchRank from '../src/domain/searchRank.ts';
+import * as backup from '../src/domain/backup.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -21,7 +22,24 @@ const searchRankCases = {
   })), query).map(({ summary, tier }) => ({ id: summary.id, tier })),
 };
 const asBook = ({ id, title }) => ({ id, title, edition: null, rightsStatus: 'synthetic', hymnCount: 0 });
+const backupContents = (contents) => ({
+  ...contents, createdAt: BigInt(contents.createdAt),
+  favourites: contents.favourites.map((row) => ({ ...row, addedAt: BigInt(row.addedAt) })),
+  history: contents.history.map((row) => ({ ...row, viewedAt: BigInt(row.viewedAt) })),
+  setlists: contents.setlists.map((row) => ({ ...row, createdAt: BigInt(row.createdAt) })),
+  chords: contents.chords.map((row) => ({ ...row, updatedAt: BigInt(row.updatedAt) })),
+  collections: contents.collections.map((row) => ({ ...row, createdAt: BigInt(row.createdAt) })),
+  settings: new Map(Object.entries(contents.settings).map(([key, value]) => [key,
+    value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
+});
 const runners = {
+  'backup.json': {
+    encode: ({ contents }) => backup.encode(backupContents(contents)),
+    parse: ({ raw }) => {
+      const decoded = backup.parse(raw);
+      return decoded.kind === 'ok' ? { kind: 'ok', encoded: backup.encode(decoded.contents) } : { kind: decoded.kind };
+    },
+  },
   'book-order.json': {
     rank: (input) => bookOrder.rank(asBook(input)),
     sorted: ({ books }) => bookOrder.sorted(books.map(asBook)).map(({ id, title }) => ({ id, title })),

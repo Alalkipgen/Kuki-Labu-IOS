@@ -229,3 +229,7 @@ are checked against the pinned Kotlin codec in CI. This is formatting only, not
 a backup codec or an Android–web–Android interoperability test.
 
 Backup JSON lexer: the token reader is tested against the Kotlin JSON parser on synthetic cases. It is infrastructure only; Android–web backup interoperability is not yet complete.
+
+### Backup codec round trip (work in progress)
+
+The locally pinned Android backup vectors drive the codec tests. The Android–web–Android and web–Android–web synthetic round-trip harness compiles the pinned Kotlin codec. Java 17 decimal formatting differs for some inputs; the gate remains failing until parity is fixed.

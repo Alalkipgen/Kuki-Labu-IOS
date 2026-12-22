@@ -1,0 +1,74 @@
+#!/usr/bin/env node
+// Backup round trip: compare web and the pinned Android codec using synthetic data only.
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { delimiter, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parse, encode } from '../src/domain/backup.ts';
+
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+// The smoke job verifies source object hashes and Kotlin artifacts before compilation.
+execFileSync(process.execPath, ['tools/backup-android-smoke.mjs'], { cwd: root, stdio: 'inherit' });
+const cache = join(root, '.upstream/kotlin');
+const jars = [
+  'kotlin-compiler-embeddable-2.3.21.jar', 'kotlin-daemon-embeddable-2.3.21.jar',
+  'kotlin-reflect-1.6.10.jar', 'kotlin-script-runtime-2.3.21.jar',
+  'kotlin-serialization-compiler-plugin-embeddable-2.3.21.jar', 'kotlin-stdlib-2.3.21.jar',
+  'kotlinx-coroutines-core-jvm-1.8.0.jar', 'kotlinx-serialization-core-jvm-1.13.0.jar',
+  'kotlinx-serialization-json-jvm-1.13.0.jar', 'annotations-13.0.jar',
+];
+const cp = [join(cache, 'classes'), ...jars.map((jar) => join(cache, jar))].join(delimiter);
+const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin/java') : 'java';
+function android(text) {
+  const child = spawnSync(java, ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', cp, 'BackupBridgeKt'],
+    { input: text, encoding: 'utf8', maxBuffer: 12 * 1024 * 1024 });
+  if (child.error || ![0, 2].includes(child.status)) throw new Error('Android backup bridge failed');
+  return child;
+}
+function web(text) {
+  const result = parse(text);
+  if (result.kind !== 'ok') throw new Error(`Web codec rejected synthetic backup: ${result.kind}`);
+  return encode(result.contents);
+}
+function androidWebAndroid(raw, label) {
+  const first = android(raw);
+  assert.equal(first.status, 0, `Android rejected ${label}`);
+  const webOutput = web(first.stdout);
+  assert.equal(webOutput, first.stdout, `Web changed Android ${label}`);
+  const final = android(webOutput);
+  assert.equal(final.status, 0, `Android rejected web ${label}`);
+  assert.equal(final.stdout, first.stdout, `Android changed round-trip ${label}`);
+}
+function webAndroidWeb(contents, label) {
+  const first = encode(contents);
+  const androidResult = android(first);
+  assert.equal(androidResult.status, 0, `Android rejected web ${label}`);
+  assert.equal(androidResult.stdout, first, `Android changed web ${label}`);
+  assert.equal(web(androidResult.stdout), first, `Web changed Android ${label}`);
+}
+const contents = {
+  app: 'kuki-labu', format: 2, createdAt: 9223372036854775807n,
+  favourites: [{ book: 'alpha', number: 1, addedAt: 12n }, { book: 'beta', number: 1, addedAt: 13n }],
+  history: [{ book: 'beta', number: 1, viewedAt: 14n }],
+  setlists: [{ name: 'Qux', createdAt: 15n, entries: [{ book: 'alpha', number: 1 }, { book: 'beta', number: 1 }] }],
+  chords: [{ book: 'alpha', number: 1, chordPro: '[C]qux', updatedAt: 16n }],
+  settings: new Map([['flag', { kind: 'boolean', value: true }], ['size', { kind: 'number', raw: '17' }],
+    ['label', { kind: 'string', value: 'zor' }]]),
+  collections: [{ name: 'Zor', createdAt: 17n, entries: [{ book: 'beta', number: 1 }] }],
+};
+webAndroidWeb(contents, 'all row types and settings');
+const examples = [
+  ['empty version one', '{"app":"kuki-labu","format":1}'],
+  ['full content', encode(contents)],
+  ['Unicode text', '{"app":"kuki-labu","format":1,"settings":{"note":"æ😀"}}'],
+  ['integer edges', '{"app":"kuki-labu","format":1,"createdAt":-9223372036854775808}'],
+  ['float compatibility', '{"app":"kuki-labu","format":1,"settings":{"n":1e23}}'],
+  ['legacy rounding', '{"app":"kuki-labu","format":1,"settings":{"n":2.4369319274504397e25}}'],
+];
+for (const [label, input] of examples) androidWebAndroid(input, label);
+for (const input of ['{}', '{"app":"wrong","format":1}', '{"app":"kuki-labu","format":3}',
+  '{"app":"kuki-labu","format":1,"createdAt":9223372036854775808}']) {
+  assert.notEqual(parse(input).kind, 'ok', 'Web accepted invalid synthetic backup');
+  assert.equal(android(input).status, 2, 'Android accepted invalid synthetic backup');
+}
+console.log(`Android–web–Android: ${examples.length} synthetic examples; web–Android–web: all backup sections; invalid inputs rejected.`);
