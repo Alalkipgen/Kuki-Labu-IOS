@@ -23,6 +23,7 @@ import * as snippet from '../src/domain/snippet.ts';
 import * as dailyHymn from '../src/domain/dailyHymn.ts';
 import * as setlistOrder from '../src/domain/setlistOrder.ts';
 import * as setlistRun from '../src/domain/setlistRun.ts';
+import * as shareText from '../src/domain/shareText.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -46,7 +47,15 @@ const backupContents = (contents) => ({
   settings: new Map(Object.entries(contents.settings).map(([key, value]) => [key,
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
+const shareEntry = (input) => ({ number: input.number, text: { title: input.title, verses: input.verses,
+  chorus: input.chorus, chorusAfterEachVerse: input.repeatChorus } });
 const runners = {
+  'share-text.json': {
+    hymn: (input) => shareText.hymn(shareEntry(input)),
+    fullHymn: (input) => shareText.fullHymn(shareEntry(input), input.label),
+    section: (input) => shareText.section(shareEntry(input), input.bookTitle, input.label, input.lines),
+    sections: (input) => shareText.sections(shareEntry(input)),
+  },
   'setlist-run.json': {
     state: ({ entries, current }) => setlistRun.state(entries, current),
   },

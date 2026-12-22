@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Share text: Android-compatible section and chorus formatting is in place; share UI is not built yet.
 - Setlist run: Android-compatible position and neighbour rules are in place; the setlist UI is not built yet.
 - Setlist ordering: Android-compatible move and restore rules are in place; the setlist UI is not built yet.
 - Hymn of the Day: Android-compatible deterministic rotation is in place; the library UI is not built yet.

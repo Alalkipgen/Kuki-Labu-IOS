@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "name": "share-text",
+  "source": "app/src/main/java/com/kukilabu/domain/ShareText.kt",
+  "twin": "src/domain/shareText.ts",
+  "generator": "SharedVectorsTest.shareText",
+  "cases": [
+    {
+      "name": "first stanza only",
+      "call": "hymn",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [
+            "alpha line",
+            "beta line"
+          ],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": [
+          "delta line",
+          "epsilon line"
+        ],
+        "repeatChorus": false,
+        "label": null,
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": "7. Sample title\n\nalpha line\nbeta line"
+    },
+    {
+      "name": "empty verses",
+      "call": "hymn",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [],
+        "chorus": [
+          "delta line",
+          "epsilon line"
+        ],
+        "repeatChorus": false,
+        "label": null,
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": "7. Sample title"
+    },
+    {
+      "name": "empty first stanza",
+      "call": "hymn",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": null,
+        "repeatChorus": false,
+        "label": null,
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": "7. Sample title"
+    },
+    {
+      "name": "full chorus once",
+      "call": "fullHymn",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [
+            "alpha line",
+            "beta line"
+          ],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": [
+          "delta line",
+          "epsilon line"
+        ],
+        "repeatChorus": false,
+        "label": "Refrain",
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": "7. Sample title\n\n1\nalpha line\nbeta line\n\nRefrain\ndelta line\nepsilon line\n\n2\ngamma line"
+    },
+    {
+      "name": "full chorus repeated",
+      "call": "fullHymn",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [
+            "alpha line",
+            "beta line"
+          ],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": [
+          "delta line",
+          "epsilon line"
+        ],
+        "repeatChorus": true,
+        "label": "Refrain",
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": "7. Sample title\n\n1\nalpha line\nbeta line\n\nRefrain\ndelta line\nepsilon line\n\n2\ngamma line\n\nRefrain\ndelta line\nepsilon line"
+    },
+    {
+      "name": "full without chorus",
+      "call": "fullHymn",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [
+            "alpha line",
+            "beta line"
+          ],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": null,
+        "repeatChorus": false,
+        "label": null,
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": "7. Sample title\n\n1\nalpha line\nbeta line\n\n2\ngamma line"
+    },
+    {
+      "name": "chorus only",
+      "call": "fullHymn",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [],
+        "chorus": [
+          "delta line",
+          "epsilon line"
+        ],
+        "repeatChorus": false,
+        "label": "Refrain",
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": "7. Sample title\n\nRefrain\ndelta line\nepsilon line"
+    },
+    {
+      "name": "empty stanza and blank label",
+      "call": "fullHymn",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": [
+          "delta line",
+          "epsilon line"
+        ],
+        "repeatChorus": false,
+        "label": " ",
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": "7. Sample title\n\ndelta line\nepsilon line\n\n2\ngamma line"
+    },
+    {
+      "name": "section with context",
+      "call": "section",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [
+            "alpha line",
+            "beta line"
+          ],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": null,
+        "repeatChorus": false,
+        "label": "Part 2",
+        "bookTitle": "Sample book",
+        "lines": [
+          "gamma line",
+          "delta line"
+        ]
+      },
+      "expect": "7. Sample title — Sample book\n\nPart 2\n\ngamma line\ndelta line"
+    },
+    {
+      "name": "section no context",
+      "call": "section",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [
+            "alpha line",
+            "beta line"
+          ],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": null,
+        "repeatChorus": false,
+        "label": "",
+        "bookTitle": " ",
+        "lines": [
+          "alpha line"
+        ]
+      },
+      "expect": "7. Sample title\n\nalpha line"
+    },
+    {
+      "name": "section no lines",
+      "call": "section",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [
+            "alpha line",
+            "beta line"
+          ],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": null,
+        "repeatChorus": false,
+        "label": "Part",
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": "7. Sample title\n\nPart"
+    },
+    {
+      "name": "sections omit empty and insert chorus",
+      "call": "sections",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [
+          [
+            "alpha line"
+          ],
+          [],
+          [
+            "gamma line"
+          ]
+        ],
+        "chorus": [
+          "delta line",
+          "epsilon line"
+        ],
+        "repeatChorus": true,
+        "label": null,
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": [
+        {
+          "verse": 1,
+          "lines": [
+            "alpha line"
+          ]
+        },
+        {
+          "verse": null,
+          "lines": [
+            "delta line",
+            "epsilon line"
+          ]
+        },
+        {
+          "verse": 3,
+          "lines": [
+            "gamma line"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sections chorus only",
+      "call": "sections",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [],
+        "chorus": [
+          "delta line",
+          "epsilon line"
+        ],
+        "repeatChorus": false,
+        "label": null,
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": [
+        {
+          "verse": null,
+          "lines": [
+            "delta line",
+            "epsilon line"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "sections empty",
+      "call": "sections",
+      "input": {
+        "number": 7,
+        "title": "Sample title",
+        "verses": [],
+        "chorus": [],
+        "repeatChorus": false,
+        "label": null,
+        "bookTitle": null,
+        "lines": []
+      },
+      "expect": []
+    }
+  ]
+}

@@ -196,3 +196,6 @@ cites a decision only after naming the feature.
 
 - **Setlist run (W-38, 2026-12-22).** Run position and neighbouring entries follow Android
   composite-key lookup. Synced setlist-run vectors remain mandatory.
+
+- **Share text (W-39, 2026-12-22).** Text and section formatting follow Android with the source
+  text preserved. Synced share-text vectors remain mandatory; share UI is separate.
