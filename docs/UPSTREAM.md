@@ -306,3 +306,9 @@ token fallback, UTF-16 spans and windowing. The search UI is not built yet.
 
 The pinned `daily-hymn.json` runs against `src/domain/dailyHymn.ts`, covering signed epoch
 days, coprime rotation and book-number ordering. The library UI is not built yet.
+
+
+### Setlist ordering vectors
+
+The pinned `setlist-order.json` runs against `src/domain/setlistOrder.ts`, covering moves,
+reordering, restore placement and book-number identities. Setlist UI is not built yet.

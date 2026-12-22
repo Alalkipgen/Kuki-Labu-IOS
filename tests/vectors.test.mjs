@@ -21,6 +21,7 @@ import * as recentSearches from '../src/domain/recentSearches.ts';
 import * as autoScrollMath from '../src/domain/autoScrollMath.ts';
 import * as snippet from '../src/domain/snippet.ts';
 import * as dailyHymn from '../src/domain/dailyHymn.ts';
+import * as setlistOrder from '../src/domain/setlistOrder.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -45,6 +46,13 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'setlist-order.json': {
+    nextPosition: ({ positions }) => setlistOrder.nextPosition(positions),
+    resequenced: ({ count }) => setlistOrder.resequenced(count),
+    moved: ({ entries, from, to }) => setlistOrder.moved(entries, from, to),
+    reordered: ({ current, wanted }) => setlistOrder.reordered(current, wanted),
+    restored: ({ current, item, index }) => setlistOrder.restored(current, item, index),
+  },
   'daily-hymn.json': {
     pick: ({ epochDay, entries }) => dailyHymn.pick(BigInt(epochDay), entries),
     stepFor: ({ size }) => Number(dailyHymn.stepFor(BigInt(size))),
