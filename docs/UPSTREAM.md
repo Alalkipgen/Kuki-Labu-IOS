@@ -252,3 +252,9 @@ UTF-16 positions and word grouping. The chord editor and display are not built y
 The pinned `no-space-search.json` runs against `src/domain/noSpaceSearch.ts`. The same bump updates
 `backup.json` edge cases, which continue to run against `src/domain/backup.ts`. The search UI is
 not built yet.
+
+
+### Page swipe vectors
+
+The pinned `page-swipe.json` runs against `src/domain/pageSwipe.ts`, covering gesture following,
+edge resistance and settling. Reader gesture wiring is not built yet.

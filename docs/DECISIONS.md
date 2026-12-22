@@ -161,3 +161,7 @@ cites a decision only after naming the feature.
 - **No-space search (W-27, 2026-12-22).** Compact-line matching, query eligibility, book-number
   exclusions and UTF-16 highlight spans follow Android. Unmatched spelling variants may have no
   highlight; all synced search and backup edge vectors remain mandatory.
+
+- **Page swipe math (W-28, 2026-12-22).** Gesture following, unavailable-neighbour resistance
+  and settle thresholds follow Android Float32 arithmetic and its synced vectors. Reader gesture
+  wiring and physical-iPhone testing remain separate work.
