@@ -76,7 +76,9 @@ function audit(phase) {
   const headers = existsSync(join(root, 'public/robots.txt')) || existsSync(join(root, 'public/_headers'));
   const reader = containsPath(/\/reader[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i);
   const lyricCard = containsPath(/\/lyric[-_]?card[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i);
-  const appBuild = existsSync(join(root, 'vite.config.ts')) || existsSync(join(root, 'vite.config.js'));
+  const appShell = existsSync(join(root, 'index.html'));
+  if (pkg.scripts?.build) result('Toolchain build', cmd('npm', ['run', 'build']), appShell ? 'app build' : 'domain-only build until the app shell exists');
+  else pending('Toolchain build', 1);
   const checks = [
     ['Full UI/Svelte semantic layer boundaries', 1, ui],
     ['Same-origin-only network isolation', 1, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
@@ -87,7 +89,7 @@ function audit(phase) {
     ['Pack verification bypasses and negative tests', 2, manifest || pack],
     ['Robots and security headers', 2, headers],
     ['Service worker never caches pack', 2, sw],
-    ['Build and size budgets with exact component sizes', 2, sw || appBuild],
+    ['Build and size budgets with exact component sizes', 2, sw || appShell],
     ['Playwright WebKit offline reload', 2, sw],
     ['Reader repeat marks and VoiceOver', 3, reader],
     ['Lyric card repeat marks and pre-rendered sharing', 5, lyricCard],

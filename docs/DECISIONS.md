@@ -125,3 +125,8 @@ cites a decision only after naming the feature.
   Android Normalize issue #262 unresolved. The existing shared vectors and fixture tests remain
   mandatory; passing them does not establish parity for all Unicode or on-device runtimes.
   The upstream issue remains open and no behavior difference is concealed.
+
+- **Scaffold toolchain (W-21, 2026-12-22).** Pin Svelte 5, Vite, the Svelte Vite plugin,
+  TypeScript, svelte-check and Vitest for the stack in W-8. The initial Vite build compiles the
+  existing pure normalization module; it is a toolchain check, not an app shell or bundle-budget
+  result. The real shell and its size checks are required when the shell is implemented.

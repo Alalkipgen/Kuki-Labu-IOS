@@ -53,7 +53,7 @@ Rules, checked in CI by an import-graph lint:
 
 ## 3. Repository layout
 
-The bootstrap holds docs only; code arrives phase by phase (docs/PLAN.md).
+The scaffold builds the existing normalization module as a toolchain check. It is not yet an app shell; code arrives phase by phase (docs/PLAN.md).
 
 ```
 Kuki-Labu-IOS/
