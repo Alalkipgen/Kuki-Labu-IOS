@@ -368,7 +368,8 @@ The parser preserves signed 64-bit fields and follows Android typed JSON default
 Web checks are stricter on release mode, version tags and rights; signature and pack verification
 are separate mandatory Phase 2 work, not supplied by this domain module.
 `src/data/manifest.ts` now supplies the signature check, compared with `PackSeal.java` in the
-`compat` job; pack verification is still separate.
+`compat` job. `src/data/importer.ts` checks the pack's size, hash, header and contents before any
+write; `domain/packContent.ts` ports `PackModels.kt` and the index text of `PackImporter.kt`.
 
 ### Phase 1 vector gate
 

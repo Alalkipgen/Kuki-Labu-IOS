@@ -122,9 +122,9 @@ Types live in `src/models/hymn.ts` and `src/models/user.ts`, field for field as 
 |---|---|---|---|---|
 | `kuki-hymns` v1 | `meta` | `"current"` | — | `dataVersion`, `contentHash`, `keyId`, `packMode`, `importedAt`, `indexKey`, `normalization` |
 | | `books` | `id` | — | `BookInfo` with the entry order |
-| | `songs` | `id` | — | `HymnText` as in the pack |
+| | `songs` | `id` | — | the pack's song, mapped to `HymnText` on read (as Android's `bodyJson`) |
 | | `entries` | `[bookId, number]` | `bySong` | `{bookId, number, songId}` |
-| | `search` | `[bookId, number]` | — | normalized title, first line, writer, body, no-space data |
+| | `search` | `[bookId, number]` | — | normalized title, first line, writer, body |
 | `kuki-user` v1 | `favourites` | `[bookId, number]` | `byAdded` | |
 | | `history` | `[bookId, number]` | `byViewed` | trimmed to 100 on every write |
 | | `setlists` | `id` (auto) | `bySyncId` (unique) | |
@@ -165,7 +165,7 @@ the web reproduces its results in memory.
 10. **Did you mean** when nothing is found.
 
 The index is built at import (`normalizedTitle`, `normalizedFirstLine`, `normalizedWriter`,
-`normalizedBody`, no-space data) and keyed `"<contentHash>:<INDEX_FORMAT>"`; it is rebuilt when
+`normalizedBody`) and keyed `"<contentHash>:<INDEX_FORMAT>"`; it is rebuilt when
 the key differs.
 
 **Acceptance:** the shared `search.json` vectors and the fixture golden set give exactly Android's
