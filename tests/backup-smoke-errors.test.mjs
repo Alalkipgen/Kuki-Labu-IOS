@@ -12,6 +12,7 @@ test('backup Android smoke annotates failures in GitHub Actions', () => {
     mkdirSync(join(dir, 'tools'));
     mkdirSync(join(dir, 'src/domain'), { recursive: true });
     copyFileSync(new URL('../src/domain/kotlinInteger.ts', import.meta.url), join(dir, 'src/domain/kotlinInteger.ts'));
+    copyFileSync(new URL('../src/domain/orderedJson.ts', import.meta.url), join(dir, 'src/domain/orderedJson.ts'));
     copyFileSync(new URL('../tools/backup-android-smoke.mjs', import.meta.url), join(dir, 'tools/backup-android-smoke.mjs'));
     const result = spawnSync(process.execPath, [join(dir, 'tools/backup-android-smoke.mjs')], {
       encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true' },

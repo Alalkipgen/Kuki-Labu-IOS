@@ -219,3 +219,10 @@ The Kotlin Long lexer helper preserves Android's numeric conversion behavior,
 including 64-bit values and exponent edge cases. The Android smoke job compares
 synthetic tokens against the pinned Kotlin codec. This helper is not a backup
 codec and does not count as an Android–web–Android round-trip test.
+
+### Backup JSON formatting
+
+The ordered JSON formatter preserves numeric lexemes and renders the four-space
+layout used by Android's JSON encoder. Synthetic Android-produced documents
+are checked against the pinned Kotlin codec in CI. This is formatting only, not
+a backup codec or an Android–web–Android interoperability test.

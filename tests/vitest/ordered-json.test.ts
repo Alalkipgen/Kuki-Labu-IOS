@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseOrderedJson, stringifyOrderedJson } from '../../src/domain/orderedJson';
+import { parseOrderedJson, stringifyOrderedJson, prettyOrderedJson } from '../../src/domain/orderedJson';
 
 describe('ordered JSON infrastructure', () => {
   it('preserves full-width integer and number lexemes without precision loss', () => {
@@ -20,6 +20,16 @@ describe('ordered JSON infrastructure', () => {
   it('handles deeply nested arrays without recursive parser or serializer calls', () => {
     const raw = '['.repeat(12000) + '1' + ']'.repeat(12000);
     expect(stringifyOrderedJson(parseOrderedJson(raw))).toBe(raw);
+  });
+  it('uses Android four-space formatting for nested values and empty containers', () => {
+    const input = '{"3":9223372036854775807,"2":[{"x":"y"},[],true]}';
+    const expected = '{\n    "3": 9223372036854775807,\n    "2": [\n        {\n            "x": "y"\n        },\n        [],\n        true\n    ]\n}';
+    expect(prettyOrderedJson(parseOrderedJson(input))).toBe(expected);
+  });
+  it('formats scalar and empty containers without extra whitespace', () => {
+    for (const value of ['null', '[]', '{}', '1e2', '"qux"']) {
+      expect(prettyOrderedJson(parseOrderedJson(value))).toBe(value);
+    }
   });
   it('rejects invalid manufactured numeric nodes', () => {
     expect(() => stringifyOrderedJson({ kind: 'number', raw: '1,2' })).toThrow();

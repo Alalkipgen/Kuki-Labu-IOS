@@ -112,3 +112,32 @@ export function stringifyOrderedJson(root: OrderedJson): string {
   }
   return parts.join('');
 }
+
+/** Format an ordered tree with the four-space layout used by Android's JSON encoder. */
+export function prettyOrderedJson(root: OrderedJson): string {
+  type Task = { kind: 'text'; value: string } | { kind: 'node'; node: OrderedJson; depth: number };
+  const tasks: Task[] = [{ kind: 'node', node: root, depth: 0 }];
+  const parts: string[] = [];
+  const text = (value: string) => tasks.push({ kind: 'text', value });
+  while (tasks.length) {
+    const task = tasks.pop()!;
+    if (task.kind === 'text') { parts.push(task.value); continue; }
+    const { node, depth } = task;
+    if (node.kind !== 'array' && node.kind !== 'object') {
+      parts.push(stringifyOrderedJson(node)); continue;
+    }
+    const entries: [string | null, OrderedJson][] = node.kind === 'object'
+      ? [...node.entries] : node.items.map((item) => [null, item]);
+    const open = node.kind === 'object' ? '{' : '[';
+    const close = node.kind === 'object' ? '}' : ']';
+    if (!entries.length) { parts.push(open + close); continue; }
+    text(`\n${'    '.repeat(depth)}${close}`);
+    for (let i = entries.length - 1; i >= 0; i--) {
+      if (i < entries.length - 1) text(',\n');
+      tasks.push({ kind: 'node', node: entries[i][1], depth: depth + 1 });
+      text(`${'    '.repeat(depth + 1)}${entries[i][0] === null ? '' : `${JSON.stringify(entries[i][0])}: `}`);
+    }
+    text(`${open}\n`);
+  }
+  return parts.join('');
+}
