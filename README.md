@@ -68,6 +68,7 @@ Kuki Baptist Convention; do not extract it.
 | [docs/DATA.md](docs/DATA.md) | the web channel, the pack, user data and backups, keys and secrets, deploy |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | every decision, numbered W-n and dated |
 | [docs/PLAN.md](docs/PLAN.md) | the final plan: phases, PRs, QA, budgets, risks |
+| [docs/AUDIT.md](docs/AUDIT.md) | phase verification and fail-closed checks |
 | [CHANGELOG.md](CHANGELOG.md) | what changed in each version |
 
 ## Build from source
