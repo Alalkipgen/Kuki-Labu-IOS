@@ -24,6 +24,7 @@ import * as dailyHymn from '../src/domain/dailyHymn.ts';
 import * as setlistOrder from '../src/domain/setlistOrder.ts';
 import * as setlistRun from '../src/domain/setlistRun.ts';
 import * as shareText from '../src/domain/shareText.ts';
+import * as solfaLine from '../src/domain/solfaLine.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -50,6 +51,10 @@ const backupContents = (contents) => ({
 const shareEntry = (input) => ({ number: input.number, text: { title: input.title, verses: input.verses,
   chorus: input.chorus, chorusAfterEachVerse: input.repeatChorus } });
 const runners = {
+  'solfa-line.json': {
+    parse: ({ raw }) => solfaLine.parse(raw),
+    display: ({ raw }) => solfaLine.display(raw),
+  },
   'share-text.json': {
     hymn: (input) => shareText.hymn(shareEntry(input)),
     fullHymn: (input) => shareText.fullHymn(shareEntry(input), input.label),

@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "name": "solfa-line",
+  "source": "app/src/main/java/com/kukilabu/domain/SolfaLine.kt",
+  "twin": "src/domain/solfaLine.ts",
+  "generator": "SharedVectorsTest.solfaLine",
+  "cases": [
+    {
+      "name": "plain key parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is C"
+      },
+      "expect": {
+        "key": "C",
+        "start": null
+      }
+    },
+    {
+      "name": "plain key display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is C"
+      },
+      "expect": "Doh is C"
+    },
+    {
+      "name": "starting note parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is C m"
+      },
+      "expect": {
+        "key": "C",
+        "start": "m"
+      }
+    },
+    {
+      "name": "starting note display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is C m"
+      },
+      "expect": "Doh is C · m"
+    },
+    {
+      "name": "unicode flat parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is E♭. m"
+      },
+      "expect": {
+        "key": "E♭",
+        "start": "m"
+      }
+    },
+    {
+      "name": "unicode flat display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is E♭. m"
+      },
+      "expect": "Doh is E♭ · m"
+    },
+    {
+      "name": "ascii flat parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is Bb d"
+      },
+      "expect": {
+        "key": "B♭",
+        "start": "d"
+      }
+    },
+    {
+      "name": "ascii flat display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is Bb d"
+      },
+      "expect": "Doh is B♭ · d"
+    },
+    {
+      "name": "ascii sharp parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is F# m"
+      },
+      "expect": {
+        "key": "F♯",
+        "start": "m"
+      }
+    },
+    {
+      "name": "ascii sharp display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is F# m"
+      },
+      "expect": "Doh is F♯ · m"
+    },
+    {
+      "name": "unicode sharp parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is A♯: s"
+      },
+      "expect": {
+        "key": "A♯",
+        "start": "s"
+      }
+    },
+    {
+      "name": "unicode sharp display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is A♯: s"
+      },
+      "expect": "Doh is A♯ · s"
+    },
+    {
+      "name": "lowercase key parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is g. sₗ"
+      },
+      "expect": {
+        "key": "G",
+        "start": "sₗ"
+      }
+    },
+    {
+      "name": "lowercase key display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is g. sₗ"
+      },
+      "expect": "Doh is G · sₗ"
+    },
+    {
+      "name": "trailing punctuation parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is E♭. s.;"
+      },
+      "expect": {
+        "key": "E♭",
+        "start": "s"
+      }
+    },
+    {
+      "name": "trailing punctuation display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is E♭. s.;"
+      },
+      "expect": "Doh is E♭ · s"
+    },
+    {
+      "name": "flat followed by letter parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is Bbass"
+      },
+      "expect": {
+        "key": "B",
+        "start": "bass"
+      }
+    },
+    {
+      "name": "flat followed by letter display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is Bbass"
+      },
+      "expect": "Doh is B · bass"
+    },
+    {
+      "name": "prefix text parse",
+      "call": "parse",
+      "input": {
+        "raw": "synthetic: Doh is G.d."
+      },
+      "expect": {
+        "key": "G",
+        "start": "d"
+      }
+    },
+    {
+      "name": "prefix text display",
+      "call": "display",
+      "input": {
+        "raw": "synthetic: Doh is G.d."
+      },
+      "expect": "Doh is G · d"
+    },
+    {
+      "name": "blank parse",
+      "call": "parse",
+      "input": {
+        "raw": " "
+      },
+      "expect": null
+    },
+    {
+      "name": "blank display",
+      "call": "display",
+      "input": {
+        "raw": " "
+      },
+      "expect": ""
+    },
+    {
+      "name": "unrelated parse",
+      "call": "parse",
+      "input": {
+        "raw": "Example 123"
+      },
+      "expect": null
+    },
+    {
+      "name": "unrelated display",
+      "call": "display",
+      "input": {
+        "raw": "Example 123"
+      },
+      "expect": "Example 123"
+    },
+    {
+      "name": "incorrect prefix parse",
+      "call": "parse",
+      "input": {
+        "raw": "Dod is G."
+      },
+      "expect": null
+    },
+    {
+      "name": "incorrect prefix display",
+      "call": "display",
+      "input": {
+        "raw": "Dod is G."
+      },
+      "expect": "Dod is G."
+    },
+    {
+      "name": "case sensitive prefix parse",
+      "call": "parse",
+      "input": {
+        "raw": "doh is G"
+      },
+      "expect": null
+    },
+    {
+      "name": "case sensitive prefix display",
+      "call": "display",
+      "input": {
+        "raw": "doh is G"
+      },
+      "expect": "doh is G"
+    },
+    {
+      "name": "spacing parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh\t is  D ; s :  "
+      },
+      "expect": {
+        "key": "D",
+        "start": "s"
+      }
+    },
+    {
+      "name": "spacing display",
+      "call": "display",
+      "input": {
+        "raw": "Doh\t is  D ; s :  "
+      },
+      "expect": "Doh is D · s"
+    },
+    {
+      "name": "key with period parse",
+      "call": "parse",
+      "input": {
+        "raw": "Doh is B."
+      },
+      "expect": {
+        "key": "B",
+        "start": null
+      }
+    },
+    {
+      "name": "key with period display",
+      "call": "display",
+      "input": {
+        "raw": "Doh is B."
+      },
+      "expect": "Doh is B"
+    }
+  ]
+}

@@ -199,3 +199,6 @@ cites a decision only after naming the feature.
 
 - **Share text (W-39, 2026-12-22).** Text and section formatting follow Android with the source
   text preserved. Synced share-text vectors remain mandatory; share UI is separate.
+
+- **Solfa line (W-40, 2026-12-22).** Key notation and start-text display follow Android.
+  Synced solfa-line vectors remain mandatory; reader UI is separate.
