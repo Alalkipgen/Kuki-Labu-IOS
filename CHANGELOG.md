@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Solfa line: Android-compatible notation and display rules are in place; the reader UI is not built yet.
 - Share text: Android-compatible section and chorus formatting is in place; share UI is not built yet.
 - Setlist run: Android-compatible position and neighbour rules are in place; the setlist UI is not built yet.
 - Setlist ordering: Android-compatible move and restore rules are in place; the setlist UI is not built yet.

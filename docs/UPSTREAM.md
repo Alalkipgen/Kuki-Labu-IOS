@@ -324,3 +324,9 @@ previous/next neighbours by book-number identity. Setlist UI is not built yet.
 
 The pinned `share-text.json` runs against `src/domain/shareText.ts`, covering section order,
 chorus repetition and text formatting using synthetic inputs. Share UI is not built yet.
+
+
+### Solfa line vectors
+
+The pinned `solfa-line.json` runs against `src/domain/solfaLine.ts`, covering note spellings,
+accidentals and optional start text. The reader UI is not built yet.
