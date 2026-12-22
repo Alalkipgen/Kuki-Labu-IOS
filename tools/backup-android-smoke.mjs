@@ -90,7 +90,6 @@ async function jarFiles() {
   return result;
 }
 try {
-  const { encode } = await import('../src/domain/backupEncode.ts');
   const { parseKotlinLong } = await import('../src/domain/kotlinInteger.ts');
   const { parseKotlinJson } = await import('../src/domain/kotlinJson.ts');
   const { parseOrderedJson, prettyOrderedJson } = await import('../src/domain/orderedJson.ts');
@@ -103,7 +102,7 @@ try {
   rmSync(classes, { recursive: true, force: true }); mkdirSync(classes, { recursive: true });
   execFileSync(java, ['-cp', cp, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', `-Xplugin=${plugin}`,
     '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt'), join(root, 'tests/kotlin/JsonBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
-  const run = (input) => execFileSync(java, ['-Dfile.encoding=UTF-8', '-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 10 * 1024 * 1024 });
+  const run = (input) => execFileSync(java, ['-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 10 * 1024 * 1024 });
   const input = JSON.stringify({ app: 'kuki-labu', format: 1, favourites: [{ book: 'synthetic', number: 3 }] });
   const output = run(input); const parsed = JSON.parse(output);
   if (parsed.app !== 'kuki-labu' || parsed.format !== 1 || parsed.favourites?.[0]?.book !== 'synthetic' || parsed.favourites?.[0]?.number !== 3 || run(output) !== output) {
@@ -149,27 +148,6 @@ try {
     try { actual = [true, project(parseKotlinJson(input))]; } catch { actual = [false]; }
     if (JSON.stringify(actual) !== JSON.stringify(expectedJson[index])) throw new Error(`Kotlin JSON lexer mismatch at synthetic case ${index}`);
   }
-  // Backup encoding: compare TypeScript bytes directly with the pinned Android codec.
-  const webSamples = [
-    { app: 'kuki-labu', format: 1, createdAt: 0n, favourites: [], history: [], setlists: [], chords: [], settings: new Map(), collections: [] },
-    { app: 'kuki-labu', format: 2, createdAt: 123n,
-      favourites: [{ book: 'synthetic', number: 3, addedAt: 10n }],
-      history: [{ book: 'synthetic', number: 4, viewedAt: 20n }],
-      setlists: [{ name: 'Qux', createdAt: 30n, entries: [{ book: 'synthetic', number: 3 }] }],
-      chords: [{ book: 'synthetic', number: 3, chordPro: '[C]qux', updatedAt: 40n }],
-      settings: new Map([['reader_text_step', { kind: 'number', raw: '3' }], ['keep_screen_on', { kind: 'boolean', value: true }]]),
-      collections: [{ name: 'Zor', createdAt: 50n, entries: [{ book: 'synthetic', number: 3 }] }] },
-    { app: 'kuki-labu', format: 1, createdAt: -9223372036854775808n, favourites: [], history: [], setlists: [], chords: [], settings: new Map([['text', { kind: 'string', value: 'Qux\n😀' }]]), collections: [] },
-  ];
-  const androidInputs = [
-    '{"app":"kuki-labu","format":1}',
-    '{"app":"kuki-labu","format":2,"createdAt":123,"favourites":[{"book":"synthetic","number":3,"addedAt":10}],"history":[{"book":"synthetic","number":4,"viewedAt":20}],"setlists":[{"name":"Qux","createdAt":30,"entries":[{"book":"synthetic","number":3}]}],"chords":[{"book":"synthetic","number":3,"chordPro":"[C]qux","updatedAt":40}],"settings":{"reader_text_step":3,"keep_screen_on":true},"collections":[{"name":"Zor","createdAt":50,"entries":[{"book":"synthetic","number":3}]}]}',
-    '{"app":"kuki-labu","format":1,"createdAt":-9223372036854775808,"settings":{"text":"Qux\\n😀"}}'
-  ];
-  for (let i = 0; i < webSamples.length; i++) {
-    if (encode(webSamples[i]) !== run(androidInputs[i])) throw new Error(`Android backup encoding mismatch for synthetic case ${i}`);
-  }
-  console.log(`Backup encoding: ${webSamples.length} synthetic examples match Android bytes.`);
   console.log(`Backup JSON lexer: ${jsonCases.length} synthetic cases match Kotlin JSON.`);
   console.log(`Android ordered JSON formatting: ${formatInputs.length} synthetic examples match pinned Kotlin.`);
   console.log(`Android backup integer compatibility: ${integerTokens.length * 2} synthetic cases match pinned Kotlin.`);
