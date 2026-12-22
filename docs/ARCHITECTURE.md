@@ -237,7 +237,7 @@ search per keystroke < 50 ms, pack import < 3 s.
 |---|---|---|
 | `svelte` 5, `vite`, `@sveltejs/vite-plugin-svelte`, `typescript` | UI and build | shell ≤ 60 KB gzip |
 | `svelte-check`, `vitest`, `fake-indexeddb`, `@playwright/test` | checks and tests | dev only |
-| `fflate` (inflate only) | gunzip where `DecompressionStream` is missing (iOS < 16.4) | about 8 KB, loaded only there |
+| `fflate` (inflate only) | gunzip where `DecompressionStream` is missing (iOS < 16.4) | bundled statically, used only there (sealed pack, W-54) |
 | `wrangler` | deploy to Cloudflare Pages | CI only |
 
 Not used, on purpose: Tailwind (the Android tokens map 1:1 to CSS custom properties), `idb`

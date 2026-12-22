@@ -247,3 +247,10 @@ cites a decision only after naming the feature.
   docs/ARCHITECTURE.md §6, with entry rows keyed by book and number. `data/db.ts` is the only
   wrapper: a transaction resolves after commit, a failure writes nothing, and asynchronous work
   is refused. `fake-indexeddb` 6.2.9 is a test-only dependency (W-8).
+
+- **Sealed pack (W-54, 2026-12-22).** `data/packOpen.ts` follows Android's `PackCipher`: header
+  checks, key id, AES-256-GCM with the header as additional data and a 32 MiB plaintext limit.
+  `tools/seal.mjs` writes the same bytes and both are compared with `PackSeal.java` at the pin.
+  `fflate` 0.8.4 is a runtime dependency for iOS below 16.4. It is bundled statically because
+  dynamic imports are not allowed; since it skips the gzip trailer, the app checks CRC32 and size
+  as Android's reader does. Opening a pack is not authenticity; the signed manifest is.
