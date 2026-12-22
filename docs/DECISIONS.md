@@ -193,3 +193,6 @@ cites a decision only after naming the feature.
 
 - **Setlist ordering (W-37, 2026-12-22).** Reordering, restore and position rules follow Android
   and use book-number identity. Synced setlist-order vectors remain mandatory.
+
+- **Setlist run (W-38, 2026-12-22).** Run position and neighbouring entries follow Android
+  composite-key lookup. Synced setlist-run vectors remain mandatory.

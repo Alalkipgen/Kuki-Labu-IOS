@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "name": "setlist-run",
+  "source": "app/src/main/java/com/kukilabu/domain/SetlistRun.kt",
+  "twin": "src/domain/setlistRun.ts",
+  "generator": "SharedVectorsTest.setlistRun",
+  "cases": [
+    {
+      "name": "empty list",
+      "call": "state",
+      "input": {
+        "entries": [],
+        "current": {
+          "bookId": "alpha",
+          "number": 1
+        }
+      },
+      "expect": {
+        "position": -1,
+        "total": 0,
+        "previous": null,
+        "current": null,
+        "next": null,
+        "hasPrevious": false,
+        "hasNext": false
+      }
+    },
+    {
+      "name": "missing current",
+      "call": "state",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          }
+        ],
+        "current": {
+          "bookId": "alpha",
+          "number": 2
+        }
+      },
+      "expect": {
+        "position": -1,
+        "total": 2,
+        "previous": null,
+        "current": null,
+        "next": null,
+        "hasPrevious": false,
+        "hasNext": false
+      }
+    },
+    {
+      "name": "single entry",
+      "call": "state",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          }
+        ],
+        "current": {
+          "bookId": "alpha",
+          "number": 1
+        }
+      },
+      "expect": {
+        "position": 0,
+        "total": 1,
+        "previous": null,
+        "current": {
+          "bookId": "alpha",
+          "number": 1
+        },
+        "next": null,
+        "hasPrevious": false,
+        "hasNext": false
+      }
+    },
+    {
+      "name": "first entry",
+      "call": "state",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "current": {
+          "bookId": "alpha",
+          "number": 1
+        }
+      },
+      "expect": {
+        "position": 0,
+        "total": 3,
+        "previous": null,
+        "current": {
+          "bookId": "alpha",
+          "number": 1
+        },
+        "next": {
+          "bookId": "beta",
+          "number": 1
+        },
+        "hasPrevious": false,
+        "hasNext": true
+      }
+    },
+    {
+      "name": "middle entry",
+      "call": "state",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "current": {
+          "bookId": "beta",
+          "number": 1
+        }
+      },
+      "expect": {
+        "position": 1,
+        "total": 3,
+        "previous": {
+          "bookId": "alpha",
+          "number": 1
+        },
+        "current": {
+          "bookId": "beta",
+          "number": 1
+        },
+        "next": {
+          "bookId": "alpha",
+          "number": 2
+        },
+        "hasPrevious": true,
+        "hasNext": true
+      }
+    },
+    {
+      "name": "last entry",
+      "call": "state",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "current": {
+          "bookId": "alpha",
+          "number": 2
+        }
+      },
+      "expect": {
+        "position": 2,
+        "total": 3,
+        "previous": {
+          "bookId": "beta",
+          "number": 1
+        },
+        "current": {
+          "bookId": "alpha",
+          "number": 2
+        },
+        "next": null,
+        "hasPrevious": true,
+        "hasNext": false
+      }
+    },
+    {
+      "name": "duplicate uses first occurrence",
+      "call": "state",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          }
+        ],
+        "current": {
+          "bookId": "alpha",
+          "number": 1
+        }
+      },
+      "expect": {
+        "position": 0,
+        "total": 3,
+        "previous": null,
+        "current": {
+          "bookId": "alpha",
+          "number": 1
+        },
+        "next": {
+          "bookId": "beta",
+          "number": 1
+        },
+        "hasPrevious": false,
+        "hasNext": true
+      }
+    },
+    {
+      "name": "duplicate as next",
+      "call": "state",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          }
+        ],
+        "current": {
+          "bookId": "alpha",
+          "number": 1
+        }
+      },
+      "expect": {
+        "position": 0,
+        "total": 2,
+        "previous": null,
+        "current": {
+          "bookId": "alpha",
+          "number": 1
+        },
+        "next": {
+          "bookId": "alpha",
+          "number": 1
+        },
+        "hasPrevious": false,
+        "hasNext": true
+      }
+    },
+    {
+      "name": "same number different book",
+      "call": "state",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          }
+        ],
+        "current": {
+          "bookId": "beta",
+          "number": 1
+        }
+      },
+      "expect": {
+        "position": 1,
+        "total": 2,
+        "previous": {
+          "bookId": "alpha",
+          "number": 1
+        },
+        "current": {
+          "bookId": "beta",
+          "number": 1
+        },
+        "next": null,
+        "hasPrevious": true,
+        "hasNext": false
+      }
+    },
+    {
+      "name": "same book different number",
+      "call": "state",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "current": {
+          "bookId": "alpha",
+          "number": 2
+        }
+      },
+      "expect": {
+        "position": 1,
+        "total": 2,
+        "previous": {
+          "bookId": "alpha",
+          "number": 1
+        },
+        "current": {
+          "bookId": "alpha",
+          "number": 2
+        },
+        "next": null,
+        "hasPrevious": true,
+        "hasNext": false
+      }
+    }
+  ]
+}
