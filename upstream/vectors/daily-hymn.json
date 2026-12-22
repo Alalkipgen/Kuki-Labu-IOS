@@ -1,0 +1,286 @@
+{
+  "schema": 1,
+  "name": "daily-hymn",
+  "source": "app/src/main/java/com/kukilabu/domain/DailyHymn.kt",
+  "twin": "src/domain/dailyHymn.ts",
+  "generator": "SharedVectorsTest.dailyHymn",
+  "cases": [
+    {
+      "name": "single item",
+      "call": "stepFor",
+      "input": {
+        "size": 1
+      },
+      "expect": 264
+    },
+    {
+      "name": "even count",
+      "call": "stepFor",
+      "input": {
+        "size": 4
+      },
+      "expect": 265
+    },
+    {
+      "name": "coprime count",
+      "call": "stepFor",
+      "input": {
+        "size": 755
+      },
+      "expect": 264
+    },
+    {
+      "name": "multiple factors",
+      "call": "stepFor",
+      "input": {
+        "size": 756
+      },
+      "expect": 265
+    },
+    {
+      "name": "prime factor",
+      "call": "stepFor",
+      "input": {
+        "size": 11
+      },
+      "expect": 265
+    },
+    {
+      "name": "large count",
+      "call": "stepFor",
+      "input": {
+        "size": 100000
+      },
+      "expect": 267
+    },
+    {
+      "name": "empty list",
+      "call": "pick",
+      "input": {
+        "epochDay": "0",
+        "entries": []
+      },
+      "expect": null
+    },
+    {
+      "name": "single entry",
+      "call": "pick",
+      "input": {
+        "epochDay": "-1",
+        "entries": [
+          {
+            "bookId": "zeta",
+            "number": 3
+          }
+        ]
+      },
+      "expect": {
+        "bookId": "zeta",
+        "number": 3
+      }
+    },
+    {
+      "name": "zero day sorts entries",
+      "call": "pick",
+      "input": {
+        "epochDay": "0",
+        "entries": [
+          {
+            "bookId": "zeta",
+            "number": 3
+          },
+          {
+            "bookId": "alpha",
+            "number": 5
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 2
+          }
+        ]
+      },
+      "expect": {
+        "bookId": "alpha",
+        "number": 1
+      }
+    },
+    {
+      "name": "first day",
+      "call": "pick",
+      "input": {
+        "epochDay": "1",
+        "entries": [
+          {
+            "bookId": "zeta",
+            "number": 3
+          },
+          {
+            "bookId": "alpha",
+            "number": 5
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 2
+          }
+        ]
+      },
+      "expect": {
+        "bookId": "alpha",
+        "number": 5
+      }
+    },
+    {
+      "name": "negative day",
+      "call": "pick",
+      "input": {
+        "epochDay": "-1",
+        "entries": [
+          {
+            "bookId": "zeta",
+            "number": 3
+          },
+          {
+            "bookId": "alpha",
+            "number": 5
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 2
+          }
+        ]
+      },
+      "expect": {
+        "bookId": "zeta",
+        "number": 3
+      }
+    },
+    {
+      "name": "negative cycle",
+      "call": "pick",
+      "input": {
+        "epochDay": "-9",
+        "entries": [
+          {
+            "bookId": "zeta",
+            "number": 3
+          },
+          {
+            "bookId": "alpha",
+            "number": 5
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 2
+          }
+        ]
+      },
+      "expect": {
+        "bookId": "zeta",
+        "number": 3
+      }
+    },
+    {
+      "name": "positive cycle",
+      "call": "pick",
+      "input": {
+        "epochDay": "9",
+        "entries": [
+          {
+            "bookId": "zeta",
+            "number": 3
+          },
+          {
+            "bookId": "alpha",
+            "number": 5
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 2
+          }
+        ]
+      },
+      "expect": {
+        "bookId": "alpha",
+        "number": 5
+      }
+    },
+    {
+      "name": "long minimum",
+      "call": "pick",
+      "input": {
+        "epochDay": "-9223372036854775808",
+        "entries": [
+          {
+            "bookId": "zeta",
+            "number": 3
+          },
+          {
+            "bookId": "alpha",
+            "number": 5
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 2
+          }
+        ]
+      },
+      "expect": {
+        "bookId": "alpha",
+        "number": 1
+      }
+    },
+    {
+      "name": "long maximum",
+      "call": "pick",
+      "input": {
+        "epochDay": "9223372036854775807",
+        "entries": [
+          {
+            "bookId": "zeta",
+            "number": 3
+          },
+          {
+            "bookId": "alpha",
+            "number": 5
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 2
+          }
+        ]
+      },
+      "expect": {
+        "bookId": "zeta",
+        "number": 3
+      }
+    }
+  ]
+}

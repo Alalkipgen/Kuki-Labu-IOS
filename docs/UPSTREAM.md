@@ -300,3 +300,9 @@ Android timing, Float32 speeds and book-number duration keys. Reader wiring is n
 
 The pinned `snippet.json` runs against `src/domain/snippet.ts`, covering phrase-first selection,
 token fallback, UTF-16 spans and windowing. The search UI is not built yet.
+
+
+### Hymn of the Day vectors
+
+The pinned `daily-hymn.json` runs against `src/domain/dailyHymn.ts`, covering signed epoch
+days, coprime rotation and book-number ordering. The library UI is not built yet.

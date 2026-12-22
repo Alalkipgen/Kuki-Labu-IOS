@@ -20,6 +20,7 @@ import * as titleCase from '../src/domain/titleCase.ts';
 import * as recentSearches from '../src/domain/recentSearches.ts';
 import * as autoScrollMath from '../src/domain/autoScrollMath.ts';
 import * as snippet from '../src/domain/snippet.ts';
+import * as dailyHymn from '../src/domain/dailyHymn.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -44,6 +45,10 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'daily-hymn.json': {
+    pick: ({ epochDay, entries }) => dailyHymn.pick(BigInt(epochDay), entries),
+    stepFor: ({ size }) => Number(dailyHymn.stepFor(BigInt(size))),
+  },
   'snippet.json': {
     find: ({ lines, query, variants }) => snippet.find(lines, query, variants),
     window: ({ line, spans, lead }) => snippet.windowSnippet(line, spans, lead),

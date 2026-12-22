@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Hymn of the Day: Android-compatible deterministic rotation is in place; the library UI is not built yet.
 - Search snippet: Android-compatible line selection and highlights are in place; the search UI is not built yet.
 - Auto-scroll math: Android-compatible timing and per-song durations are in place; reader wiring is not built yet.
 - Recent searches: Android-compatible ordering and restoration are in place; the search UI is not built yet.
