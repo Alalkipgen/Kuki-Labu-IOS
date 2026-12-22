@@ -311,3 +311,9 @@ cites a decision only after naming the feature.
 
 - **Reader repeat-mark gate (W-65, 2026-12-22).** Pills, group bars and spoken text are checked on
   the built reader in WebKit, using the fixture's marked hymns and Android's strings.
+
+- **Update ready and theme boot (W-66, 2026-12-22).** Reload posts `SKIP_WAITING` to the waiting
+  worker and reloads when it takes over; nothing else skips waiting. The boot script reads the
+  `kl.ui_style` and `kl.theme` mirrors; the 20 styles' CSS is generated from the tokens at build.
+  Inter font files are not shipped yet; the system font stands in.
+

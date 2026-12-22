@@ -1,0 +1,16 @@
+/* Page base (docs/DESIGN.md §3 and §8): token colours, safe areas, no rubber-banding. */
+html,
+body {
+  margin: 0;
+  overscroll-behavior: none;
+}
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--kl-bg);
+  color: var(--kl-on-surface);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}

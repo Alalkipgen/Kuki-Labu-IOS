@@ -1,10 +1,15 @@
-// Composition root (docs/ARCHITECTURE.md §5). Screens arrive in Phase 3; until then the boot
-// outcome is reported as data attributes on <html>, which carry no UI text.
+// Composition root (docs/ARCHITECTURE.md §5): the one module that joins data/ and platform/ to
+// the screens. The boot outcome is also reported as data attributes on <html> (no UI text).
+import 'virtual:kl-themes.css';
+import './theme/base.css';
+import { mount } from 'svelte';
 import { hymnsSchema, openDatabase } from './data/db.ts';
 import { loadCorpus } from './data/importer.ts';
 import { detectDisplayMode } from './platform/env.ts';
 import { requestPersistence } from './platform/persist.ts';
 import { registerServiceWorker } from './platform/swRegister.ts';
+import { app } from './state/app.svelte.ts';
+import App from './ui/App.svelte';
 
 async function boot(): Promise<void> {
   const root = document.documentElement;
@@ -21,5 +26,14 @@ async function boot(): Promise<void> {
   }
 }
 
+// The inline boot script has set data-style; the browser bar follows the style's background.
+// Read from the generated CSS, so the token tables stay out of the script bundle.
+function applyThemeColour(): void {
+  const colour = getComputedStyle(document.documentElement).getPropertyValue('--kl-bg').trim();
+  if (colour) document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colour);
+}
+
+applyThemeColour();
+mount(App, { target: document.getElementById('app')! });
 void boot();
-void registerServiceWorker();
+void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));

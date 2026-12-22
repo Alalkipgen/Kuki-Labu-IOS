@@ -1,2 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources />
+<resources>
+    <!-- A newer app version has been downloaded; Reload starts it. -->
+    <string name="web_update_ready">Update ready</string>
+    <string name="web_update_reload">Reload</string>
+</resources>
