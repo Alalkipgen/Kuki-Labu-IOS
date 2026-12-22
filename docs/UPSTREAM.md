@@ -288,3 +288,9 @@ casing, display preservation, punctuation and whitespace. The library UI is not 
 
 The pinned `recent-searches.json` runs against `src/domain/recentSearches.ts`, covering
 Android ordering, case-insensitive replacement, restoration and capacity. UI is not built yet.
+
+
+### Auto-scroll math vectors
+
+The pinned `auto-scroll-math.json` runs against `src/domain/autoScrollMath.ts`, covering
+Android timing, Float32 speeds and book-number duration keys. Reader wiring is not built yet.

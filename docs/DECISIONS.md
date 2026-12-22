@@ -181,3 +181,6 @@ cites a decision only after naming the feature.
 
 - **Recent searches (W-33, 2026-12-22).** Recent-query ordering, capacity and case-insensitive
   comparisons follow Android. The synced recent-searches vectors remain mandatory.
+
+- **Auto-scroll math (W-34, 2026-12-22).** Timing, clamping and per-book song durations follow
+  Android math. Synced auto-scroll vectors remain mandatory; reader wiring is separate.
