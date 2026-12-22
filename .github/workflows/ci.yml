@@ -51,6 +51,10 @@ jobs:
       - name: Fetch fixture for phase audit
         working-directory: .
         run: npm run upstream:fetch
+      - name: Install root WebKit for the app offline check
+        if: ${{ hashFiles('e2e/**') != '' }}
+        working-directory: .
+        run: npx --no-install playwright install --with-deps webkit
       - name: Run phase 1 audit
         working-directory: .
         run: node tools/audit-pwa.mjs --phase 1

@@ -38,3 +38,17 @@ test('source audit distinguishes a string literal from an executable import', ()
   has('src/state/a.ts', `const x = import('../data/a')`, 'dynamic code or imports');
   has('src/state/a.ts', `const x = obj.require('x')`, 'dynamic code or imports');
 });
+test('fetch and user-agent use are allowed only in their audited files', () => {
+  const has = (path, text) => inspectSource(path, text);
+  assert.deepEqual(has('src/sw.ts', "self.addEventListener('fetch', (e) => fetch(e.request)); new Request('/x')"), []);
+  assert.deepEqual(has('src/platform/env.ts', 'const ua = navigator.userAgent;'), []);
+  for (const path of ['src/platform/other.ts', 'src/data/sw.ts', 'src/sw.js']) {
+    assert.ok(has(path, "fetch('/x')").includes('network not yet permitted'), path);
+  }
+  for (const text of ['new XMLHttpRequest()', 'navigator.sendBeacon(a)', 'importScripts(a)', "fetch('https://example.org')"]) {
+    assert.ok(has('src/sw.ts', text).includes('network not yet permitted'), text);
+  }
+  assert.ok(has('src/platform/persist.ts', 'navigator.userAgent').includes('user-agent detection'));
+  assert.ok(has('src/platform/env.ts', 'navigator.userAgentData').includes('user-agent detection'));
+  assert.ok(has('src/domain/env.ts', 'navigator.userAgent').includes('domain globals'));
+});
