@@ -91,6 +91,7 @@ async function jarFiles() {
 }
 try {
   const { parseKotlinLong } = await import('../src/domain/kotlinInteger.ts');
+  const { parseKotlinJson } = await import('../src/domain/kotlinJson.ts');
   const { parseOrderedJson, prettyOrderedJson } = await import('../src/domain/orderedJson.ts');
   checkSources();
   const jars = await jarFiles();
@@ -100,7 +101,7 @@ try {
   if (!plugin) throw new Error('Missing Kotlin serialization compiler');
   rmSync(classes, { recursive: true, force: true }); mkdirSync(classes, { recursive: true });
   execFileSync(java, ['-cp', cp, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', `-Xplugin=${plugin}`,
-    '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
+    '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt'), join(root, 'tests/kotlin/JsonBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
   const run = (input) => execFileSync(java, ['-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 10 * 1024 * 1024 });
   const input = JSON.stringify({ app: 'kuki-labu', format: 1, favourites: [{ book: 'synthetic', number: 3 }] });
   const output = run(input); const parsed = JSON.parse(output);
@@ -128,6 +129,26 @@ try {
     const androidOutput = run(synthetic);
     if (prettyOrderedJson(parseOrderedJson(androidOutput)) !== androidOutput) throw new Error('Android ordered JSON formatting mismatch');
   }
+  // Backup JSON lexer: compare synthetic structures with Kotlin's actual JSON parser.
+  const jsonCases = ['{}', '[]', 'null', 'true', 'false', 'foo', '001', '1e', '"text"', '"line\nnext"',
+    '"\\u0061"', '"\\uD800"', '"bad\\x"', 'bad\\token', '{"3":1,"2":"two","3":3}',
+    '{"x":1,}', '[1,]', '{x:1}', '{"x":null}', '{"x":[true,"ok"]}'];
+  const jsonInput = jsonCases.map((value) => JSON.stringify(value)).join('\n') + '\n';
+  const probe = spawnSync(java, ['-Dfile.encoding=UTF-8', '-cp', [classes, ...jars].join(delimiter), 'JsonBridgeKt'],
+    { input: jsonInput, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 1024 * 1024 });
+  if (probe.status !== 0) throw new Error('Kotlin JSON parser probe failed');
+  const expectedJson = probe.stdout.trim().split('\n').map((line) => JSON.parse(line));
+  function project(node) {
+    if (node.kind === 'object') return ['object', [...node.entries].map(([key, value]) => [key, project(value)])];
+    if (node.kind === 'array') return ['array', node.items.map(project)];
+    return ['primitive', node.quoted, Array.from({ length: node.text.length }, (_, i) => node.text.charCodeAt(i))];
+  }
+  for (const [index, input] of jsonCases.entries()) {
+    let actual;
+    try { actual = [true, project(parseKotlinJson(input))]; } catch { actual = [false]; }
+    if (JSON.stringify(actual) !== JSON.stringify(expectedJson[index])) throw new Error(`Kotlin JSON lexer mismatch at synthetic case ${index}`);
+  }
+  console.log(`Backup JSON lexer: ${jsonCases.length} synthetic cases match Kotlin JSON.`);
   console.log(`Android ordered JSON formatting: ${formatInputs.length} synthetic examples match pinned Kotlin.`);
   console.log(`Android backup integer compatibility: ${integerTokens.length * 2} synthetic cases match pinned Kotlin.`);
   console.log('Android backup codec smoke: pinned Kotlin source, synthetic JSON, stable encode/decode. Web interoperability not yet tested.');
