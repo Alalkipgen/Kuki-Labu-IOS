@@ -63,6 +63,8 @@ const examples = [
   ['Unicode text', '{"app":"kuki-labu","format":1,"settings":{"note":"æ😀"}}'],
   ['integer edges', '{"app":"kuki-labu","format":1,"createdAt":-9223372036854775808}'],
   ['float compatibility', '{"app":"kuki-labu","format":1,"settings":{"n":1e23}}'],
+  ['hexadecimal subnormal', '{"app":"kuki-labu","format":1,"settings":{"n":0x1.0000000000001p-1075}}'],
+  ['hexadecimal leading fraction', '{"app":"kuki-labu","format":1,"settings":{"n":0x.8p3}}'],
   ['legacy rounding', '{"app":"kuki-labu","format":1,"settings":{"n":2.4369319274504397e25}}'],
 ];
 for (const [label, input] of examples) androidWebAndroid(input, label);

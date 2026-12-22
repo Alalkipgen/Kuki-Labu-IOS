@@ -38,6 +38,7 @@ export function encode(contents: BackupContents): string {
 import { parseKotlinJson, type KotlinJson } from './kotlinJson.ts';
 import { parseKotlinLong } from './kotlinInteger.ts';
 import { javaDouble } from './javaDouble.ts';
+import { javaHexFloat } from './javaHexFloat.ts';
 import { trimKotlin } from './normalize.ts';
 import type { BackupSetting } from '../models/backup.ts';
 
@@ -86,13 +87,10 @@ const numericSetting = (raw: string): string | null => {
   }
   if (/^[+-]?(?:NaN|Infinity)$/.test(raw)) return raw.replace(/^\+/, '');
   const suffixFree = raw.replace(/[fFdD]$/, '');
-  const hex = /^([+-]?)0[xX]([0-9a-fA-F]+)(?:\.([0-9a-fA-F]*))?[pP]([+-]?\d+)$/.exec(suffixFree);
+  const hex = javaHexFloat(raw);
   let value: number;
-  if (hex) {
-    const fraction = hex[3] ?? '';
-    value = Number(BigInt(`0x${hex[2]}${fraction}`)) * 2 ** (Number(hex[4]) - 4 * fraction.length);
-    if (hex[1] === '-') value = -value;
-  } else {
+  if (hex !== null) value = hex;
+  else {
     if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(suffixFree)) return null;
     value = Number(suffixFree);
   }
