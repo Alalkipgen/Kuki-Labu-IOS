@@ -96,6 +96,10 @@ try {
   checkSources();
   const jars = await jarFiles();
   const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin/java') : 'java';
+  const version = spawnSync(java, ['-version'], { encoding: 'utf8' });
+  if (version.status !== 0 || !/version "17(?:[."])/.test(version.stderr + version.stdout)) {
+    throw new Error('Android backup compatibility requires Java 17');
+  }
   const cp = jars.join(delimiter);
   const plugin = jars.find((path) => path.includes('serialization-compiler-plugin'));
   if (!plugin) throw new Error('Missing Kotlin serialization compiler');

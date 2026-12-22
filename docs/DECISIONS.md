@@ -147,5 +147,5 @@ cites a decision only after naming the feature.
 - **Backup round-trip verification (W-24, 2026-12-22).** The Phase 1 backup gate runs actual
   Android–web–Android and web–Android–web checks against the pinned Android codec, using synthetic
   content only. Java 17 formatting and hexadecimal number parsing have deterministic comparisons
-  against the real JVM; an interoperability mismatch fails the gate. These tests do not establish
+  against the real Java 17 JVM; CI pins that major version, and an interoperability mismatch fails the gate. These tests do not establish
   real-device behavior or complete the remaining Phase 1 ports.
