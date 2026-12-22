@@ -35,6 +35,15 @@ size result covers JavaScript only so far and says nothing about first-install s
 Android-only exclusion list, then compares exact bytes with `src/strings.gen.ts`. The check is
 separate from UI-literal auditing, which remains required once UI files appear.
 
+## UI strings
+
+`tools/audit-ui-strings.mjs` (also part of `npm run check`) parses every Svelte, TypeScript,
+JavaScript and CSS file under `src/ui/`. It fails on letters written in markup, snippet arguments
+or CSS `content`, on hardcoded `aria-*` text, `title`, `alt`, `placeholder` and similar attributes,
+on literal values of names such as `label` or `message`, and on any two-word sentence in code.
+Findings give the file and line, never the text. It is a lexical guard: a single word kept under an
+unrelated name and rendered later can pass, so review still matters.
+
 ## Phase gates and local WebKit
 
 Phase 1 requires domain fixture search and the Android backup round trip. Phase 2 introduces
