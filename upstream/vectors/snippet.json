@@ -1,0 +1,267 @@
+{
+  "schema": 1,
+  "name": "snippet",
+  "source": "app/src/main/java/com/kukilabu/domain/Snippet.kt",
+  "twin": "src/domain/snippet.ts",
+  "generator": "SharedVectorsTest.snippet",
+  "cases": [
+    {
+      "name": "short query rejected",
+      "call": "find",
+      "input": {
+        "lines": [
+          "qux zor"
+        ],
+        "query": "qu",
+        "variants": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "no matching lines",
+      "call": "find",
+      "input": {
+        "lines": [
+          "qux zor"
+        ],
+        "query": "vim",
+        "variants": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "whole phrase takes priority",
+      "call": "find",
+      "input": {
+        "lines": [
+          "zor here",
+          "qux zor next"
+        ],
+        "query": "qux zor",
+        "variants": {}
+      },
+      "expect": {
+        "line": "qux zor next",
+        "spans": [
+          {
+            "start": 0,
+            "endExclusive": 7
+          }
+        ]
+      }
+    },
+    {
+      "name": "first matching line",
+      "call": "find",
+      "input": {
+        "lines": [
+          "qux one",
+          "qux two"
+        ],
+        "query": "qux",
+        "variants": {}
+      },
+      "expect": {
+        "line": "qux one",
+        "spans": [
+          {
+            "start": 0,
+            "endExclusive": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "fallback to token",
+      "call": "find",
+      "input": {
+        "lines": [
+          "qux one",
+          "zor two"
+        ],
+        "query": "qux zor",
+        "variants": {}
+      },
+      "expect": {
+        "line": "qux one",
+        "spans": [
+          {
+            "start": 0,
+            "endExclusive": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "all matching occurrences",
+      "call": "find",
+      "input": {
+        "lines": [
+          "qux QUX qux"
+        ],
+        "query": "qux",
+        "variants": {}
+      },
+      "expect": {
+        "line": "qux QUX qux",
+        "spans": [
+          {
+            "start": 0,
+            "endExclusive": 3
+          },
+          {
+            "start": 4,
+            "endExclusive": 7
+          },
+          {
+            "start": 8,
+            "endExclusive": 11
+          }
+        ]
+      }
+    },
+    {
+      "name": "apostrophe styles",
+      "call": "find",
+      "input": {
+        "lines": [
+          "QUX’ZOR"
+        ],
+        "query": "qux'zor",
+        "variants": {}
+      },
+      "expect": {
+        "line": "QUX’ZOR",
+        "spans": [
+          {
+            "start": 0,
+            "endExclusive": 7
+          }
+        ]
+      }
+    },
+    {
+      "name": "variant fallback",
+      "call": "find",
+      "input": {
+        "lines": [
+          "qax zor"
+        ],
+        "query": "qux",
+        "variants": {
+          "a": "u"
+        }
+      },
+      "expect": {
+        "line": "qax zor",
+        "spans": []
+      }
+    },
+    {
+      "name": "multiple token spans",
+      "call": "find",
+      "input": {
+        "lines": [
+          "qux x zor"
+        ],
+        "query": "qux zor",
+        "variants": {}
+      },
+      "expect": {
+        "line": "qux x zor",
+        "spans": [
+          {
+            "start": 0,
+            "endExclusive": 3
+          },
+          {
+            "start": 6,
+            "endExclusive": 9
+          }
+        ]
+      }
+    },
+    {
+      "name": "empty spans unchanged",
+      "call": "window",
+      "input": {
+        "line": "qux zor",
+        "lead": 18,
+        "spans": []
+      },
+      "expect": {
+        "line": "qux zor",
+        "spans": []
+      }
+    },
+    {
+      "name": "early span unchanged",
+      "call": "window",
+      "input": {
+        "line": "qux zor",
+        "lead": 18,
+        "spans": [
+          {
+            "start": 0,
+            "endExclusive": 3
+          }
+        ]
+      },
+      "expect": {
+        "line": "qux zor",
+        "spans": [
+          {
+            "start": 0,
+            "endExclusive": 3
+          }
+        ]
+      }
+    },
+    {
+      "name": "late span window at word",
+      "call": "window",
+      "input": {
+        "line": "one two three four five six seven qux",
+        "lead": 8,
+        "spans": [
+          {
+            "start": 33,
+            "endExclusive": 36
+          }
+        ]
+      },
+      "expect": {
+        "line": "…six seven qux",
+        "spans": [
+          {
+            "start": 10,
+            "endExclusive": 13
+          }
+        ]
+      }
+    },
+    {
+      "name": "late span window without spaces",
+      "call": "window",
+      "input": {
+        "line": "abcdefghijklmnopqrstuvwxyzqux",
+        "lead": 5,
+        "spans": [
+          {
+            "start": 26,
+            "endExclusive": 29
+          }
+        ]
+      },
+      "expect": {
+        "line": "…vwxyzqux",
+        "spans": [
+          {
+            "start": 6,
+            "endExclusive": 9
+          }
+        ]
+      }
+    }
+  ]
+}

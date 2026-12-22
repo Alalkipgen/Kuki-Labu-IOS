@@ -19,6 +19,7 @@ import * as readingFormat from '../src/domain/readingFormat.ts';
 import * as titleCase from '../src/domain/titleCase.ts';
 import * as recentSearches from '../src/domain/recentSearches.ts';
 import * as autoScrollMath from '../src/domain/autoScrollMath.ts';
+import * as snippet from '../src/domain/snippet.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -43,6 +44,10 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'snippet.json': {
+    find: ({ lines, query, variants }) => snippet.find(lines, query, variants),
+    window: ({ line, spans, lead }) => snippet.windowSnippet(line, spans, lead),
+  },
   'auto-scroll-math.json': {
     clampDurationSec: ({ value }) => autoScrollMath.clampDurationSec(value),
     clampDelaySec: ({ value }) => autoScrollMath.clampDelaySec(value),

@@ -294,3 +294,9 @@ Android ordering, case-insensitive replacement, restoration and capacity. UI is 
 
 The pinned `auto-scroll-math.json` runs against `src/domain/autoScrollMath.ts`, covering
 Android timing, Float32 speeds and book-number duration keys. Reader wiring is not built yet.
+
+
+### Search snippet vectors
+
+The pinned `snippet.json` runs against `src/domain/snippet.ts`, covering phrase-first selection,
+token fallback, UTF-16 spans and windowing. The search UI is not built yet.
