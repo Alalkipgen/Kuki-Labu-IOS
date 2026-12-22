@@ -15,6 +15,9 @@ function occurrences(body: string, term: string): number {
   while ((i = body.indexOf(term, i + 1)) >= 0) n++;
   return n;
 }
+export function averageTrigrams(lengths: readonly number[]): number {
+  return lengths.reduce((sum, value) => sum + value, 0) / lengths.length || 1;
+}
 export function searchPhrase(documents: readonly SearchDocument[], query: string): SearchHit[] {
   if (query.length < 3 || !documents.length) return [];
   let terms = [query];
@@ -26,7 +29,7 @@ export function searchPhrase(documents: readonly SearchDocument[], query: string
   }
   if (!matches.length) return [];
   const lengths = documents.map((row) => Math.max(0, [...row.body].length - 2));
-  const average = lengths.reduce((sum, value) => sum + value, 0) / documents.length;
+  const average = averageTrigrams(lengths);
   const idfs = terms.map((term) => {
     const count = documents.filter((row) => row.body.includes(term)).length;
     return Math.max(1e-6, Math.log((documents.length - count + 0.5) / (count + 0.5)));
