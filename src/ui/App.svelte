@@ -16,8 +16,8 @@
   import Search from './screens/Search.svelte';
   import Reader from './screens/Reader.svelte';
 
-  let { readEntry, readFullChorus }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
-    readFullChorus: () => Promise<boolean> } = $props();
+  let { readEntry, readFullChorus, readSolfaSetting }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+    readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean> } = $props();
 
   // Tabs whose screens are not built yet show their title.
   const titles: Record<Exclude<Tab, 'library' | 'search'>, string> = {
@@ -50,7 +50,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()}><Reader bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} /></PushedScreen>
+      <PushedScreen onback={() => router.back()}><Reader bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} /></PushedScreen>
     {/if}
   </div>
 {/if}

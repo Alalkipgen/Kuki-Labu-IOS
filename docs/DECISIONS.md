@@ -363,3 +363,7 @@ cites a decision only after naming the feature.
   the existing number keypad from the header. Repeated choruses follow the stored full-chorus
   setting (default true).
   Other reader layouts, reading controls and settings remain separate Phase 3 work.
+
+- **Reader header metadata (W-75, 2026-12-22).** Optional tune, meter and scripture follow
+  Android's ordering. Sol-fa uses the pinned line codec and the stored show-solfa setting.
+  Other reader layouts and controls remain separate work.

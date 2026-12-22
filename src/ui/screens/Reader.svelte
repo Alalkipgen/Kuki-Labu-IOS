@@ -9,13 +9,15 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry, readFullChorus }: { bookId: string; number: number;
-    readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean> } = $props();
+  let { bookId, number, readEntry, readFullChorus, readSolfaSetting }: { bookId: string; number: number;
+    readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
+    readSolfaSetting: () => Promise<boolean> } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);
   let pad = $state(false);
   let fullChorus = $state(true);
+  let showSolfa = $state(true);
   const view = $derived(entry && reading(entry));
   const book = $derived(corpus.books.find((item) => item.id === bookId));
   const verseLabel = (n: number) => formatString('reader_verse', n);
@@ -30,9 +32,9 @@
     const key = { bookId, number };
     let active = true;
     status = 'loading'; entry = null; expanded = [];
-    void Promise.all([readEntry(key), readFullChorus()]).then(([value, full]) => {
+    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting()]).then(([value, full, solfa]) => {
       if (!active) return;
-      fullChorus = full; entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; };
   });
@@ -45,8 +47,9 @@
 {:else if entry && view}
   <article class="page">
     <header class="heading">
-      <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}</div>
+      <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
+      {#if view.meta}<p class="details">{view.meta}</p>{/if}
     </header>
     {#each view.verses as verse, index}
       <section class="verse" aria-label={verseLabel(index + 1)}>
@@ -80,6 +83,8 @@
   .heading { margin-bottom: 28px; }
   .meta { display: flex; align-items: center; gap: 8px; color: var(--kl-on-surface-variant); }
   .number { min-width: 44px; min-height: 44px; padding: 2px 9px; border: 1px solid var(--kl-badge-border); border-radius: var(--kl-radius-badge); background: var(--kl-badge-bg); color: var(--kl-badge-text); }
+  .solfa { color: var(--kl-accent); }
+  .details { color: var(--kl-on-surface-variant); font-size: 14px; margin: 4px 0 0; }
   h1 { margin: 10px 0 0; font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; }
   .verse, .chorus { margin: 0 4px 24px; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; }
   .first { display: flex; gap: .5em; }
