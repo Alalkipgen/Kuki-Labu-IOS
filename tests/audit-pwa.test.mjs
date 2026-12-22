@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { parsePhase, pendingStatus } from '../tools/audit-pwa.mjs';
+import { floorEnvironment, parsePhase, pendingStatus } from '../tools/audit-pwa.mjs';
 
 test('phase audit requires an exact phase argument', () => {
   for (let i = 0; i <= 6; i++) assert.equal(parsePhase(['--phase', String(i)]), i);
@@ -20,4 +20,13 @@ test('phase audit preserves output from a failing child check', () => {
   assert.equal(run.status, 0);
   assert.match(run.stdout, /^out-marker$/m);
   assert.match(run.stderr, /^err-marker$/m);
+});
+
+test('phase audit forces WebKit instead of allowing a browser override', () => {
+  const original = { FLOOR_BROWSER: 'chromium', FLOOR_CHROMIUM: '/tmp/browser', PATH: '/bin' };
+  const env = floorEnvironment(original);
+  assert.equal(env.FLOOR_BROWSER, 'webkit');
+  assert.equal(env.FLOOR_CHROMIUM, undefined);
+  assert.equal(env.PATH, '/bin');
+  assert.equal(original.FLOOR_BROWSER, 'chromium');
 });

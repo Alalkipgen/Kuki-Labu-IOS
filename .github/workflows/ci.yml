@@ -38,3 +38,9 @@ jobs:
         run: npx playwright install --with-deps webkit
       - name: Build and test fixture spike in WebKit
         run: npm run build && npm test
+      - name: Fetch fixture for phase audit
+        working-directory: .
+        run: npm run upstream:fetch
+      - name: Run phase 0 audit
+        working-directory: .
+        run: node tools/audit-pwa.mjs --phase 0

@@ -5,10 +5,13 @@ Future features say `not applicable yet`; a required verification without an imp
 not passes. The initial harness is intentionally incomplete and must be expanded with real checks as
 features arrive. The tracked-path check is not a complete content or secret scan.
 
-Phase 0 still needs pinned vectors with complete runners, an independently checked search spike,
-actual floor-device evidence and a defensible corpus/secret content check. Device results cannot be
-inferred from a desktop browser. Production credentials and live deployment are deferred (W-16).
-Do not replace a failed check with a marker file, a stub, a skipped test or a fabricated device result.
+Phase 0 requires pinned vectors with complete runners, the fixture search spike, the tracked-content
+pattern scan, present-source guards and a real desktop WebKit floor-spike run. CI installs WebKit,
+fetches the synthetic fixture and runs the phase audit. WebKit is forced even if a browser override
+is set. Physical iPhone testing remains mandatory before production, not a Phase 0 CI gate (W-19).
+Desktop tests do not establish device results. Unicode runtime differences remain open (W-20).
+Production credentials and live deployment are deferred (W-16). Do not replace a failed check
+with a marker file, a stub, a skipped test or a fabricated device result.
 
 ## Tracked-content scan
 

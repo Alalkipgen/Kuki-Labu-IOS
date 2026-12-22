@@ -41,5 +41,5 @@ a pass.
 | iOS 17.x | Not tested | Not tested | Pending physical device and HTTPS preview |
 | iOS 18.4+ | Not tested | Not tested | Pending physical device and HTTPS preview |
 
-The Phase 0 floor-device exit remains **incomplete** until actual results are recorded here and
-summarized in the plan. Desktop browser results are not device results.
+The automated Phase 0 gate uses desktop WebKit (W-19). Actual device results remain **incomplete**
+and are required before production in Phase 6. Desktop browser results are not device results.
