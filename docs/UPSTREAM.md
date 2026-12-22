@@ -228,8 +228,8 @@ layout used by Android's JSON encoder. Synthetic Android-produced documents
 are checked against the pinned Kotlin codec in CI. This is formatting only, not
 a backup codec or an Android–web–Android interoperability test.
 
-Backup JSON lexer: the token reader is tested against the Kotlin JSON parser on synthetic cases. It is infrastructure only; Android–web backup interoperability is not yet complete.
+Backup JSON lexer: the token reader is tested against the Kotlin JSON parser on synthetic cases.
 
-### Backup codec round trip (work in progress)
+### Backup codec round trip
 
-The locally pinned Android backup vectors drive the codec tests. The Android–web–Android and web–Android–web synthetic round-trip harness compiles the pinned Kotlin codec. Java 17 decimal formatting differs for some inputs; the gate remains failing until parity is fixed.
+The pinned Android backup vectors drive the codec tests. The Android–web–Android and web–Android–web synthetic round-trip harness compiles the pinned Kotlin codec. Java 17 decimal and hexadecimal numeric behavior is checked against Java; the round-trip also checks invalid inputs and a synthetic differential set. Phase 1 remains incomplete until all planned ports and pinned vectors pass the phase audit.

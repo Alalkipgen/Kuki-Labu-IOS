@@ -142,3 +142,10 @@ cites a decision only after naming the feature.
   their SHA-256 digests before use; do not serve them in the app. The initial smoke test uses only
   synthetic data and verifies Android's codec in isolation. It is not an Android–web round trip
   and does not satisfy the Phase 1 backup gate.
+
+
+- **Backup round-trip verification (W-24, 2026-12-22).** The Phase 1 backup gate runs actual
+  Android–web–Android and web–Android–web checks against the pinned Android codec, using synthetic
+  content only. Java 17 formatting and hexadecimal number parsing have deterministic comparisons
+  against the real JVM; an interoperability mismatch fails the gate. These tests do not establish
+  real-device behavior or complete the remaining Phase 1 ports.

@@ -78,4 +78,26 @@ for (const input of ['{}', '{"app":"wrong","format":1}', '{"app":"kuki-labu","fo
   assert.notEqual(parse(input).kind, 'ok', 'Web accepted invalid synthetic backup');
   assert.equal(android(input).status, 2, 'Android accepted invalid synthetic backup');
 }
+// Backup differential cases include Kotlin numeric tokens and duplicate-key semantics.
+const numericTokens = ['true', 'false', 'null', 'NaN', '+NaN', '-NaN', 'Infinity', '+Infinity', '-Infinity',
+  '1e', '1e+', '1e++2', '01', '-0', '18446744073709551615', '18446744073709551616', '-9223372036854775809',
+  '1e23', '2.4369319274504397e25', '0x1p-1075', '0x.8p3', '4.9e-324', '1e400', '-1e-400', '1f',
+  '-0x1p0F', '0x1.0000000000001p-1075', 'x', '"0x1p0"', '[1]', '{}'];
+const batch = numericTokens.map((token) => `{"app":"kuki-labu","format":1,"settings":{"n":${token}}}`);
+batch.push('{"app":"kuki-labu","format":1,"favourites":[{"book":"x","number":1},{"book":"x","number":1,"addedAt":2}]}',
+  '{"app":"kuki-labu","format":1,"settings":{"a":1,"a":2}}',
+  '{"app":"kuki-labu","format":1,"format":99}', '{"app":"kuki-labu","format":99,"format":1}');
+const batchRun = spawnSync(java, ['-cp', cp, 'BackupBatchBridgeKt'], {
+  input: batch.map((value) => Buffer.from(value).toString('base64')).join('\n') + '\n',
+  encoding: 'utf8', maxBuffer: 4 * 1024 * 1024,
+});
+if (batchRun.status !== 0) throw new Error('Android batch backup probe failed');
+const expected = batchRun.stdout.trim().split('\n');
+for (const [index, input] of batch.entries()) {
+  const decoded = parse(input); let actual;
+  try { actual = decoded.kind === 'ok' ? `ok:${Buffer.from(encode(decoded.contents)).toString('base64')}` : decoded.kind; }
+  catch { actual = 'encodeError'; }
+  assert.equal(actual, expected[index], `Android–web synthetic differential mismatch at case ${index}`);
+}
+console.log(`Android–web backup differential: ${batch.length} synthetic cases match.`);
 console.log(`Android–web–Android: ${examples.length} synthetic examples; web–Android–web: all backup sections; invalid inputs rejected.`);

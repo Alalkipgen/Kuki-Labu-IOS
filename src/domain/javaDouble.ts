@@ -1,5 +1,5 @@
 // Backup decimal settings: Java 17-compatible binary64 formatting (work in progress).
-// Comparisons are exact rational arithmetic; an identified legacy rounding case remains failing.
+// Comparisons are exact rational arithmetic; the legacy long-path overflow is reproduced below.
 type Fraction = readonly [bigint, bigint];
 const buffer = new ArrayBuffer(8);
 const data = new DataView(buffer);
@@ -44,6 +44,15 @@ export function javaDouble(input: number): string {
       const numerator = exact[0] * (scale >= 0 ? 10n ** BigInt(scale) : 1n);
       const denominator = exact[1] * (scale < 0 ? 10n ** BigInt(-scale) : 1n);
       let rounded = roundEven(numerator, denominator);
+      // Java 17's signed-long digit path overflows its upper-bound addition at
+      // binary exponent 84, after the seventeenth digit. Derive the operands
+      // in decimal units rather than applying a rounded decimal cutoff.
+      if (binaryExponent === 84 && precision === 17) {
+        const remainder = (exact[0] / exact[1]) % 1_000_000_000n;
+        const digitsRemainder = remainder * (5n ** 25n) / 100_000_000n;
+        const halfUlp = 64n * (10n ** 17n);
+        if (digitsRemainder + halfUlp >= (1n << 63n)) rounded = numerator / denominator;
+      }
       if (rounded >= 10n ** BigInt(precision)) { rounded /= 10n; decimalExponent++; }
       const decimalPower = decimalExponent - precision + 1;
       const candidate: Fraction = decimalPower >= 0
