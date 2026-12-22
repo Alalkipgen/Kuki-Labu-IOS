@@ -7,7 +7,11 @@ import { randomBytes } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { IDBFactory } from 'fake-indexeddb';
+import { hymnsSchema, openDatabase } from '../../src/data/db.ts';
+import { importUpdate, loadCorpus } from '../../src/data/importer.ts';
 import { openPack } from '../../src/data/packOpen.ts';
+import { buildFixtureData } from '../../tools/fixture-pack.mjs';
 import { headerJson, seal } from '../../tools/seal.mjs';
 
 const root = resolve(import.meta.dirname, '../..');
@@ -55,3 +59,18 @@ test('PackSeal.java opens a pack sealed by tools/seal.mjs', withTemp(async (path
   writeFileSync(path('changed.klp'), changed);
   assert.equal(run(key, 'open', '--key-env', 'PACK_KEY', path('changed.klp'), path('bad.json')).status, 1);
 }));
+
+test('the fixture build data imports; its keys change every build and the fixture is untouched', async () => {
+  const { manifest, signature, pack, trust } = buildFixtureData();
+  const db = await openDatabase(hymnsSchema, new IDBFactory());
+  const imported = await importUpdate(db, { manifest, signature, pack },
+    { publicKey: trust.publicKey, keyId: trust.keyId, packKey: Buffer.from(trust.packKey, 'base64') }, 1);
+  assert.equal(imported.kind, 'imported', imported.reason);
+  const stored = await loadCorpus(db);
+  assert.deepEqual(stored.books.map((book) => book.id), JSON.parse(manifest).books.map((book) => book.id));
+  assert.ok(stored.records.length > 0);
+  db.close();
+  assert.notEqual(buildFixtureData().trust.packKey, trust.packKey);
+  const fixture = readFileSync(join(root, '.upstream/android/fixtures/data/manifest.json'), 'utf8');
+  assert.ok(!fixture.includes('owner-decision'));
+});

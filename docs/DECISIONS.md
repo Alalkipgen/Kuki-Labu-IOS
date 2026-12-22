@@ -266,3 +266,11 @@ cites a decision only after naming the feature.
   writer aliases when `INDEX_FORMAT` (2, as Android) changes. No-space data is not stored; it is
   derived from the song lines when searched, as Android builds it lazily. A pack that repeats a
   number in a book is refused, because storage keys on it (W-4). Downloading is not built.
+
+- **Fixture build data (W-58, 2026-12-22).** `npm run fixture:build` writes a sealed, signed pack of
+  Android's synthetic fixture to `dist/fixture-data/`, with keys made for that run. The fixture
+  declares no settled rights and no proofreading, and a web build imports only settled release
+  packs, so the tool marks a temporary copy `owner-decision` and proofread. It refuses any data
+  whose manifest does not say `fixture: true`. `trust.json` holds the run's pack key and public key
+  for the fixture app build, which does not exist until the app shell does; neither is ever
+  committed.
