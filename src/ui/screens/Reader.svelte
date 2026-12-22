@@ -2,6 +2,7 @@
   // Reader: load full text only on demand; discard late results when the route changes.
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
+  import { readerTypography, type ReaderTypography } from '../../models/readingTypography.ts';
   import { reading } from '../../state/reading.ts';
   import { router } from '../../state/router.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
@@ -9,15 +10,16 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry, readFullChorus, readSolfaSetting }: { bookId: string; number: number;
+  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography }: { bookId: string; number: number;
     readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
-    readSolfaSetting: () => Promise<boolean> } = $props();
+    readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography> } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);
   let pad = $state(false);
   let fullChorus = $state(true);
   let showSolfa = $state(true);
+  let typography = $state(readerTypography(null, null, null));
   const view = $derived(entry && reading(entry));
   const book = $derived(corpus.books.find((item) => item.id === bookId));
   const verseLabel = (n: number) => formatString('reader_verse', n);
@@ -32,9 +34,9 @@
     const key = { bookId, number };
     let active = true;
     status = 'loading'; entry = null; expanded = [];
-    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting()]).then(([value, full, solfa]) => {
+    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography()]).then(([value, full, solfa, format]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; };
   });
@@ -45,7 +47,7 @@
 {:else if status === 'failed'}
   <p class="notice" role="alert">{loadError()}</p>
 {:else if entry && view}
-  <article class="page">
+  <article class="page" style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
@@ -85,8 +87,8 @@
   .number { min-width: 44px; min-height: 44px; padding: 2px 9px; border: 1px solid var(--kl-badge-border); border-radius: var(--kl-radius-badge); background: var(--kl-badge-bg); color: var(--kl-badge-text); }
   .solfa { color: var(--kl-accent); }
   .details { color: var(--kl-on-surface-variant); font-size: 14px; margin: 4px 0 0; }
-  h1 { margin: 10px 0 0; font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; }
-  .verse, .chorus { margin: 0 4px 24px; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; }
+  h1 { margin: 10px 0 0; font-size: min(42px, calc(var(--reader-size) * 1.15)); line-height: 1.2; overflow-wrap: anywhere; }
+  .verse, .chorus { margin: 0 4px calc(var(--reader-size) * 1.15); font-size: var(--reader-size); line-height: var(--reader-line); overflow-wrap: anywhere; }
   .first { display: flex; gap: .5em; }
   .verse-number { color: var(--kl-accent); font-weight: bold; }
   .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--kl-chorus-bg); }

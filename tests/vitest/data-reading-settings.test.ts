@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
-import { readRepeatChorusFull, readShowSolfa } from '../../src/data/readingSettings.ts';
+import { readReaderTypography, readRepeatChorusFull, readShowSolfa } from '../../src/data/readingSettings.ts';
 
 describe('reader chorus setting', () => {
   it('defaults to full and reads an explicit boolean from user storage', async () => {
@@ -14,6 +14,14 @@ describe('reader chorus setting', () => {
     expect(await readShowSolfa(db)).toBe(true);
     await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(false, 'show_solfa'));
     expect(await readShowSolfa(db)).toBe(false);
+    expect(await readReaderTypography(db)).toEqual({ size: 16, lineHeight: 1.5 });
+    await transact(db, 'settings', 'readwrite', (tx) => {
+      const store = tx.objectStore('settings');
+      store.put(3, 'reader_text_step'); store.put(2, 'reader_line_height_step');
+    });
+    expect(await readReaderTypography(db)).toEqual({ size: 26, lineHeight: 1.8 });
+    await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(35, 'reader_custom_text_size_sp'));
+    expect(await readReaderTypography(db)).toEqual({ size: 35, lineHeight: 1.8 });
     db.close();
   });
 });

@@ -1,5 +1,6 @@
 // Reader settings: read the Android chorus preference from the separate user database.
 import { DEFAULT_SETTINGS } from '../models/settings.ts';
+import { readerTypography, type ReaderTypography } from '../models/readingTypography.ts';
 import { transact } from './db.ts';
 
 export async function readRepeatChorusFull(db: IDBDatabase): Promise<boolean> {
@@ -10,4 +11,12 @@ export async function readRepeatChorusFull(db: IDBDatabase): Promise<boolean> {
 export async function readShowSolfa(db: IDBDatabase): Promise<boolean> {
   const value = (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('show_solfa'))).result;
   return typeof value === 'boolean' ? value : DEFAULT_SETTINGS.show_solfa;
+}
+
+export async function readReaderTypography(db: IDBDatabase): Promise<ReaderTypography> {
+  const requests = await transact(db, 'settings', 'readonly', (tx) => {
+    const store = tx.objectStore('settings');
+    return { step: store.get('reader_text_step'), custom: store.get('reader_custom_text_size_sp'), spacing: store.get('reader_line_height_step') };
+  });
+  return readerTypography(requests.step.result, requests.custom.result, requests.spacing.result);
 }

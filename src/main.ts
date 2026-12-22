@@ -5,7 +5,7 @@ import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
-import { readRepeatChorusFull, readShowSolfa } from './data/readingSettings.ts';
+import { readReaderTypography, readRepeatChorusFull, readShowSolfa } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
 import type { EntryKey } from './models/hymn.ts';
@@ -17,6 +17,7 @@ import { app } from './state/app.svelte.ts';
 import { corpus } from './state/corpus.svelte.ts';
 import { router } from './state/router.svelte.ts';
 import { recentSearches } from './state/recentSearches.svelte.ts';
+import { readerTypography } from './models/readingTypography.ts';
 import App from './ui/App.svelte';
 
 const mode = detectDisplayMode();
@@ -31,6 +32,10 @@ const readFullChorus = async () => {
 const readSolfaSetting = async () => {
   try { return await readShowSolfa(await userDb()); }
   catch { return DEFAULT_SETTINGS.show_solfa; }
+};
+const readTypography = async () => {
+  try { return await readReaderTypography(await userDb()); }
+  catch { return readerTypography(null, null, null); }
 };
 const readEntry = async (key: EntryKey) => loadEntry(await hymnsDb(), key);
 
@@ -63,7 +68,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting } });
+mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting, readTypography } });
 void boot();
 void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));
