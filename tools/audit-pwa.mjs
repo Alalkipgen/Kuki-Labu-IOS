@@ -5,7 +5,6 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { scanSource } from './audit-source.mjs';
-import ts from 'typescript';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export function parsePhase(args) {
@@ -42,31 +41,6 @@ export function missingPhaseOne(hasFile, lock) {
 }
 export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
-}
-// Backup gate: isolated type declarations and an unconsumed encoder are not a restore feature.
-// Extra exports, any consumer, or any other backup-named source activates the early gate.
-export function backupFeaturePresent(files) {
-  const model = 'src/models/backup.ts', encoder = 'src/domain/backupEncode.ts';
-  const encoderExports = new Set(['APP', 'FORMAT', 'MAX_TEXT_CHARS', 'MAX_ROWS', 'MAX_CHORD_CHARS', 'formatFor', 'encode']);
-  return files.some(({ path, content }) => {
-    if (path === model || path === encoder) {
-      const tree = ts.createSourceFile(path, content, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-      if (tree.parseDiagnostics.length) return true;
-      if (path === model) return tree.statements.some((node) =>
-        !ts.isInterfaceDeclaration(node) && !ts.isTypeAliasDeclaration(node) &&
-        !(ts.isImportDeclaration(node) && node.importClause?.isTypeOnly));
-      return tree.statements.some((node) => {
-        if (ts.isExportDeclaration(node) || ts.isExportAssignment(node)) return true;
-        if (!node.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword)) return false;
-        if (ts.isFunctionDeclaration(node)) return !node.name || !encoderExports.has(node.name.text);
-        if (ts.isVariableStatement(node)) return node.declarationList.declarations.some((decl) =>
-          !ts.isIdentifier(decl.name) || !encoderExports.has(decl.name.text));
-        return true;
-      });
-    }
-    return /(?:^|\/)backup[^/]*\.(?:[cm]?[jt]sx?|svelte)$/i.test(path) ||
-      /(?:backupEncode|models\/backup)(?:\.[cm]?[jt]sx?)?["'`]/.test(content);
-  });
 }
 export function floorEnvironment(env) {
   const result = { ...env, FLOOR_BROWSER: 'webkit' };
@@ -132,9 +106,7 @@ function audit(phase, skipWebkit = false) {
   const ui = source.some((path) => path.startsWith(join(root, 'src/ui') + '/'));
   const sw = containsPath(/\/sw\.[cm]?[jt]s$/i);
   const search = containsPath(/\/(?:domain|state)\/.*search[^/]*\.[cm]?[jt]sx?$/i);
-  const backup = backupFeaturePresent(source.map((path) => ({
-    path: path.slice(root.length + 1).replaceAll('\\', '/'), content: readFileSync(path, 'utf8'),
-  })));
+  const backup = containsPath(/\/backup[^/]*\.[cm]?[jt]sx?$/i);
   const idb = source.some((path) => /\bindexedDB\b/.test(readFileSync(path, 'utf8')));
   const manifest = containsPath(/\/data\/.*manifest[^/]*\.[cm]?[jt]sx?$/i);
   const pack = containsPath(/\/data\/.*(?:pack|sealed)[^/]*\.[cm]?[jt]sx?$/i);
