@@ -63,6 +63,7 @@ function audit(phase) {
   const sourceIssues = scanSource(root);
   for (const issue of sourceIssues) console.error(`FAIL: ${issue.path} — ${issue.rule}`);
   result('Present source: conservative lexical safety guards', sourceIssues.length === 0, 'not full semantic verification');
+  result('Domain AST boundary and purity guard', cmd('node', ['tools/audit-domain-ast.mjs']), 'UI/Svelte verification remains separate');
   const source = sourceFiles(join(root, 'src'));
   const containsPath = (pattern) => source.some((path) => pattern.test(path));
   const ui = existsSync(join(root, 'src/ui'));
@@ -77,7 +78,7 @@ function audit(phase) {
   const lyricCard = containsPath(/\/lyric[-_]?card[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i);
   const appBuild = existsSync(join(root, 'vite.config.ts')) || existsSync(join(root, 'vite.config.js'));
   const checks = [
-    ['Full semantic layer boundaries and pure domain', 1, false],
+    ['Full UI/Svelte semantic layer boundaries', 1, ui],
     ['Same-origin-only network isolation', 1, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
     ['Generated strings and no hardcoded UI strings', 1, ui],
     ['Production fixture search: Android top-3', 1, search],
