@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { compatSuites, requiredCompat } from '../tools/compat-check.mjs';
-import { floorEnvironment, gateIntroductions, localWebkitSkip, matchesSourcePath, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors, disabledTest, phaseTwoDataGates, requiredDataSuites } from '../tools/audit-pwa.mjs';
+import { floorEnvironment, gateIntroductions, localWebkitSkip, matchesSourcePath, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors, disabledTest, phaseTwoDataGates, requiredDataSuites, offlineProblem, offlineSpec, phaseTwoShellGates } from '../tools/audit-pwa.mjs';
 
 test('phase audit requires an exact phase argument', () => {
   for (let i = 0; i <= 6; i++) assert.equal(parsePhase(['--phase', String(i)]), i);
@@ -108,4 +108,23 @@ test('PackSeal compatibility suites follow pack and manifest sources', () => {
   assert.deepEqual(requiredCompat(has('tools/seal.mjs'), []), [pack]);
   assert.deepEqual(requiredCompat(has('src/data/manifest.ts'), ['src/data/manifest.ts']), [manifest]);
   assert.deepEqual(requiredCompat(has(), ['src/data/sealedReader.ts']), [pack, manifest]);
+});
+
+test('shell suites are required by their source or phase 2', () => {
+  const none = () => false;
+  assert.equal(requiredDataSuites(phaseTwoShellGates.serviceWorker, 1, false, none), null);
+  assert.deepEqual(requiredDataSuites(phaseTwoShellGates.environment, 2, false, none).missing,
+    ['src/platform/env.ts', 'tests/vitest/platform-env.test.ts']);
+  assert.deepEqual(requiredDataSuites(phaseTwoShellGates.serviceWorker, 1, true, (p) => p === 'src/sw.ts').missing,
+    ['tests/vitest/sw.test.ts']);
+});
+test('the offline reload check needs a real, enabled offline spec and script', () => {
+  const spec = "test('offline', async ({ context }) => { await context.setOffline(true); });";
+  const scripts = { e2e: 'playwright test' };
+  assert.equal(offlineProblem(() => spec, scripts), null);
+  assert.match(offlineProblem(() => null, scripts), /missing/);
+  assert.match(offlineProblem(() => spec, {}), /e2e script/);
+  assert.match(offlineProblem(() => `test.skip(true); ${spec}`, scripts), /disabled/);
+  assert.match(offlineProblem(() => "test('x', () => {});", scripts), /never goes offline/);
+  assert.equal(offlineSpec, 'e2e/offline-reload.spec.ts');
 });

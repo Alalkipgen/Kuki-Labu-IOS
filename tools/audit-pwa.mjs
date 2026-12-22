@@ -66,6 +66,20 @@ export function requiredDataSuites(entries, phase, detected, hasFile) {
   const missing = required.flatMap((entry) => [entry.source, entry.test]).filter((file) => !hasFile(file));
   return { tests: required.map((entry) => entry.test), missing };
 }
+// Phase 2 shell gates: like the data gates, the source or phase 2 requires the suite.
+export const phaseTwoShellGates = Object.freeze({
+  environment: Object.freeze([{ source: 'src/platform/env.ts', test: 'tests/vitest/platform-env.test.ts' }]),
+  serviceWorker: Object.freeze([{ source: 'src/sw.ts', test: 'tests/vitest/sw.test.ts' }]),
+});
+export const offlineSpec = 'e2e/offline-reload.spec.ts';
+export function offlineProblem(read, scripts) {
+  const spec = read(offlineSpec);
+  if (spec === null) return `missing ${offlineSpec}`;
+  if (!scripts?.e2e) return 'missing the e2e script';
+  if (disabledTest(spec)) return `disabled or focused cases in ${offlineSpec}`;
+  if (!/\bsetOffline\(\s*true\s*\)/.test(spec)) return `${offlineSpec} never goes offline`;
+  return null;
+}
 export const disabledTest = (text) => /\.(?:skip|only|todo|skipIf|runIf|fails)\b|\b(?:skip|only|todo)\s*:/.test(text);
 export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
@@ -160,23 +174,44 @@ function audit(phase, skipWebkit = false) {
   function dataGate(name, entries, detected, extra) {
     const hasFile = (path) => existsSync(join(root, path));
     const gate = requiredDataSuites(entries, phase, detected, hasFile);
-    if (!gate) { console.log(`not applicable yet: ${name}`); return; }
-    if (gate.missing.length) return result(name, false, `missing ${gate.missing.join(', ')}`);
+    if (!gate) { console.log(`not applicable yet: ${name}`); return null; }
+    const fail = (info) => { result(name, false, info); return false; };
+    if (gate.missing.length) return fail(`missing ${gate.missing.join(', ')}`);
     const disabled = gate.tests.filter((file) => disabledTest(readFileSync(join(root, file), 'utf8')));
-    if (disabled.length) return result(name, false, `disabled or focused cases in ${disabled.join(', ')}`);
+    if (disabled.length) return fail(`disabled or focused cases in ${disabled.join(', ')}`);
     const unit = cmd('npx', ['--no-install', 'vitest', 'run', '--config', 'vitest.config.ts', ...gate.tests]);
-    result(name, unit && (!extra || extra()), gate.tests.join(', '));
+    const ok = unit && (!extra || extra());
+    result(name, ok, gate.tests.join(', '));
+    return ok;
   }
   dataGate('IndexedDB separation, atomicity and entry keys', phaseTwoDataGates.storage, idb);
   dataGate('Pack verification bypasses and negative tests', phaseTwoDataGates.pack, manifest || pack,
     () => cmd('node', ['tools/compat-check.mjs']));
+  const userAgent = source.some((path) => /\buserAgent\b/.test(readFileSync(path, 'utf8')));
+  dataGate('Environment detection cases', phaseTwoShellGates.environment,
+    userAgent || containsPath(/\/platform\/env[^/]*\.[cm]?[jt]s$/i));
+  const worker = dataGate('Service worker never caches pack', phaseTwoShellGates.serviceWorker, sw,
+    () => cmd('node', ['tools/sw-contract.mjs', 'dist/sw.js']));
+  // Hymn downloads get their own isolation proof before hymnUpdates.ts may exist.
+  const isolation = 'Same-origin-only network isolation';
+  if (existsSync(join(root, 'src/data/hymnUpdates.ts'))) result(isolation, false, 'hymn download verification not implemented');
+  else if (worker === null) console.log(`not applicable yet: ${isolation}`);
+  else result(isolation, worker && sourceIssues.length === 0,
+    worker ? 'fetch confined to audited files; built worker stays same-origin' : 'service-worker checks did not pass');
+  const budgetName = 'Build and size budgets';
+  if (phase >= 2 || sw || appShell) result(budgetName, appShell && cmd('node', ['tools/check-budgets.mjs', 'dist']), appShell ? 'built app' : 'missing index.html');
+  else console.log(`not applicable yet: ${budgetName}`);
+  const offline = 'Playwright WebKit offline reload';
+  if (phase >= 2 || sw) {
+    const read = (path) => existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null;
+    const problem = sw ? offlineProblem(read, pkg.scripts) : 'missing src/sw.ts';
+    if (problem) result(offline, false, problem);
+    else if (skipWebkit) console.log(`SKIPPED: ${offline} — local only; CI WebKit remains mandatory`);
+    else result(offline, cmd('npm', ['run', 'e2e']), offlineSpec);
+  } else console.log(`not applicable yet: ${offline}`);
   const checks = [
-    ['Same-origin-only network isolation', gateIntroductions.network, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
     ['No hardcoded UI strings', gateIntroductions.uiStrings, ui],
     ['Robots and security headers', 2, headers],
-    ['Service worker never caches pack', 2, sw],
-    ['Build and size budgets with exact component sizes', 2, sw || appShell],
-    ['Playwright WebKit offline reload', 2, sw],
     ['Reader repeat marks and VoiceOver', 3, reader],
     ['Lyric card repeat marks and pre-rendered sharing', 5, lyricCard],
   ];

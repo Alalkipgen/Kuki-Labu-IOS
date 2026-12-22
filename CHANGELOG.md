@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Phase 2 verification: the app shell must pass network, service-worker, size and offline checks.
 - Theme: Android's 20 styles are in place as data; screens do not use them yet.
 - Hymn updates: a checked pack now replaces the stored hymns in one step, or changes nothing; downloading is not built yet.
 - Hymn updates: unsigned or altered update lists are refused; downloading is not built yet.

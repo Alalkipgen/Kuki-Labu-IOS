@@ -280,3 +280,9 @@ cites a decision only after naming the feature.
   whose manifest does not say `fixture: true`. `trust.json` holds the run's pack key and public key
   for the fixture app build, which does not exist until the app shell does; neither is ever
   committed.
+
+- **App-shell gates (W-59, 2026-12-22).** Network and user-agent use stay forbidden except in
+  `src/sw.ts` (fetch only) and `src/platform/env.ts`. The worker is checked as built, because
+  iOS 15.4 runs only classic workers: `tools/sw-contract.mjs` executes `dist/sw.js` with fake
+  caches and requests. The offline reload and size budget checks replace their placeholders.
+  Hymn downloads and security headers stay unimplemented and fail closed.
