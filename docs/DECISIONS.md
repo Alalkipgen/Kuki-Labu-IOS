@@ -190,3 +190,6 @@ cites a decision only after naming the feature.
 
 - **Hymn of the Day (W-36, 2026-12-22).** Deterministic rotation and ordering follow Android
   with signed epoch-day precision. Synced daily-hymn vectors remain mandatory.
+
+- **Setlist ordering (W-37, 2026-12-22).** Reordering, restore and position rules follow Android
+  and use book-number identity. Synced setlist-order vectors remain mandatory.

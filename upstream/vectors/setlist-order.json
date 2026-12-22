@@ -1,0 +1,497 @@
+{
+  "schema": 1,
+  "name": "setlist-order",
+  "source": "app/src/main/java/com/kukilabu/domain/SetlistOrder.kt",
+  "twin": "src/domain/setlistOrder.ts",
+  "generator": "SharedVectorsTest.setlistOrder",
+  "cases": [
+    {
+      "name": "empty",
+      "call": "nextPosition",
+      "input": {
+        "positions": []
+      },
+      "expect": 0
+    },
+    {
+      "name": "gaps",
+      "call": "nextPosition",
+      "input": {
+        "positions": [
+          0,
+          4,
+          2
+        ]
+      },
+      "expect": 5
+    },
+    {
+      "name": "negative positions",
+      "call": "nextPosition",
+      "input": {
+        "positions": [
+          -4,
+          -2
+        ]
+      },
+      "expect": -1
+    },
+    {
+      "name": "integer overflow",
+      "call": "nextPosition",
+      "input": {
+        "positions": [
+          2147483647
+        ]
+      },
+      "expect": -2147483648
+    },
+    {
+      "name": "negative count",
+      "call": "resequenced",
+      "input": {
+        "count": -1
+      },
+      "expect": []
+    },
+    {
+      "name": "empty count",
+      "call": "resequenced",
+      "input": {
+        "count": 0
+      },
+      "expect": []
+    },
+    {
+      "name": "three entries",
+      "call": "resequenced",
+      "input": {
+        "count": 3
+      },
+      "expect": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "name": "first to last",
+      "call": "moved",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "from": 0,
+        "to": 2
+      },
+      "expect": [
+        {
+          "bookId": "beta",
+          "number": 1
+        },
+        {
+          "bookId": "alpha",
+          "number": 2
+        },
+        {
+          "bookId": "alpha",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "name": "last to first",
+      "call": "moved",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "from": 2,
+        "to": 0
+      },
+      "expect": [
+        {
+          "bookId": "alpha",
+          "number": 2
+        },
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "beta",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "name": "unchanged",
+      "call": "moved",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "from": 1,
+        "to": 1
+      },
+      "expect": [
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "beta",
+          "number": 1
+        },
+        {
+          "bookId": "alpha",
+          "number": 2
+        }
+      ]
+    },
+    {
+      "name": "invalid source",
+      "call": "moved",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "from": -1,
+        "to": 1
+      },
+      "expect": [
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "beta",
+          "number": 1
+        },
+        {
+          "bookId": "alpha",
+          "number": 2
+        }
+      ]
+    },
+    {
+      "name": "invalid destination",
+      "call": "moved",
+      "input": {
+        "entries": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "from": 0,
+        "to": 3
+      },
+      "expect": [
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "beta",
+          "number": 1
+        },
+        {
+          "bookId": "alpha",
+          "number": 2
+        }
+      ]
+    },
+    {
+      "name": "reorder and keep omitted",
+      "call": "reordered",
+      "input": {
+        "current": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "wanted": [
+          {
+            "bookId": "alpha",
+            "number": 2
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "bookId": "alpha",
+          "number": 2
+        },
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "beta",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "name": "ignore unknown and duplicate",
+      "call": "reordered",
+      "input": {
+        "current": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          }
+        ],
+        "wanted": [
+          {
+            "bookId": "alpha",
+            "number": 2
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "bookId": "beta",
+          "number": 1
+        },
+        {
+          "bookId": "alpha",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "name": "preserve duplicate current tail",
+      "call": "reordered",
+      "input": {
+        "current": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          }
+        ],
+        "wanted": []
+      },
+      "expect": [
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "beta",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "name": "insert in middle",
+      "call": "restored",
+      "input": {
+        "current": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          }
+        ],
+        "item": {
+          "bookId": "beta",
+          "number": 1
+        },
+        "index": 1
+      },
+      "expect": [
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "beta",
+          "number": 1
+        },
+        {
+          "bookId": "alpha",
+          "number": 2
+        }
+      ]
+    },
+    {
+      "name": "clamp negative",
+      "call": "restored",
+      "input": {
+        "current": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          }
+        ],
+        "item": {
+          "bookId": "beta",
+          "number": 1
+        },
+        "index": -5
+      },
+      "expect": [
+        {
+          "bookId": "beta",
+          "number": 1
+        },
+        {
+          "bookId": "alpha",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "name": "clamp past end",
+      "call": "restored",
+      "input": {
+        "current": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          }
+        ],
+        "item": {
+          "bookId": "beta",
+          "number": 1
+        },
+        "index": 5
+      },
+      "expect": [
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "beta",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "name": "already present",
+      "call": "restored",
+      "input": {
+        "current": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          }
+        ],
+        "item": {
+          "bookId": "beta",
+          "number": 1
+        },
+        "index": 0
+      },
+      "expect": [
+        {
+          "bookId": "alpha",
+          "number": 1
+        },
+        {
+          "bookId": "beta",
+          "number": 1
+        }
+      ]
+    }
+  ]
+}
