@@ -84,6 +84,13 @@ export const disabledTest = (text) => /\.(?:skip|only|todo|skipIf|runIf|fails)\b
 export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
 }
+// Production screen gates (W-64): gate-owned specs in tools/ run against the built app in WebKit.
+export const uiGateConfig = 'tools/audit-ui.config.mjs';
+export const uiGateSpecs = Object.freeze({ search: 'tools/audit-search-ui.spec.mjs' });
+export function uiGateStatus(current, introduced, exists) {
+  if (exists) return 'run';
+  return current >= introduced ? 'missing screen' : 'not applicable yet';
+}
 // Source path matching: ignore directories above the repository root.
 export function matchesSourcePath(repoRoot, path, pattern) {
   return pattern.test('/' + relative(repoRoot, path).split(sep).join('/'));
@@ -164,7 +171,15 @@ function audit(phase, skipWebkit = false) {
   else pending('Toolchain build', 1);
   if (search) result('Search domain fixture: Android top-3', !!pkg.scripts?.['search:fixture'] && cmd('npm', ['run', 'search:fixture']), 'phrase index; remaining search features tracked separately');
   else pending('Search domain fixture: Android top-3', 1);
-  pending('Production fixture search: Android top-3', gateIntroductions.productionSearch, containsPath(/\/ui\/.*search[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i));
+  function uiGate(name, spec, introduced, exists) {
+    const status = uiGateStatus(phase, introduced, exists);
+    if (status === 'not applicable yet') console.log(`not applicable yet: ${name}`);
+    else if (status === 'missing screen') result(name, false, 'screen not built');
+    else if (skipWebkit) console.log(`SKIPPED: ${name} — local only; CI WebKit remains mandatory`);
+    else result(name, cmd('npx', ['--no-install', 'playwright', 'test', '--config', uiGateConfig, spec]), spec);
+  }
+  uiGate('Production fixture search: Android top-3', uiGateSpecs.search, gateIntroductions.productionSearch,
+    containsPath(/\/ui\/.*search[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i));
   const uiGuard = cmd('node', ['tools/audit-ui-ast.mjs']);
   result('UI/Svelte boundary guard regression tests', uiGuard && cmd('node', ['--test', 'tests/audit-ui-ast.test.mjs']));
   if (ui) result('Full UI/Svelte semantic layer boundaries', uiGuard);

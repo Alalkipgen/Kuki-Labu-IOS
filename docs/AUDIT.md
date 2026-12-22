@@ -75,3 +75,18 @@ prints backup contents.
 
 Backup test tooling may try fixed Maven Central mirrors if a download fails. Every downloaded
 artifact still must match its pinned digest; redirects are not followed.
+
+## Production screen gates
+
+Once a screen exists, or at phase 3, the audit runs its gate spec against the built app in WebKit
+with `tools/audit-ui.config.mjs`. The specs and the fixture setup live in `tools/`, so a feature
+change cannot edit them; feature code meets the page contract below. The setup reports the app as a
+Home Screen app, installs the synthetic fixture in IndexedDB and waits for `<html data-boot="ready">`.
+
+Search (`tools/audit-search-ui.spec.mjs`, W-64), for every row of `golden-search.tsv`:
+
+- `/search` has exactly one `searchbox` (an `<input type="search">`).
+- Results sit in `[data-search-results]`, which sets `data-query` to the typed value together
+  with the rows for that value.
+- Each result row has `data-entry="bookId/number"`; the first three, in page order, equal the
+  golden list.

@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { compatSuites, requiredCompat } from '../tools/compat-check.mjs';
-import { floorEnvironment, gateIntroductions, localWebkitSkip, matchesSourcePath, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors, disabledTest, phaseTwoDataGates, requiredDataSuites, offlineProblem, offlineSpec, phaseTwoShellGates } from '../tools/audit-pwa.mjs';
+import { floorEnvironment, gateIntroductions, localWebkitSkip, matchesSourcePath, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors, disabledTest, phaseTwoDataGates, requiredDataSuites, offlineProblem, offlineSpec, phaseTwoShellGates, uiGateConfig, uiGateSpecs, uiGateStatus } from '../tools/audit-pwa.mjs';
+import { existsSync } from 'node:fs';
 
 test('phase audit requires an exact phase argument', () => {
   for (let i = 0; i <= 6; i++) assert.equal(parsePhase(['--phase', String(i)]), i);
@@ -127,4 +128,11 @@ test('the offline reload check needs a real, enabled offline spec and script', (
   assert.match(offlineProblem(() => `test.skip(true); ${spec}`, scripts), /disabled/);
   assert.match(offlineProblem(() => "test('x', () => {});", scripts), /never goes offline/);
   assert.equal(offlineSpec, 'e2e/offline-reload.spec.ts');
+});
+
+test('production screen gates run once the screen exists and fail at their phase without it', () => {
+  assert.equal(uiGateStatus(1, 3, false), 'not applicable yet');
+  assert.equal(uiGateStatus(3, 3, false), 'missing screen');
+  assert.equal(uiGateStatus(1, 3, true), 'run');
+  for (const file of [uiGateConfig, ...Object.values(uiGateSpecs)]) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file);
 });
