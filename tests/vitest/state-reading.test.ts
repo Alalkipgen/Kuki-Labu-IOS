@@ -15,5 +15,12 @@ describe('reader presentation', () => {
     expect(value.verses[0].map((line) => [line.source, line.part])).toEqual([['{zzork', 'START'], ['plim} (2)', 'END']]);
     expect(value.chorus?.[0]).toMatchObject({ source: 'blaf (3)', hasMarks: true });
   });
+  it('formats optional synthetic tune, meter, scripture and solfa', () => {
+    const source = entry(null);
+    source.text.tune = 'ZUB'; source.text.meter = '8.8'; source.text.scripture = 'X 1'; source.text.solfa = 'Doh is Bb, la';
+    expect(reading(source)).toMatchObject({ meta: 'Tune: ZUB · 8.8 · X 1', solfa: 'Doh is B♭ · la' });
+    source.text.solfa = '   ';
+    expect(reading(source).solfa).toBeNull();
+  });
   it('retains an absent chorus', () => expect(reading(entry(null)).chorus).toBeNull());
 });

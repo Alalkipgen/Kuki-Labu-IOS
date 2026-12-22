@@ -73,6 +73,42 @@ test('repeated fixture choruses expand and fold', async ({ page }) => {
   await expect(page.getByRole('button', { name: strings.reader_chorus_show }).first()).toBeVisible();
 });
 
+test('reader header formats synthetic metadata and honors the solfa setting', async ({ page }) => {
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.evaluate((songId) => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('kuki-hymns');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('songs', 'readwrite');
+      const store = tx.objectStore('songs');
+      const get = store.get(songId);
+      get.onsuccess = () => store.put({ ...get.result, work: { ...get.result.work, tune: 'ZUB', meter: '8.8', scripture: 'X 1' }, solfa: 'Doh is Bb, la' });
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+  }), entry.songId);
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  await expect(page.getByText(`${formatString('reader_tune', 'ZUB')} · 8.8 · X 1`)).toBeVisible();
+  await expect(page.getByText('Doh is B♭ · la')).toBeVisible();
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('kuki-user');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('settings', 'readwrite');
+      tx.objectStore('settings').put(false, 'show_solfa');
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+  }));
+  await page.reload();
+  await expect(page.getByText('Doh is B♭ · la')).toHaveCount(0);
+  await expect(page.getByText(`${formatString('reader_tune', 'ZUB')} · 8.8 · X 1`)).toBeVisible();
+});
+
 test('a route change shows the latest requested entry', async ({ page }) => {
   const { rows } = await fixtureData();
   const songs = new Map(rows.songs.map((song) => [song.id, song]));
