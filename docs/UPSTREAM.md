@@ -312,3 +312,9 @@ days, coprime rotation and book-number ordering. The library UI is not built yet
 
 The pinned `setlist-order.json` runs against `src/domain/setlistOrder.ts`, covering moves,
 reordering, restore placement and book-number identities. Setlist UI is not built yet.
+
+
+### Setlist run vectors
+
+The pinned `setlist-run.json` runs against `src/domain/setlistRun.ts`, covering position and
+previous/next neighbours by book-number identity. Setlist UI is not built yet.
