@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Number keypad: tap # in Library, type a number, check the title and open it.
 - Library: each book's hymns by number or A–Z, with a book switcher; the hymn page is not built yet.
 - Install guide: a browser tab shows how to add Kuki Labu to the Home Screen.
 - In-app browsers: they now ask to open the link in Safari, with Copy link.
