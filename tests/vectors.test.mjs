@@ -2,10 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import * as normalize from '../src/domain/normalize.ts';
+import * as jump from '../src/domain/numberJump.ts';
 import * as repeat from '../src/domain/repeatMarks.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const runners = {
+  'number-jump.json': { parse: ({ raw }) => jump.parse(raw) },
   'normalize.json': { text: ({ raw, variants }) => normalize.text(raw, variants), tokens: ({ raw, variants }) => normalize.tokens(raw, variants) },
   'repeat-marks.json': { parse: ({ line }) => repeat.parse(line), strip: ({ line }) => repeat.strip(line), groups: ({ lines }) => repeat.groups(lines), groupParts: ({ lines }) => repeat.groupParts(lines) },
 };
@@ -30,4 +32,11 @@ test('repeat marks: spoken punctuation and group boundary', () => {
 test('normalize: Kotlin whitespace, digits and UTF-16 handling', () => {
   assert.equal(normalize.text('  A\u00a0B  ²😀٣  ', {}), 'a\u00a0b ٣');
   assert.equal(normalize.text('CH c', { c: 'x', ch: 'q' }), 'q x');
+});
+
+test('number jump: Java regex whitespace and complete input', () => {
+  assert.deepEqual(jump.parse('\n AB\t0042\r'), { bookCode: 'ab', number: 42 });
+  assert.equal(jump.parse('\u00a042'), null);
+  assert.equal(jump.parse('AB 42\nextra'), null);
+  assert.equal(jump.parse('A 0'), null);
 });

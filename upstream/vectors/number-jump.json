@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "name": "number-jump",
+  "source": "app/src/main/java/com/kukilabu/domain/NumberJump.kt",
+  "twin": "src/domain/numberJump.ts",
+  "generator": "SharedVectorsTest.numberJump",
+  "cases": [
+    {
+      "name": "number alone",
+      "call": "parse",
+      "input": {
+        "raw": "42"
+      },
+      "expect": {
+        "bookCode": null,
+        "number": 42
+      }
+    },
+    {
+      "name": "book code and leading zeros",
+      "call": "parse",
+      "input": {
+        "raw": "  AB  0042  "
+      },
+      "expect": {
+        "bookCode": "ab",
+        "number": 42
+      }
+    },
+    {
+      "name": "lowercase code",
+      "call": "parse",
+      "input": {
+        "raw": "xyz 7"
+      },
+      "expect": {
+        "bookCode": "xyz",
+        "number": 7
+      }
+    },
+    {
+      "name": "tab separation",
+      "call": "parse",
+      "input": {
+        "raw": "Q\t8"
+      },
+      "expect": {
+        "bookCode": "q",
+        "number": 8
+      }
+    },
+    {
+      "name": "zero is invalid",
+      "call": "parse",
+      "input": {
+        "raw": "0000"
+      },
+      "expect": null
+    },
+    {
+      "name": "missing separator",
+      "call": "parse",
+      "input": {
+        "raw": "AB42"
+      },
+      "expect": null
+    },
+    {
+      "name": "five digits invalid",
+      "call": "parse",
+      "input": {
+        "raw": "12345"
+      },
+      "expect": null
+    },
+    {
+      "name": "non-ascii code invalid",
+      "call": "parse",
+      "input": {
+        "raw": "É 3"
+      },
+      "expect": null
+    },
+    {
+      "name": "non-ascii digits",
+      "call": "parse",
+      "input": {
+        "raw": "١٢"
+      },
+      "expect": null
+    },
+    {
+      "name": "negative invalid",
+      "call": "parse",
+      "input": {
+        "raw": "-1"
+      },
+      "expect": null
+    },
+    {
+      "name": "empty invalid",
+      "call": "parse",
+      "input": {
+        "raw": ""
+      },
+      "expect": null
+    },
+    {
+      "name": "code too long",
+      "call": "parse",
+      "input": {
+        "raw": "ABCDEFGHIJKLM 1"
+      },
+      "expect": null
+    }
+  ]
+}
