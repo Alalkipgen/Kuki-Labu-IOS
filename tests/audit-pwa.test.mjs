@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { floorEnvironment, gateIntroductions, localWebkitSkip, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors } from '../tools/audit-pwa.mjs';
+import { backupFeaturePresent, floorEnvironment, gateIntroductions, localWebkitSkip, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors } from '../tools/audit-pwa.mjs';
 
 test('phase audit requires an exact phase argument', () => {
   for (let i = 0; i <= 6; i++) assert.equal(parsePhase(['--phase', String(i)]), i);
@@ -58,4 +58,24 @@ test('phase 1 coverage requires every planned module and merged vector pin', () 
   assert.ok(phaseOneModules.includes('domain/hymnDataManifest.ts'));
   assert.ok(phaseOneModules.includes('models/settings.ts'));
   assert.ok(phaseOneModules.includes('models/backup.ts'));
+});
+
+// Backup gate: partial unconsumed infrastructure is not an exposed restore feature.
+test('backup gate detects a feature or any consumer but not isolated helper types', () => {
+  const files = [
+    { path: 'src/models/backup.ts', content: 'export interface Backup {}' },
+    { path: 'src/domain/backupEncode.ts', content: "import type { Backup } from '../models/backup'" },
+  ];
+  assert.equal(backupFeaturePresent(files), false);
+  assert.equal(backupFeaturePresent([...files, { path: 'src/domain/backup.ts', content: '' }]), true);
+  assert.equal(backupFeaturePresent([...files, { path: 'src/state/files.ts', content: "import { encode } from '../domain/backupEncode'" }]), true);
+  assert.equal(backupFeaturePresent([...files, { path: 'src/ui/restore.svelte', content: "import('../domain/backupEncode.ts')" }]), true);
+  assert.equal(backupFeaturePresent([...files, { path: 'src/data/backupFiles.ts', content: '' }]), true);
+  assert.equal(backupFeaturePresent([{ path: 'src/ui/backup.svelte', content: '' }]), true);
+  assert.equal(backupFeaturePresent([{ path: 'src/models/backup.ts', content: 'export const runtime = 1' }]), true);
+  assert.equal(backupFeaturePresent([{ path: 'src/domain/backupEncode.ts', content: 'export function parse() {}' }]), true);
+  assert.equal(backupFeaturePresent([{ path: 'src/domain/backupEncode.ts', content: 'export * from \"./backup\"' }]), true);
+  assert.equal(backupFeaturePresent([{ path: 'src/models/backup.ts', content: 'export interface {' }]), true);
+  assert.equal(pendingStatus(1, 1, false), 'FAIL');
+  assert.equal(pendingStatus(0, 1, true), 'FAIL');
 });
