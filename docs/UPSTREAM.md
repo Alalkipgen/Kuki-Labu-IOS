@@ -335,3 +335,8 @@ accidentals and optional start text. The reader UI is not built yet.
 
 The pinned `entry-rows.json` runs against `src/domain/entryRows.ts`, covering requested order,
 missing rows, duplicates and explicit map-key lookup. The library UI is not built yet.
+
+### Settings model
+
+`src/models/settings.ts` mirrors the backed-up key types and defaults in Android SettingsStore.
+Restore behavior and its merge rules are implemented separately.

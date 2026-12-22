@@ -205,3 +205,6 @@ cites a decision only after naming the feature.
 
 - **Entry rows (W-41, 2026-12-22).** Resolution follows Android's explicit composite map key,
   preserving requested order and missing entries. Synced entry-rows vectors remain mandatory.
+
+- **Settings model (W-42, 2026-12-22).** The 23 Android-backed keys retain their types and
+  Android defaults; absent optional values stay absent. Restore and settings UI are separate.
