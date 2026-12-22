@@ -1,0 +1,345 @@
+{
+  "schema": 1,
+  "name": "no-space-search",
+  "source": "app/src/main/java/com/kukilabu/domain/NoSpaceSearch.kt",
+  "twin": "src/domain/noSpaceSearch.ts",
+  "generator": "SharedVectorsTest.noSpaceSearch",
+  "cases": [
+    {
+      "name": "compact removes spaces only",
+      "call": "compact",
+      "input": {
+        "raw": "qux zor-vim"
+      },
+      "expect": "quxzor-vim"
+    },
+    {
+      "name": "empty query",
+      "call": "compactQuery",
+      "input": {
+        "raw": " "
+      },
+      "expect": null
+    },
+    {
+      "name": "short query",
+      "call": "compactQuery",
+      "input": {
+        "raw": "q u x"
+      },
+      "expect": null
+    },
+    {
+      "name": "bare digits",
+      "call": "compactQuery",
+      "input": {
+        "raw": "123 4"
+      },
+      "expect": null
+    },
+    {
+      "name": "words joined",
+      "call": "compactQuery",
+      "input": {
+        "raw": "qux zor"
+      },
+      "expect": "quxzor"
+    },
+    {
+      "name": "mixed digits and letters",
+      "call": "compactQuery",
+      "input": {
+        "raw": "q123"
+      },
+      "expect": "q123"
+    },
+    {
+      "name": "normalize and omit empty lines",
+      "call": "entryOf",
+      "input": {
+        "lines": [
+          "Qux Zor",
+          "!!!",
+          "Vim"
+        ],
+        "variants": {}
+      },
+      "expect": [
+        "quxzor",
+        "vim"
+      ]
+    },
+    {
+      "name": "normalize spelling variant",
+      "call": "entryOf",
+      "input": {
+        "lines": [
+          "qax zor"
+        ],
+        "variants": {
+          "a": "u"
+        }
+      },
+      "expect": [
+        "quxzor"
+      ]
+    },
+    {
+      "name": "matching entries preserve book identity",
+      "call": "matches",
+      "input": {
+        "entries": [
+          {
+            "id": "same",
+            "key": {
+              "bookId": "a",
+              "number": 1
+            },
+            "compactLines": [
+              "quxzor"
+            ]
+          },
+          {
+            "id": "same",
+            "key": {
+              "bookId": "b",
+              "number": 2
+            },
+            "compactLines": [
+              "fooquxzor"
+            ]
+          },
+          {
+            "id": "other",
+            "key": {
+              "bookId": "a",
+              "number": 3
+            },
+            "compactLines": [
+              "qux",
+              "zor"
+            ]
+          }
+        ],
+        "query": "quxzor",
+        "book": null,
+        "exclude": []
+      },
+      "expect": [
+        {
+          "bookId": "a",
+          "number": 1
+        },
+        {
+          "bookId": "b",
+          "number": 2
+        }
+      ]
+    },
+    {
+      "name": "book filter",
+      "call": "matches",
+      "input": {
+        "entries": [
+          {
+            "id": "same",
+            "key": {
+              "bookId": "a",
+              "number": 1
+            },
+            "compactLines": [
+              "quxzor"
+            ]
+          },
+          {
+            "id": "same",
+            "key": {
+              "bookId": "b",
+              "number": 2
+            },
+            "compactLines": [
+              "fooquxzor"
+            ]
+          },
+          {
+            "id": "other",
+            "key": {
+              "bookId": "a",
+              "number": 3
+            },
+            "compactLines": [
+              "qux",
+              "zor"
+            ]
+          }
+        ],
+        "query": "quxzor",
+        "book": "a",
+        "exclude": []
+      },
+      "expect": [
+        {
+          "bookId": "a",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "name": "exclude one book-number key",
+      "call": "matches",
+      "input": {
+        "entries": [
+          {
+            "id": "same",
+            "key": {
+              "bookId": "a",
+              "number": 1
+            },
+            "compactLines": [
+              "quxzor"
+            ]
+          },
+          {
+            "id": "same",
+            "key": {
+              "bookId": "b",
+              "number": 2
+            },
+            "compactLines": [
+              "fooquxzor"
+            ]
+          },
+          {
+            "id": "other",
+            "key": {
+              "bookId": "a",
+              "number": 3
+            },
+            "compactLines": [
+              "qux",
+              "zor"
+            ]
+          }
+        ],
+        "query": "quxzor",
+        "book": null,
+        "exclude": [
+          {
+            "bookId": "a",
+            "number": 1
+          }
+        ]
+      },
+      "expect": [
+        {
+          "bookId": "b",
+          "number": 2
+        }
+      ]
+    },
+    {
+      "name": "punctuation inside match",
+      "call": "snippet",
+      "input": {
+        "lines": [
+          "Qux-zor vim"
+        ],
+        "query": "quxzor",
+        "variants": {}
+      },
+      "expect": {
+        "line": "Qux-zor vim",
+        "spans": [
+          [
+            0,
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "name": "first matching line wins",
+      "call": "snippet",
+      "input": {
+        "lines": [
+          "foo",
+          "qux zor",
+          "quxzor"
+        ],
+        "query": "qux zor",
+        "variants": {}
+      },
+      "expect": {
+        "line": "qux zor",
+        "spans": [
+          [
+            0,
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "name": "no match across lines",
+      "call": "snippet",
+      "input": {
+        "lines": [
+          "qux",
+          "zor"
+        ],
+        "query": "quxzor",
+        "variants": {}
+      },
+      "expect": null
+    },
+    {
+      "name": "case and apostrophe",
+      "call": "snippet",
+      "input": {
+        "lines": [
+          "Qux’zor"
+        ],
+        "query": "qux'zor",
+        "variants": {}
+      },
+      "expect": {
+        "line": "Qux’zor",
+        "spans": [
+          [
+            0,
+            6
+          ]
+        ]
+      }
+    },
+    {
+      "name": "spelling variant no highlight",
+      "call": "snippet",
+      "input": {
+        "lines": [
+          "qaxzor"
+        ],
+        "query": "quxzor",
+        "variants": {
+          "a": "u"
+        }
+      },
+      "expect": {
+        "line": "qaxzor",
+        "spans": []
+      }
+    },
+    {
+      "name": "short query cannot match",
+      "call": "snippet",
+      "input": {
+        "lines": [
+          "qux zor"
+        ],
+        "query": "qux",
+        "variants": {}
+      },
+      "expect": null
+    }
+  ]
+}

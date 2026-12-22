@@ -129,6 +129,133 @@
       }
     },
     {
+      "name": "long lower boundary",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"createdAt\":-9223372036854775808}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": -9223372036854775808,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {},\n    \"collections\": []\n}"
+      }
+    },
+    {
+      "name": "long negative overflow",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"createdAt\":-9223372036854775809}"
+      },
+      "expect": {
+        "kind": "notABackup"
+      }
+    },
+    {
+      "name": "integer exponent",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"createdAt\":10e-1}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": 1,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {},\n    \"collections\": []\n}"
+      }
+    },
+    {
+      "name": "fractional exponent rejected",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"createdAt\":1e-1}"
+      },
+      "expect": {
+        "kind": "notABackup"
+      }
+    },
+    {
+      "name": "fractional long rejected",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"createdAt\":1.0}"
+      },
+      "expect": {
+        "kind": "notABackup"
+      }
+    },
+    {
+      "name": "integer with leading zeros",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"createdAt\":001}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": 1,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {},\n    \"collections\": []\n}"
+      }
+    },
+    {
+      "name": "quoted integer",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":\"1\",\"createdAt\":\"-1\"}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": -1,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {},\n    \"collections\": []\n}"
+      }
+    },
+    {
+      "name": "duplicate keys keep last value",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"other\",\"app\":\"kuki-labu\",\"format\":1,\"settings\":{\"x\":1,\"x\":2}}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": 0,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {\n        \"x\": 2\n    },\n    \"collections\": []\n}"
+      }
+    },
+    {
+      "name": "numeric settings preserve insertion order",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"settings\":{\"3\":3,\"2\":2}}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": 0,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {\n        \"3\": 3,\n        \"2\": 2\n    },\n    \"collections\": []\n}"
+      }
+    },
+    {
+      "name": "settings primitives include null",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"settings\":{\"a\":null,\"b\":1.0,\"c\":true,\"d\":\"qux\"}}"
+      },
+      "expect": {
+        "kind": "ok",
+        "encoded": "{\n    \"app\": \"kuki-labu\",\n    \"format\": 1,\n    \"createdAt\": 0,\n    \"favourites\": [],\n    \"history\": [],\n    \"setlists\": [],\n    \"chords\": [],\n    \"settings\": {\n        \"a\": null,\n        \"b\": 1.0,\n        \"c\": true,\n        \"d\": \"qux\"\n    },\n    \"collections\": []\n}"
+      }
+    },
+    {
+      "name": "settings objects rejected",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"settings\":{\"x\":{}}}"
+      },
+      "expect": {
+        "kind": "notABackup"
+      }
+    },
+    {
+      "name": "null list rejected",
+      "call": "parse",
+      "input": {
+        "raw": "{\"app\":\"kuki-labu\",\"format\":1,\"favourites\":null}"
+      },
+      "expect": {
+        "kind": "notABackup"
+      }
+    },
+    {
       "name": "wrong app",
       "call": "parse",
       "input": {

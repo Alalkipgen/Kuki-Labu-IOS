@@ -245,3 +245,10 @@ encoding, cleanup and invalid-input cases. Import and share UI are not built yet
 
 The pinned `chordpro.json` runs against `src/domain/chordPro.ts`; it covers chord validation,
 UTF-16 positions and word grouping. The chord editor and display are not built yet.
+
+
+### No-space search vectors
+
+The pinned `no-space-search.json` runs against `src/domain/noSpaceSearch.ts`. The same bump updates
+`backup.json` edge cases, which continue to run against `src/domain/backup.ts`. The search UI is
+not built yet.
