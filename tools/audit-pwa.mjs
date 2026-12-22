@@ -2,7 +2,7 @@
 // Phase audit: incomplete verification fails closed; future features are not applicable yet.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { scanSource } from './audit-source.mjs';
 
@@ -49,6 +49,10 @@ export function missingPhaseOne(hasFile, lock) {
 }
 export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
+}
+// Source path matching: ignore directories above the repository root.
+export function matchesSourcePath(repoRoot, path, pattern) {
+  return pattern.test('/' + relative(repoRoot, path).split(sep).join('/'));
 }
 export function floorEnvironment(env) {
   const result = { ...env, FLOOR_BROWSER: 'webkit' };
@@ -110,7 +114,7 @@ function audit(phase, skipWebkit = false) {
   result('Domain AST boundary and purity guard', cmd('node', ['tools/audit-domain-ast.mjs']), 'UI/Svelte verification remains separate');
   result('Generated strings match pinned sources', cmd('npm', ['run', 'strings:check']));
   const source = sourceFiles(join(root, 'src'));
-  const containsPath = (pattern) => source.some((path) => pattern.test(path));
+  const containsPath = (pattern) => source.some((path) => matchesSourcePath(root, path, pattern));
   const ui = source.some((path) => path.startsWith(join(root, 'src/ui') + '/'));
   const sw = containsPath(/\/sw\.[cm]?[jt]s$/i);
   const search = containsPath(/\/(?:domain|state)\/.*search[^/]*\.[cm]?[jt]sx?$/i);
