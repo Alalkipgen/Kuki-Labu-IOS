@@ -95,3 +95,12 @@ cites a decision only after naming the feature.
   version (OD-4). Use feature detection and the planned fallbacks, including fflate for gzip.
   The choice does not claim that devices have passed: the floor-device spike and the release
   QA matrix still require testing on real devices.
+
+- **Pre-launch deployment deferral (W-16, 2026-12-22).** The owner deferred the Cloudflare
+  project reservation, production environments, credentials and web signing public key until
+  pre-launch. This supersedes W-3's instruction to reserve the project first, not the chosen
+  permanent origin or the origin-change rule. Fixture development, tests and preview checks use
+  throw-away keys and do not wait for production secrets or the production web public key.
+  Before any real-data production deployment, the owner must reserve or reconfirm the origin,
+  create the protected environments and keys, and complete the web channel work. If the chosen
+  name is unavailable, an owner decision is required before choosing a different origin.
