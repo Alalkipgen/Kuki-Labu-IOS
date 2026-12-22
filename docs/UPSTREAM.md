@@ -350,3 +350,8 @@ fixture checks unfiltered and book-filtered top-three results against SQLite FTS
 
 The pinned `search-groups.json` runs against `src/domain/searchGroups.ts`, covering tier mapping,
 group ordering, duplicates and visible limits. The search UI is not built yet.
+
+### UI variants vectors
+
+The pinned `ui-variants.json` runs against `src/domain/uiVariants.ts`, covering default overrides,
+reader and preset choices, and saved-theme operations. Synthetic codec cases also run against Kotlin.

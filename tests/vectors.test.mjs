@@ -27,6 +27,7 @@ import * as shareText from '../src/domain/shareText.ts';
 import * as solfaLine from '../src/domain/solfaLine.ts';
 import * as entryRows from '../src/domain/entryRows.ts';
 import * as searchGroups from '../src/domain/searchGroups.ts';
+import * as uiVariants from '../src/domain/uiVariants.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -52,7 +53,24 @@ const backupContents = (contents) => ({
 });
 const shareEntry = (input) => ({ number: input.number, text: { title: input.title, verses: input.verses,
   chorus: input.chorus, chorusAfterEachVerse: input.repeatChorus } });
+const variantFromJson = (v) => uiVariants.parseOverrides(JSON.stringify(v));
+const variantToJson = (v) => JSON.parse(uiVariants.serializeOverrides(v));
+const themeFromJson = (t) => ({ ...t, overrides: variantFromJson(t.overrides) });
+const themeToJson = (t) => ({ ...t, overrides: variantToJson(t.overrides) });
 const runners = {
+  'ui-variants.json': {
+    parseOverrides: ({ raw }) => {
+      const value = uiVariants.parseOverrides(raw);
+      return { overrides: variantToJson(value), hasCustomizations: uiVariants.hasCustomizations(value),
+        hasThemeCustomizations: uiVariants.hasThemeCustomizations(value),
+        readerChoicesOnly: variantToJson(uiVariants.readerChoicesOnly(value)),
+        keptAcrossPresets: variantToJson(uiVariants.keptAcrossPresets(value)) };
+    },
+    parseSavedThemes: ({ raw }) => uiVariants.parseSavedThemes(raw).map(themeToJson),
+    addTheme: ({ existing, name, baseStyleName, overrides, id }) =>
+      uiVariants.addTheme(existing.map(themeFromJson), name, baseStyleName, variantFromJson(overrides), id).map(themeToJson),
+    deleteTheme: ({ existing, id }) => uiVariants.deleteTheme(existing.map(themeFromJson), id).map(themeToJson),
+  },
   'search-groups.json': {
     groupOf: ({ tier }) => searchGroups.groupOf(tier),
     of: ({ hits }) => searchGroups.of(hits).map(([group, members]) => ({ group, hits: members })),

@@ -214,3 +214,6 @@ cites a decision only after naming the feature.
 
 - **Search groups (W-44, 2026-12-22).** Result groups and collapsed caps follow Android,
   preserving original hit order. Synced search-groups vectors remain mandatory.
+
+- **UI variants (W-45, 2026-12-22).** Override defaults, reader choices and saved-theme
+  handling follow Android. Synced ui-variants vectors and Kotlin codec checks remain mandatory.

@@ -105,7 +105,7 @@ try {
   if (!plugin) throw new Error('Missing Kotlin serialization compiler');
   rmSync(classes, { recursive: true, force: true }); mkdirSync(classes, { recursive: true });
   execFileSync(java, ['-cp', cp, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', `-Xplugin=${plugin}`,
-    '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt'), join(root, 'tests/kotlin/JsonBridge.kt'), join(root, 'tests/kotlin/HexFloatBridge.kt'), join(root, 'tests/kotlin/DoubleStringBridge.kt'), join(root, 'tests/kotlin/BackupBatchBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
+    '-classpath', cp, '-d', classes, ...sources.map((path) => join(android, path)), join(root, 'tests/kotlin/BackupBridge.kt'), join(root, 'tests/kotlin/JsonBridge.kt'), join(root, 'tests/kotlin/HexFloatBridge.kt'), join(root, 'tests/kotlin/DoubleStringBridge.kt'), join(root, 'tests/kotlin/BackupBatchBridge.kt'), join(root, 'tests/kotlin/VariantBridge.kt')], { stdio: ['ignore', 'pipe', 'pipe'] });
   const run = (input) => execFileSync(java, ['-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'], { input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 10 * 1024 * 1024 });
   const input = JSON.stringify({ app: 'kuki-labu', format: 1, favourites: [{ book: 'synthetic', number: 3 }] });
   const output = run(input); const parsed = JSON.parse(output);
@@ -132,6 +132,35 @@ try {
   for (const synthetic of formatInputs) {
     const androidOutput = run(synthetic);
     if (prettyOrderedJson(parseOrderedJson(androidOutput)) !== androidOutput) throw new Error('Android ordered JSON formatting mismatch');
+  }
+  // UI variants: compare synthetic codec cases with pinned Android, in addition to shared vectors.
+  const variants = await import('../src/domain/uiVariants.ts');
+  const variantFields = ['cardStyle', 'sliderStyle', 'glassBlurDp', 'showRecentlyViewed', 'hymnOfDayOnHome',
+    'iconPack', 'listDensity', 'lyricsVerseStyle'];
+  const variantValues = [null, 'GLASS', 'COZY', 'UNKNOWN', 'false', 'TRUE', true, false, 0, 1, -5, 2.3, 2147483648, [], {}, '15'];
+  const variantCases = ['{}', 'null', '[]', '', '{\"cardStyle\":\"GLASS\",\"glassBlurDp\":2e1}',
+    '{\"cardStyle\":\"GLASS\",\"showRecentlyViewed\":null}'];
+  for (const field of variantFields) for (const value of variantValues) variantCases.push(JSON.stringify({ cardStyle: 'GLASS', [field]: value }));
+  const baseTheme = { id: 'theme', name: 'sample', baseStyleName: 'STYLE', overrides: {} };
+  const themeCases = ['[]', '{}', 'null', '', JSON.stringify([baseTheme])];
+  for (const key of Object.keys(baseTheme)) for (const value of [null, 'sample', 123, true, {}, [], false]) {
+    themeCases.push(JSON.stringify([{ ...baseTheme, [key]: value }]));
+  }
+  for (const [mode, cases] of [['overrides', variantCases], ['themes', themeCases], ['choices', variantCases]]) {
+    const child = spawnSync(java, ['-cp', [classes, ...jars].join(delimiter), 'VariantBridgeKt', mode],
+      { input: cases.join('\n') + '\n', encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 1024 * 1024 });
+    if (child.status !== 0) throw new Error('Android UI variants probe failed');
+    const expected = child.stdout.trim().split('\n');
+    if (expected.length !== cases.length) throw new Error('Android UI variants probe returned incomplete output');
+    for (const [index, input] of cases.entries()) {
+      const value = variants.parseOverrides(input);
+      const actual = mode === 'themes' ? variants.serializeSavedThemes(variants.parseSavedThemes(input))
+        : mode === 'choices' ? `${variants.hasCustomizations(value)}|${variants.hasThemeCustomizations(value)}|` +
+          `${variants.serializeOverrides(variants.readerChoicesOnly(value))}|${variants.serializeOverrides(variants.keptAcrossPresets(value))}`
+        : variants.serializeOverrides(value);
+      if (actual !== expected[index]) throw new Error(`Android UI variants mismatch in ${mode} synthetic case ${index}`);
+    }
+    console.log(`UI variants ${mode}: ${cases.length} synthetic cases match Kotlin.`);
   }
   // Backup JSON lexer: compare synthetic structures with Kotlin's actual JSON parser.
   const jsonCases = ['{}', '[]', 'null', 'true', 'false', 'foo', '001', '1e', '"text"', '"line\nnext"',
