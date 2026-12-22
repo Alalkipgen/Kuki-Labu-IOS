@@ -40,7 +40,7 @@ separate from UI-literal auditing, which remains required once UI files appear.
 
 Phase 1 requires domain fixture search and the Android backup round trip. Phase 2 introduces
 network isolation; Phase 3 introduces production search and UI boundaries and text checks.
-Phase 1 also requires the planned domain files and the merged backup, setlist-share and chordpro pins to exist; presence is not proof of correctness. The vector runner and behavior tests remain mandatory. If a later feature appears early, its unfinished verification still fails closed. These gate
+Phase 1 also requires the planned domain files, settings and backup model files, and the merged backup, setlist-share and chordpro pins to exist; presence is not proof of correctness. The vector runner and behavior tests remain mandatory. If a later feature appears early, its unfinished verification still fails closed. These gate
 positions do not implement or waive any missing test.
 
 On local Amazon Linux only, `--skip-local-webkit` reports WebKit as skipped, not passed; the
@@ -54,6 +54,3 @@ The `backup-android` CI job compiles the pinned Android backup source and tests 
 synthetic JSON round trip. This does not run a web codec and does not satisfy the Phase 1
 Android → web → Android backup gate. That gate remains failing until the real cross-platform
 round trip is implemented and verified.
-
-Phase 1 coverage also requires the settings and backup model files; file presence alone does not
-verify Android defaults, precision, restore behavior or round-trip compatibility.
