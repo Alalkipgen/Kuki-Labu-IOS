@@ -137,16 +137,18 @@ Each line is one PR here (about 400 lines), named by feature. "Upstream" lines a
 
 ### Phase 0: setup, decisions and spikes (1 week, 4 PRs + 3 upstream)
 
-**Owner (no code):**
-- Create the Cloudflare Pages project **`kuki-labu`** (Direct Upload) at once, to hold
-  `kuki-labu.pages.dev`. If the name is taken, stop: a new origin needs a new decision before anything
-  else.
+**Owner (before real-data production deployment; deferred under W-16):**
+- Reserve or reconfirm Cloudflare Pages project **`kuki-labu`** (Direct Upload) for
+  `kuki-labu.pages.dev`. If the name is unavailable, a different origin needs an owner decision.
 - Turn on 2FA on the Cloudflare and GitHub accounts; create a Pages-only API token.
 - Create environments `web` (required reviewer: the owner; branch `main` only) and `preview`.
-- Create on his own computer: the `web-1` pack key (32 random bytes, base64) and an ECDSA P-256
-  signing key pair. Private parts → `web` secrets; the public key → the upstream web-channel PR.
+- Generate the `web-1` pack key and ECDSA P-256 signing key pair on the owner's computer. Private
+  parts go to `web` secrets; only the public signing key goes to the upstream web-channel PR.
 - Add a read-only deploy key for this repo on Kuki-Labu-Data → `DATA_DEPLOY_KEY`.
-- iOS floor (OD-4): **15.4 decided** (W-15); test the floor device in spike 3.
+- iOS floor (OD-4): **15.4 decided** (W-15); real-device verification is still required.
+
+Fixture development, tests and preview checks do not wait for production keys, the web signing
+public key or confirmation of the production origin. Fixture builds use throw-away keys only (W-16).
 
 **This repo:**
 1. `upstream-sync`: `upstream.lock.json` at `d108c13`, `tools/upstream-sync.mjs` (`--to`, `--check`,
@@ -158,9 +160,12 @@ Each line is one PR here (about 400 lines), named by feature. "Upstream" lines a
    17.x and 18.4+. Record the results in this plan; the iOS floor is already decided (W-15).
 4. `install-guide` copy and pictures: the steps for Safari, Chrome and Edge on iOS 15–26 (docs only).
 
-**Upstream:** web edition record; shared test vectors part 1; web channel in publish-pack.
+**Upstream:** web edition record; shared test vectors part 1. The web channel in publish-pack and its
+public key are deferred until pre-launch (W-16).
 
-**Exit:** the origin is held; environments and keys exist; OD-4 decided; spikes written up.
+**Exit:** iOS floor decided; shared test vectors available at the pin; both spikes completed and
+written up, including their actual device results; phase audit passes. Origin, production keys and
+environments are pre-launch gates rather than Phase 0 gates (W-16).
 
 ### Phase 1: scaffold and domain port (2 weeks, 13 PRs + 1 upstream)
 
