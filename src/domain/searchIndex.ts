@@ -18,14 +18,15 @@ function occurrences(body: string, term: string): number {
 export function averageTrigrams(lengths: readonly number[]): number {
   return lengths.reduce((sum, value) => sum + value, 0) / lengths.length || 1;
 }
-export function searchPhrase(documents: readonly SearchDocument[], query: string): SearchHit[] {
+export function searchPhrase(documents: readonly SearchDocument[], query: string, bookId: string | null = null): SearchHit[] {
   if (query.length < 3 || !documents.length) return [];
   let terms = [query];
-  let matches = documents.filter((row) => row.body.includes(query));
+  const candidatesInBook = bookId === null ? documents : documents.filter((row) => row.summary.bookId === bookId);
+  let matches = candidatesInBook.filter((row) => row.body.includes(query));
   if (!matches.length) {
     terms = looseningTokens(query);
     if (terms.length < 2) return [];
-    matches = documents.filter((row) => terms.every((term) => row.body.includes(term)));
+    matches = candidatesInBook.filter((row) => terms.every((term) => row.body.includes(term)));
   }
   if (!matches.length) return [];
   const lengths = documents.map((row) => Math.max(0, [...row.body].length - 2));

@@ -208,3 +208,6 @@ cites a decision only after naming the feature.
 
 - **Settings model (W-42, 2026-12-22).** The 23 Android-backed keys retain their types and
   Android defaults; absent optional values stay absent. Restore and settings UI are separate.
+
+- **Search service (W-43, 2026-12-22).** Search applies Android's book-filtered fallback,
+  global FTS statistics and 150-result snippet limit. Golden and SQLite fixture checks remain mandatory.
