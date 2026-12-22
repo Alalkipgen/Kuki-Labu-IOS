@@ -317,3 +317,7 @@ cites a decision only after naming the feature.
   `kl.ui_style` and `kl.theme` mirrors; the 20 styles' CSS is generated from the tokens at build.
   Inter font files are not shipped yet; the system font stands in.
 
+- **Tab history (W-67, 2026-12-22).** A tab tap replaces the history entry and an opened screen pushes
+  one, so Back returns to the tab below; a deep link's Back opens the Library. All four tabs stay
+  mounted and scroll in their own containers. Tab icons are Android's default pack paths.
+

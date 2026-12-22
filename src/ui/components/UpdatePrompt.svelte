@@ -16,7 +16,7 @@
     position: fixed;
     left: 16px;
     right: 16px;
-    bottom: calc(env(safe-area-inset-bottom) + 16px);
+    bottom: calc(env(safe-area-inset-bottom) + 72px); /* above the tab bar */
     display: flex;
     align-items: center;
     justify-content: space-between;

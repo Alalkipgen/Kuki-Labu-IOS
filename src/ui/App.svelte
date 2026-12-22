@@ -1,25 +1,93 @@
 <script lang="ts">
-  // The app frame. Screens arrive item by item (docs/PLAN.md Phase 3).
+  // The app frame: the four tabs stay mounted, so each keeps its place; the reader opens over them.
+  // Screens arrive item by item (docs/PLAN.md Phase 3).
   import { app } from '../state/app.svelte.ts';
+  import { router } from '../state/router.svelte.ts';
+  import { TABS, type Tab } from '../state/routes.ts';
   import { strings } from '../strings.gen.ts';
+  import PushedScreen from './components/PushedScreen.svelte';
+  import TabBar from './components/TabBar.svelte';
   import UpdatePrompt from './components/UpdatePrompt.svelte';
+
+  const titles: Record<Tab, string> = {
+    library: strings.app_name,
+    search: strings.tab_search,
+    saved: strings.tab_saved,
+    settings: strings.tab_settings,
+  };
+  const covered = $derived(router.route.screen === 'reader');
 </script>
 
-<main>
-  <h1>{strings.app_name}</h1>
-</main>
+<div class="frame">
+  <div class={['home', { covered }]}>
+    <div class="tabs">
+      {#each TABS as tab (tab)}
+        <main class={['tab', { active: router.tab === tab }]}>
+          <h1>{titles[tab]}</h1>
+        </main>
+      {/each}
+    </div>
+    <TabBar />
+  </div>
+  {#if router.route.screen === 'reader'}
+    <PushedScreen onback={() => router.back()} />
+  {/if}
+</div>
 
 {#if app.updateReady}
   <UpdatePrompt onreload={() => app.applyUpdate()} />
 {/if}
 
 <style>
-  main {
-    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px)
-      calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px);
+  .frame {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+  .home {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Hidden while the reader covers it, and only after the slide has finished. */
+  .covered {
+    visibility: hidden;
+    transition: visibility 0s 300ms;
+  }
+  .tabs {
+    position: relative;
+    flex: 1;
+  }
+  .tab {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) 16px
+      calc(env(safe-area-inset-left) + 16px);
+    visibility: hidden;
+    opacity: 0;
+  }
+  .tab.active {
+    visibility: visible;
+    opacity: 1;
   }
   h1 {
     margin: 0;
     font-size: 28px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tab {
+      transition: opacity 150ms, visibility 0s 150ms;
+    }
+    .tab.active {
+      transition: opacity 150ms;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .covered {
+      transition: none;
+    }
   }
 </style>
