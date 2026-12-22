@@ -51,9 +51,9 @@ jobs:
       - name: Fetch fixture for phase audit
         working-directory: .
         run: npm run upstream:fetch
-      - name: Run phase 0 audit
+      - name: Run phase 1 audit
         working-directory: .
-        run: node tools/audit-pwa.mjs --phase 0
+        run: node tools/audit-pwa.mjs --phase 1
   backup-android:
     runs-on: ubuntu-latest
     steps:
