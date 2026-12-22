@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { text } from '../src/domain/normalize.ts';
 import { strip } from '../src/domain/repeatMarks.ts';
 import { searchPhrase } from '../src/domain/searchIndex.ts';
+import { search as searchService } from '../src/domain/searchService.ts';
 
 const upstream = new URL('../.upstream/android/', import.meta.url);
 const fixtureRoot = new URL('fixtures/', upstream);
@@ -40,28 +41,38 @@ function sqliteTier(row, q) {
   const lyrics = row.writer && row.body.endsWith(row.writer) ? row.body.slice(0, -row.writer.length).trimEnd() : row.body;
   return row.writer.includes(q) && !q.split(' ').filter((term) => term.length >= 3).some((term) => lyrics.includes(term)) ? 4 : 3;
 }
-function sqliteResults(q) {
+function sqliteResults(q, bookId = null) {
   if (q.length < 3) return [];
-  let matches = query.all(quote(q));
+  const inBook = (match) => bookId === null || rows[Number(match.rowid) - 1].summary.bookId === bookId;
+  let matches = query.all(quote(q)).filter(inBook);
   if (!matches.length) {
     const terms = [...new Set(q.split(' ').filter((term) => term.length >= 3))];
     if (terms.length < 2) return [];
-    matches = query.all(terms.map(quote).join(' '));
+    matches = query.all(terms.map(quote).join(' ')).filter(inBook);
   }
   return matches.map((match) => ({ row: rows[Number(match.rowid) - 1], score: match.rank }))
     .sort((a, b) => sqliteTier(a.row, q) - sqliteTier(b.row, q) || a.score - b.score)
     .map(({ row }) => key(row.summary));
 }
-let matchedGolden = 0, matchedSqlite = 0, matchedCandidates = 0;
+let matchedGolden = 0, matchedSqlite = 0, matchedCandidates = 0, matchedService = 0, filteredChecks = 0, filteredMatches = 0;
+const books = [...new Set(rows.map((row) => row.summary.bookId))];
 for (const example of golden) {
   const q = norm(example.q);
   const actual = searchPhrase(rows, q).map(({ summary }) => key(summary));
   const sqlite = sqliteResults(q);
+  for (const bookId of books) {
+    const filtered = searchService(rows.map((index) => ({ index, lines: null })), example.q, pack.normalization, bookId).map(({ summary }) => key(summary));
+    filteredChecks++;
+    if (JSON.stringify(filtered.slice(0, 3)) === JSON.stringify(sqliteResults(q, bookId).slice(0, 3))) filteredMatches++;
+  }
+  const service = searchService(rows.map((index) => ({ index, lines: null })), example.q, pack.normalization).map(({ summary }) => key(summary));
+  if (JSON.stringify(service.slice(0, 3)) === JSON.stringify(example.expected)) matchedService++;
   if (JSON.stringify(actual.slice(0, 3)) === JSON.stringify(example.expected)) matchedGolden++;
   if (JSON.stringify(actual.slice(0, 3)) === JSON.stringify(sqlite.slice(0, 3))) matchedSqlite++;
   if (actual.length === sqlite.length && new Set(actual).size === new Set(sqlite).size && actual.every((id) => sqlite.includes(id))) matchedCandidates++;
 }
 db.close();
+console.log(`Search service: golden top-3 ${matchedService}/${golden.length}; filtered SQLite top-3 ${filteredMatches}/${filteredChecks}.`);
 console.log(`Search fixture: ${rows.length} synthetic entries; ${golden.length} queries.`);
 console.log(`Domain phrase index: golden top-3 ${matchedGolden}/${golden.length}; SQLite top-3 ${matchedSqlite}/${golden.length}; candidates ${matchedCandidates}/${golden.length}.`);
-if (matchedGolden !== golden.length || matchedSqlite !== golden.length || matchedCandidates !== golden.length) process.exitCode = 1;
+if (filteredMatches !== filteredChecks || matchedService !== golden.length || matchedGolden !== golden.length || matchedSqlite !== golden.length || matchedCandidates !== golden.length) process.exitCode = 1;

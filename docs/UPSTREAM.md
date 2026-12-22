@@ -340,3 +340,8 @@ missing rows, duplicates and explicit map-key lookup. The library UI is not buil
 
 `src/models/settings.ts` mirrors the backed-up key types and defaults in Android SettingsStore.
 Restore behavior and its merge rules are implemented separately.
+
+### Search service fixture
+
+`src/domain/searchService.ts` composes the pinned Android domain twins. The synthetic golden
+fixture checks unfiltered and book-filtered top-three results against SQLite FTS5.
