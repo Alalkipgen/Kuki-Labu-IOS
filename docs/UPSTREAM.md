@@ -372,3 +372,8 @@ are separate mandatory Phase 2 work, not supplied by this domain module.
 
 The phase audit requires every documented domain vector to be pinned; the vector runner separately
 rejects missing runners and executes every vendored case. A missing vector is never a pass.
+
+### Chord sheet vectors
+
+The pinned `chord-sheet.json` runs against `src/domain/chordSheet.ts`, covering key hints, word
+spans, file names, read/write and chord editing using synthetic placeholders.

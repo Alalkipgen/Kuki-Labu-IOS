@@ -1,0 +1,586 @@
+{
+  "schema": 1,
+  "name": "chord-sheet",
+  "source": "app/src/main/java/com/kukilabu/domain/ChordSheet.kt",
+  "twin": "src/domain/chordSheet.ts",
+  "generator": "SharedVectorsTest.chordSheet",
+  "cases": [
+    {
+      "name": "no solfa",
+      "call": "keyFromSolfa",
+      "input": {
+        "raw": null
+      },
+      "expect": null
+    },
+    {
+      "name": "plain key",
+      "call": "keyFromSolfa",
+      "input": {
+        "raw": "Doh is G.d"
+      },
+      "expect": "G"
+    },
+    {
+      "name": "flat key",
+      "call": "keyFromSolfa",
+      "input": {
+        "raw": "Doh is B♭. m"
+      },
+      "expect": "Bb"
+    },
+    {
+      "name": "sharp key",
+      "call": "keyFromSolfa",
+      "input": {
+        "raw": "Doh is F#"
+      },
+      "expect": "F#"
+    },
+    {
+      "name": "lowercase letter",
+      "call": "keyFromSolfa",
+      "input": {
+        "raw": "Doh is c"
+      },
+      "expect": "C"
+    },
+    {
+      "name": "no match",
+      "call": "keyFromSolfa",
+      "input": {
+        "raw": "Example"
+      },
+      "expect": null
+    },
+    {
+      "name": "empty words",
+      "call": "words",
+      "input": {
+        "text": ""
+      },
+      "expect": []
+    },
+    {
+      "name": "spaces and punctuation",
+      "call": "words",
+      "input": {
+        "text": "alpha  beta!"
+      },
+      "expect": [
+        {
+          "text": "alpha",
+          "at": 0,
+          "spanStart": 0,
+          "spanEndInclusive": 6
+        },
+        {
+          "text": "beta!",
+          "at": 7,
+          "spanStart": 7,
+          "spanEndInclusive": 12
+        }
+      ]
+    },
+    {
+      "name": "repeat marks and braces",
+      "call": "words",
+      "input": {
+        "text": "{alpha beta} (2)"
+      },
+      "expect": [
+        {
+          "text": "alpha",
+          "at": 1,
+          "spanStart": 0,
+          "spanEndInclusive": 6
+        },
+        {
+          "text": "beta",
+          "at": 7,
+          "spanStart": 7,
+          "spanEndInclusive": 16
+        }
+      ]
+    },
+    {
+      "name": "lone marks",
+      "call": "words",
+      "input": {
+        "text": "{ alpha } (2)"
+      },
+      "expect": [
+        {
+          "text": "alpha",
+          "at": 2,
+          "spanStart": 0,
+          "spanEndInclusive": 13
+        }
+      ]
+    },
+    {
+      "name": "safe title",
+      "call": "fileName",
+      "input": {
+        "number": 7,
+        "title": "Alpha / beta?"
+      },
+      "expect": "7 Alpha beta.cho"
+    },
+    {
+      "name": "empty safe title",
+      "call": "fileName",
+      "input": {
+        "number": 9,
+        "title": "?!"
+      },
+      "expect": "9.cho"
+    },
+    {
+      "name": "long title",
+      "call": "fileName",
+      "input": {
+        "number": 1,
+        "title": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      "expect": "1 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.cho"
+    },
+    {
+      "name": "blank sheet",
+      "call": "blankAndWrite",
+      "input": {
+        "key": "C",
+        "title": "Sample",
+        "verses": [
+          [
+            "alpha beta",
+            "gamma"
+          ]
+        ],
+        "chorus": [
+          "delta"
+        ]
+      },
+      "expect": {
+        "hymn": {
+          "verses": [
+            [
+              {
+                "text": "alpha beta",
+                "marks": []
+              },
+              {
+                "text": "gamma",
+                "marks": []
+              }
+            ]
+          ],
+          "chorus": [
+            {
+              "text": "delta",
+              "marks": []
+            }
+          ]
+        },
+        "hasChords": false,
+        "text": "{title: Sample}\n{key: C}\n\n{start_of_verse: 1}\nalpha beta\ngamma\n{end_of_verse}\n\n{start_of_chorus}\ndelta\n{end_of_chorus}\n"
+      }
+    },
+    {
+      "name": "empty sheet",
+      "call": "blankAndWrite",
+      "input": {
+        "key": null,
+        "title": null,
+        "verses": [],
+        "chorus": null
+      },
+      "expect": {
+        "hymn": {
+          "verses": [],
+          "chorus": null
+        },
+        "hasChords": false,
+        "text": ""
+      }
+    },
+    {
+      "name": "valid sheet",
+      "call": "readAndOutOfDate",
+      "input": {
+        "text": "{key: C}\n{sov}\n[C]alpha [G]beta\ngamma\n{eov}\n{soc}\ndelta\n{eoc}\n",
+        "verses": [
+          [
+            "alpha beta",
+            "gamma"
+          ]
+        ],
+        "chorus": [
+          "delta"
+        ]
+      },
+      "expect": {
+        "parsed": {
+          "key": "C",
+          "chords": {
+            "verses": [
+              [
+                {
+                  "text": "alpha beta",
+                  "marks": [
+                    {
+                      "index": 0,
+                      "chord": "C"
+                    },
+                    {
+                      "index": 6,
+                      "chord": "G"
+                    }
+                  ]
+                },
+                {
+                  "text": "gamma",
+                  "marks": []
+                }
+              ]
+            ],
+            "chorus": [
+              {
+                "text": "delta",
+                "marks": []
+              }
+            ]
+          }
+        },
+        "outOfDate": false
+      }
+    },
+    {
+      "name": "null sheet",
+      "call": "readAndOutOfDate",
+      "input": {
+        "text": null,
+        "verses": [
+          [
+            "alpha beta",
+            "gamma"
+          ]
+        ],
+        "chorus": [
+          "delta"
+        ]
+      },
+      "expect": {
+        "parsed": null,
+        "outOfDate": false
+      }
+    },
+    {
+      "name": "changed words",
+      "call": "readAndOutOfDate",
+      "input": {
+        "text": "{key: C}\n{sov}\n[C]alpha [G]beta\ngamma\n{eov}\n{soc}\ndelta\n{eoc}\n",
+        "verses": [
+          [
+            "alpha zeta",
+            "gamma"
+          ]
+        ],
+        "chorus": [
+          "delta"
+        ]
+      },
+      "expect": {
+        "parsed": null,
+        "outOfDate": true
+      }
+    },
+    {
+      "name": "unclosed section",
+      "call": "readAndOutOfDate",
+      "input": {
+        "text": "{sov}\nalpha beta",
+        "verses": [
+          [
+            "alpha beta",
+            "gamma"
+          ]
+        ],
+        "chorus": null
+      },
+      "expect": {
+        "parsed": null,
+        "outOfDate": true
+      }
+    },
+    {
+      "name": "invalid chord",
+      "call": "readAndOutOfDate",
+      "input": {
+        "text": "{sov}\n[bad]alpha beta\ngamma\n{eov}",
+        "verses": [
+          [
+            "alpha beta",
+            "gamma"
+          ]
+        ],
+        "chorus": null
+      },
+      "expect": {
+        "parsed": null,
+        "outOfDate": true
+      }
+    },
+    {
+      "name": "old repeat mark rebased",
+      "call": "readAndOutOfDate",
+      "input": {
+        "text": "{sov}\n[C]alpha [G]beta x2\n{eov}",
+        "verses": [
+          [
+            "alpha beta (2)"
+          ]
+        ],
+        "chorus": null
+      },
+      "expect": {
+        "parsed": {
+          "key": null,
+          "chords": {
+            "verses": [
+              [
+                {
+                  "text": "alpha beta (2)",
+                  "marks": [
+                    {
+                      "index": 0,
+                      "chord": "C"
+                    },
+                    {
+                      "index": 6,
+                      "chord": "G"
+                    }
+                  ]
+                }
+              ]
+            ],
+            "chorus": null
+          }
+        },
+        "outOfDate": false
+      }
+    },
+    {
+      "name": "bad key dropped",
+      "call": "readAndOutOfDate",
+      "input": {
+        "text": "{key: H}\n{sov}\nalpha\n{eov}",
+        "verses": [
+          [
+            "alpha"
+          ]
+        ],
+        "chorus": null
+      },
+      "expect": {
+        "parsed": {
+          "key": null,
+          "chords": {
+            "verses": [
+              [
+                {
+                  "text": "alpha",
+                  "marks": []
+                }
+              ]
+            ],
+            "chorus": null
+          }
+        },
+        "outOfDate": false
+      }
+    },
+    {
+      "name": "add chord",
+      "call": "withChord",
+      "input": {
+        "hymn": {
+          "verses": [
+            [
+              {
+                "text": "alpha beta",
+                "marks": []
+              }
+            ]
+          ],
+          "chorus": null
+        },
+        "verse": 0,
+        "line": 0,
+        "wordIndex": 1,
+        "chord": "G"
+      },
+      "expect": {
+        "hymn": {
+          "verses": [
+            [
+              {
+                "text": "alpha beta",
+                "marks": [
+                  {
+                    "index": 6,
+                    "chord": "G"
+                  }
+                ]
+              }
+            ]
+          ],
+          "chorus": null
+        },
+        "lineText": "alpha [G]beta",
+        "hasChords": true,
+        "originalChordOver": null
+      }
+    },
+    {
+      "name": "replace chord",
+      "call": "withChord",
+      "input": {
+        "hymn": {
+          "verses": [
+            [
+              {
+                "text": "alpha beta",
+                "marks": [
+                  {
+                    "index": 8,
+                    "chord": "C"
+                  }
+                ]
+              }
+            ]
+          ],
+          "chorus": null
+        },
+        "verse": 0,
+        "line": 0,
+        "wordIndex": 1,
+        "chord": "G7"
+      },
+      "expect": {
+        "hymn": {
+          "verses": [
+            [
+              {
+                "text": "alpha beta",
+                "marks": [
+                  {
+                    "index": 6,
+                    "chord": "G7"
+                  }
+                ]
+              }
+            ]
+          ],
+          "chorus": null
+        },
+        "lineText": "alpha [G7]beta",
+        "hasChords": true,
+        "originalChordOver": "C"
+      }
+    },
+    {
+      "name": "remove chord",
+      "call": "withChord",
+      "input": {
+        "hymn": {
+          "verses": [
+            [
+              {
+                "text": "alpha beta",
+                "marks": [
+                  {
+                    "index": 8,
+                    "chord": "C"
+                  }
+                ]
+              }
+            ]
+          ],
+          "chorus": null
+        },
+        "verse": 0,
+        "line": 0,
+        "wordIndex": 1,
+        "chord": null
+      },
+      "expect": {
+        "hymn": {
+          "verses": [
+            [
+              {
+                "text": "alpha beta",
+                "marks": []
+              }
+            ]
+          ],
+          "chorus": null
+        },
+        "lineText": "alpha beta",
+        "hasChords": false,
+        "originalChordOver": "C"
+      }
+    },
+    {
+      "name": "multiple chord ownership",
+      "call": "withChord",
+      "input": {
+        "hymn": {
+          "verses": [
+            [
+              {
+                "text": "alpha beta",
+                "marks": [
+                  {
+                    "index": 0,
+                    "chord": "C"
+                  },
+                  {
+                    "index": 0,
+                    "chord": "G"
+                  }
+                ]
+              }
+            ]
+          ],
+          "chorus": null
+        },
+        "verse": 0,
+        "line": 0,
+        "wordIndex": 0,
+        "chord": "D"
+      },
+      "expect": {
+        "hymn": {
+          "verses": [
+            [
+              {
+                "text": "alpha beta",
+                "marks": [
+                  {
+                    "index": 0,
+                    "chord": "D"
+                  }
+                ]
+              }
+            ]
+          ],
+          "chorus": null
+        },
+        "lineText": "[D]alpha beta",
+        "hasChords": true,
+        "originalChordOver": "C G"
+      }
+    }
+  ]
+}
