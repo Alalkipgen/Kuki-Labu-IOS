@@ -21,7 +21,8 @@ export function localWebkitSkip(args, env, osRelease) {
 export const gateIntroductions = Object.freeze({ productionSearch: 3, network: 2, uiStrings: 3, uiBoundaries: 3 });
 // Phase 1 coverage: presence is not a substitute for vector or behavior tests.
 export const phaseOneModules = Object.freeze([
-  'models/hymn.ts', 'models/user.ts', 'domain/normalize.ts', 'domain/repeatMarks.ts',
+  'models/hymn.ts', 'models/user.ts', 'models/settings.ts', 'models/backup.ts',
+  'domain/normalize.ts', 'domain/repeatMarks.ts',
   'domain/numberJump.ts', 'domain/bookOrder.ts', 'domain/bookShortName.ts', 'domain/barLabels.ts',
   'domain/searchRank.ts', 'domain/searchIndex.ts', 'domain/noSpaceSearch.ts', 'domain/snippet.ts',
   'domain/didYouMean.ts', 'domain/searchGroups.ts', 'domain/searchService.ts',

@@ -56,4 +56,6 @@ test('phase 1 coverage requires every planned module and merged vector pin', () 
   assert.deepEqual(missingPhaseOne((name) => name !== 'src/domain/backup.ts', lock), ['src/domain/backup.ts']);
   assert.deepEqual(missingPhaseOne(() => true, { vendored: {} }), phaseOneVectors.map((name) => `upstream/vectors/${name}`));
   assert.ok(phaseOneModules.includes('domain/hymnDataManifest.ts'));
+  assert.ok(phaseOneModules.includes('models/settings.ts'));
+  assert.ok(phaseOneModules.includes('models/backup.ts'));
 });

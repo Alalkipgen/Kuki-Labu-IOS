@@ -54,3 +54,6 @@ The `backup-android` CI job compiles the pinned Android backup source and tests 
 synthetic JSON round trip. This does not run a web codec and does not satisfy the Phase 1
 Android → web → Android backup gate. That gate remains failing until the real cross-platform
 round trip is implemented and verified.
+
+Phase 1 coverage also requires the settings and backup model files; file presence alone does not
+verify Android defaults, precision, restore behavior or round-trip compatibility.
