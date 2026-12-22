@@ -228,3 +228,12 @@ are checked against the pinned Kotlin codec in CI. This is formatting only, not
 a backup codec or an Android–web–Android interoperability test.
 
 Backup JSON lexer: the token reader is tested against the Kotlin JSON parser on synthetic cases. It is infrastructure only; Android–web backup interoperability is not yet complete.
+
+Backup encoding: the TypeScript serializer is compared byte-for-byte with the
+pinned Android codec using synthetic samples. This is encoding infrastructure;
+parsing, all shared vectors and Android–web–Android round-trip remain pending.
+
+Backup audit gate: isolated type definitions and an unconsumed encoding helper
+are infrastructure, not an exposed backup feature. Any consumer, other backup
+source or additional helper export activates the early round-trip gate; the
+round-trip verification remains mandatory at Phase 1.
