@@ -13,7 +13,8 @@
     "test:node": "node --test tests/*.test.mjs",
     "test:vitest": "vitest run --config vitest.config.ts",
     "strings:generate": "node tools/gen-strings.mjs",
-    "strings:check": "node tools/gen-strings.mjs --check"
+    "strings:check": "node tools/gen-strings.mjs --check",
+    "search:fixture": "node tools/check-search-golden.mjs"
   },
   "type": "module",
   "devDependencies": {

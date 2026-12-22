@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "name": "search-rank",
+  "source": "app/src/main/java/com/kukilabu/domain/SearchRank.kt",
+  "twin": "src/domain/searchRank.ts",
+  "generator": "SharedVectorsTest.searchRank",
+  "cases": [
+    {
+      "name": "loosen unique trigram tokens",
+      "call": "looseningTokens",
+      "input": {
+        "body": "",
+        "query": "qux ab zor qux",
+        "writer": ""
+      },
+      "expect": [
+        "qux",
+        "zor"
+      ]
+    },
+    {
+      "name": "writer suffix removed",
+      "call": "lyricText",
+      "input": {
+        "body": "qux zor writer",
+        "query": "",
+        "writer": "writer"
+      },
+      "expect": "qux zor"
+    },
+    {
+      "name": "non-suffix retained",
+      "call": "lyricText",
+      "input": {
+        "body": "writer qux",
+        "query": "",
+        "writer": "writer"
+      },
+      "expect": "writer qux"
+    },
+    {
+      "name": "match lyric token",
+      "call": "matchedLyrics",
+      "input": {
+        "body": "qux zor writer",
+        "query": "qux",
+        "writer": "writer"
+      },
+      "expect": "qux zor"
+    },
+    {
+      "name": "writer alone is not lyric",
+      "call": "matchedLyrics",
+      "input": {
+        "body": "qux zor writer",
+        "query": "writer",
+        "writer": "writer"
+      },
+      "expect": null
+    },
+    {
+      "name": "short token is not trigram",
+      "call": "matchedLyrics",
+      "input": {
+        "body": "ab zor",
+        "query": "ab",
+        "writer": ""
+      },
+      "expect": null
+    },
+    {
+      "name": "rank by tier then score",
+      "call": "rank",
+      "input": {
+        "query": "qux",
+        "candidates": [
+          {
+            "id": "1",
+            "bookId": "synthetic",
+            "number": 1,
+            "title": "other",
+            "first": "other",
+            "writer": "qux writer",
+            "matched": null,
+            "score": -3.0
+          },
+          {
+            "id": "2",
+            "bookId": "synthetic",
+            "number": 2,
+            "title": "other",
+            "first": "qux line",
+            "writer": "",
+            "matched": "qux line",
+            "score": -1.0
+          },
+          {
+            "id": "3",
+            "bookId": "synthetic",
+            "number": 3,
+            "title": "qux title",
+            "first": "",
+            "writer": "",
+            "matched": "qux line",
+            "score": -0.1
+          },
+          {
+            "id": "4",
+            "bookId": "synthetic",
+            "number": 4,
+            "title": "other",
+            "first": "other",
+            "writer": "",
+            "matched": "qux text",
+            "score": -10.0
+          },
+          {
+            "id": "5",
+            "bookId": "synthetic",
+            "number": 5,
+            "title": "qux title",
+            "first": "",
+            "writer": "",
+            "matched": "qux line",
+            "score": -2.0
+          }
+        ]
+      },
+      "expect": [
+        {
+          "id": "5",
+          "tier": 1
+        },
+        {
+          "id": "3",
+          "tier": 1
+        },
+        {
+          "id": "2",
+          "tier": 2
+        },
+        {
+          "id": "4",
+          "tier": 3
+        },
+        {
+          "id": "1",
+          "tier": 4
+        }
+      ]
+    }
+  ]
+}

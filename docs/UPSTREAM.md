@@ -102,6 +102,7 @@ Each vector file covers one Android domain file. Android writes it; this repo re
 |---|---|---|
 | `normalize.json` | `Normalize.kt` | `src/domain/normalize.ts` |
 | `search.json` (fixture corpus, by content hash: queries → exact top-3 EntryKeys, tier, group, snippet spans) | `HymnRepository.search`, `SearchRank.kt`, `NoSpaceSearch.kt`, `Snippet.kt`, `SearchGroups.kt`, `DidYouMean.kt` | `src/domain/search*.ts` |
+| `search-rank.json` | `SearchRank.kt` | `searchRank.ts` |
 | `number-jump.json` | `NumberJump.kt` | `numberJump.ts` |
 | `book-short-name.json` | `BookShortName.kt` | `bookShortName.ts` |
 | `bar-labels.json` | `BarLabels.kt` | `barLabels.ts` |

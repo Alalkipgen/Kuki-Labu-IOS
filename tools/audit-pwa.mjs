@@ -80,11 +80,12 @@ function audit(phase) {
   const appShell = existsSync(join(root, 'index.html'));
   if (pkg.scripts?.build) result('Toolchain build', cmd('npm', ['run', 'build']), appShell ? 'app build' : 'domain-only build until the app shell exists');
   else pending('Toolchain build', 1);
+  if (search) result('Production fixture search: Android top-3', !!pkg.scripts?.['search:fixture'] && cmd('npm', ['run', 'search:fixture']), 'domain phrase index; remaining search features tracked separately');
+  else pending('Production fixture search: Android top-3', 1);
   const checks = [
     ['Full UI/Svelte semantic layer boundaries', 1, ui],
     ['Same-origin-only network isolation', 1, sw || existsSync(join(root, 'src/data/hymnUpdates.ts'))],
     ['No hardcoded UI strings', 1, ui],
-    ['Production fixture search: Android top-3', 1, search],
     ['Android-compatible backup round trip', 1, backup],
     ['IndexedDB separation, atomicity and entry keys', 2, idb],
     ['Pack verification bypasses and negative tests', 2, manifest || pack],
