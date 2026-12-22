@@ -1,0 +1,90 @@
+<script lang="ts">
+  // Reader: load full text only on demand; discard late results when the route changes.
+  import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
+  import { corpus } from '../../state/corpus.svelte.ts';
+  import { reading } from '../../state/reading.ts';
+  import { router } from '../../state/router.svelte.ts';
+  import { formatString, strings } from '../../strings.gen.ts';
+  import LyricLine from '../components/LyricLine.svelte';
+  import NumberPad from '../components/NumberPad.svelte';
+  import Sheet from '../components/Sheet.svelte';
+
+  let { bookId, number, readEntry }: { bookId: string; number: number;
+    readEntry: (key: EntryKey) => Promise<HymnEntry | null> } = $props();
+  let entry = $state.raw<HymnEntry | null>(null);
+  let status = $state<'loading' | 'ready' | 'failed'>('loading');
+  let expanded = $state<number[]>([]);
+  let pad = $state(false);
+  const view = $derived(entry && reading(entry));
+  const book = $derived(corpus.books.find((item) => item.id === bookId));
+  const verseLabel = (n: number) => formatString('reader_verse', n);
+  const loadError = () => formatString('reader_load_failed', `${bookId} ${number}`);
+  const numberLabel = () => formatString('reader_number_go_to', number);
+  function open(nextBook: string, nextNumber: number): void {
+    pad = false;
+    router.open(`/reader/${nextBook}/${nextNumber}`);
+  }
+
+  $effect(() => {
+    const key = { bookId, number };
+    let active = true;
+    status = 'loading'; entry = null; expanded = [];
+    void readEntry(key).then((value) => {
+      if (!active) return;
+      entry = value; status = value ? 'ready' : 'failed';
+    }).catch(() => { if (active) status = 'failed'; });
+    return () => { active = false; };
+  });
+</script>
+
+{#if status === 'loading'}
+  <p class="notice" role="status">{strings.reader_loading}</p>
+{:else if status === 'failed'}
+  <p class="notice" role="alert">{loadError()}</p>
+{:else if entry && view}
+  <article class="page">
+    <header class="heading">
+      <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}</div>
+      <h1>{view.title}</h1>
+    </header>
+    {#each view.verses as verse, index}
+      <section class="verse" aria-label={verseLabel(index + 1)}>
+        {#each verse as line, lineIndex}
+          {#if lineIndex === 0}<div class="first"><span aria-hidden="true" class="verse-number">{index + 1}.</span><LyricLine {line} /></div>
+          {:else}<LyricLine {line} />{/if}
+        {/each}
+      </section>
+      {#if view.chorus && (index === 0 || entry.text.chorusAfterEachVerse)}
+        <section class="chorus" aria-label={strings.reader_chorus}>
+          {#if index > 0 && !expanded.includes(index)}
+            <button type="button" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>{strings.reader_chorus_folded}</button>
+          {:else}
+            <div class="chorus-label">{strings.reader_chorus}</div>
+            {#each view.chorus as line}<LyricLine {line} />{/each}
+            {#if index > 0}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}>{strings.reader_chorus_fold}</button>{/if}
+          {/if}
+        </section>
+      {/if}
+    {/each}
+  </article>
+  {#if pad}
+    <Sheet title={strings.jump_number_title} closeLabel={strings.jump_close} onclose={() => (pad = false)}>
+      <NumberPad initialBook={bookId} onopen={open} />
+    </Sheet>
+  {/if}
+{/if}
+
+<style>
+  .page { padding: 12px calc(env(safe-area-inset-right) + 20px) 100px calc(env(safe-area-inset-left) + 20px); }
+  .heading { margin-bottom: 28px; }
+  .meta { display: flex; align-items: center; gap: 8px; color: var(--kl-on-surface-variant); }
+  .number { min-width: 44px; min-height: 44px; padding: 2px 9px; border: 1px solid var(--kl-badge-border); border-radius: var(--kl-radius-badge); background: var(--kl-badge-bg); color: var(--kl-badge-text); }
+  h1 { margin: 10px 0 0; font-size: 28px; line-height: 1.2; overflow-wrap: anywhere; }
+  .verse, .chorus { margin: 0 4px 24px; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; }
+  .first { display: flex; gap: .5em; }
+  .verse-number { color: var(--kl-accent); font-weight: bold; }
+  .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--kl-chorus-bg); }
+  .chorus-label { color: var(--kl-accent); font-size: .675em; font-weight: bold; }
+  button { min-height: 44px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
+  .notice { margin: 20px; color: var(--kl-on-surface-variant); }
+</style>

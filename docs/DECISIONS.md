@@ -357,3 +357,8 @@ cites a decision only after naming the feature.
 - **Repeat marks presentation (W-73, 2026-12-22).** A state adapter prepares Android's parsed
   pieces, group positions and generated spoken strings for a lyric-line component. The component
   is not yet wired to the reader; the existing WebKit reader gate remains required when it is.
+
+- **Reader core (W-74, 2026-12-22).** The reader loads a full entry by book and number, discards
+  stale results on route changes, presents its default verse and chorus with repeat marks, and opens
+  the existing number keypad from the header.
+  Other reader layouts, reading controls and settings remain separate Phase 3 work.
