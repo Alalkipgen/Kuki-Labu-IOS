@@ -109,7 +109,7 @@ try {
     throw new Error('Android codec synthetic smoke test failed');
   }
   // Integer compatibility: compare with the pinned Kotlin codec, never a simulated Android implementation.
-  const integerTokens = ['0', '-0', '001', '-001', '1e2', '10e-1', '-10e-1', '1e', '0e-100000',
+  const integerTokens = ['0', '-0', '001', '-001', '1e2', '10e-1', '-10e-1', '1e', '1e++2', '1e-+2', '1e+', '1e1-2', '0e-100000',
     '1e-2147483649', '-92233720368547758080e-1', '9223372036854775807', '-9223372036854775808',
     '1.0', '+1', 'hello', '1e-1', '1e999', '0e99999', '9223372036854775808', '-9223372036854775809',
     '9223372036854775807e0', '--1'];
