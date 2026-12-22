@@ -1,11 +1,8 @@
 import { defineConfig } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
-// Scaffold: build an existing pure domain module until the app shell is implemented.
+// The app. The service worker is a second build (vite.sw.config.ts), run after this one.
 export default defineConfig({
   plugins: [svelte()],
-  build: {
-    target: 'safari15.4',
-    lib: { entry: 'src/domain/normalize.ts', formats: ['es'], fileName: 'normalize' },
-  },
+  build: { target: 'safari15.4' },
 });

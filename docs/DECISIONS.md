@@ -292,3 +292,11 @@ cites a decision only after naming the feature.
   standalone display mode, checked first. In-app browsers are named by their user-agent token, or
   by an iPhone or iPad web view that does not say `Safari/`. An in-app browser that copies Safari's
   user agent is seen as a browser tab and still gets the install guide.
+
+- **Offline app shell (W-61, 2026-12-22).** The service worker serves only the files listed at
+  build time and adds nothing at run time. The document is cached as `/` and is not revalidated in
+  the background: a new version arrives as a whole new worker. Pack paths are ignored in any
+  letter case or percent-encoding. The owner deferred the "Update ready" prompt to Phase 3, so
+  `src/ui/` stays out of Phase 2 until the UI strings check exists; until then a new version
+  starts after the app has been closed. Until screens exist, `src/main.ts` reports boot state as
+  data attributes on `<html>`.

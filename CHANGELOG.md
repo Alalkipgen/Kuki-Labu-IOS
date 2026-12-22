@@ -6,6 +6,8 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Offline: the app shell is saved on the phone and starts without a connection; it has no screens yet.
+- Storage: the installed app asks the phone to keep its data.
 - App mode: the app can tell a Home Screen app, an in-app browser and a browser tab apart; the screens for them are not built yet.
 - Phase 2 verification: the app shell must pass network, service-worker, size and offline checks.
 - Theme: Android's 20 styles are in place as data; screens do not use them yet.
