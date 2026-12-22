@@ -220,6 +220,10 @@ FTS5 table definition, loaded lazily (decision needed first).
 | `preview.yml` | on demand, environment `preview` | the fixture build to a Cloudflare preview URL (a different origin from production) |
 | `deploy.yml` | on demand from `main`, environment `web` (owner approves) | docs/DATA.md §5 |
 
+The `compat` job now runs `tools/compat-check.mjs`: it reports not applicable until pack, sealing or
+manifest code exists, then requires the matching `tests/compat/` suite and Android's `PackSeal.java`
+(Phase 2 data gates, W-52). The golden-set comparison stays in the phase audit.
+
 WebKit on Linux is not iOS Safari: it catches engine breaks early, and the device QA in
 docs/PLAN.md §6 stays required.
 
