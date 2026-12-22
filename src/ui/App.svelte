@@ -11,9 +11,10 @@
   import UpdatePrompt from './components/UpdatePrompt.svelte';
   import InAppBrowserGate from './screens/InAppBrowserGate.svelte';
   import InstallGuide from './screens/InstallGuide.svelte';
+  import Library from './screens/Library.svelte';
 
-  const titles: Record<Tab, string> = {
-    library: strings.app_name,
+  // Tabs whose screens are not built yet show their title.
+  const titles: Record<Exclude<Tab, 'library'>, string> = {
     search: strings.tab_search,
     saved: strings.tab_saved,
     settings: strings.tab_settings,
@@ -31,7 +32,11 @@
       <div class="tabs">
         {#each TABS as tab (tab)}
           <main class={['tab', { active: router.tab === tab }]}>
-            <h1>{titles[tab]}</h1>
+            {#if tab === 'library'}
+              <Library />
+            {:else}
+              <div class="title"><h1>{titles[tab]}</h1></div>
+            {/if}
           </main>
         {/each}
       </div>
@@ -72,15 +77,16 @@
     position: absolute;
     inset: 0;
     overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) 16px
-      calc(env(safe-area-inset-left) + 16px);
     visibility: hidden;
     opacity: 0;
   }
   .tab.active {
     visibility: visible;
     opacity: 1;
+  }
+  .title {
+    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) 16px
+      calc(env(safe-area-inset-left) + 16px);
   }
   h1 {
     margin: 0;

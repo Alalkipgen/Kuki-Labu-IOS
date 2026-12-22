@@ -325,3 +325,7 @@ cites a decision only after naming the feature.
   agent in `platform/env.ts`; they use text and line icons, not screenshots. The welcome screen and
   first download wait for the web signing public key (Phase 2 item 8) and a download network gate.
 
+- **Library (W-69, 2026-12-22).** `state/corpus.svelte.ts` holds the loaded hymns and `state/library.ts`
+  turns them into rows with the shared domain rules, so screens never read storage. Book order, both
+  sorts and the book bar follow Android; each book and order keeps its own scroll place (Android D-41).
+  Hymn of the Day stays off until its setting arrives with the style customizer.
