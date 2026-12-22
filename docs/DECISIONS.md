@@ -300,3 +300,7 @@ cites a decision only after naming the feature.
   `src/ui/` stays out of Phase 2 until the UI strings check exists; until then a new version
   starts after the app has been closed. Until screens exist, `src/main.ts` reports boot state as
   data attributes on `<html>`.
+
+- **UI strings check (W-62, 2026-12-22).** All reader-visible and spoken text in `src/ui/` comes
+  from `src/strings.gen.ts`. `tools/audit-ui-strings.mjs` replaces the placeholder gate; it runs in
+  `npm run check`, and the phase audit requires it once `src/ui/` exists or at phase 3.

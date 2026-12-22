@@ -209,8 +209,12 @@ function audit(phase, skipWebkit = false) {
     else if (skipWebkit) console.log(`SKIPPED: ${offline} — local only; CI WebKit remains mandatory`);
     else result(offline, cmd('npm', ['run', 'e2e']), offlineSpec);
   } else console.log(`not applicable yet: ${offline}`);
+  const uiStrings = 'No hardcoded UI strings';
+  if (ui || phase >= gateIntroductions.uiStrings) {
+    result(uiStrings, ui && cmd('node', ['tools/audit-ui-strings.mjs']) && cmd('node', ['--test', 'tests/audit-ui-strings.test.mjs']),
+      ui ? 'src/ui' : 'missing src/ui');
+  } else console.log(`not applicable yet: ${uiStrings}`);
   const checks = [
-    ['No hardcoded UI strings', gateIntroductions.uiStrings, ui],
     ['Robots and security headers', 2, headers],
     ['Reader repeat marks and VoiceOver', 3, reader],
     ['Lyric card repeat marks and pre-rendered sharing', 5, lyricCard],
