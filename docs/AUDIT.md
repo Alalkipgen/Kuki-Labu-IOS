@@ -40,7 +40,7 @@ separate from UI-literal auditing, which remains required once UI files appear.
 
 Phase 1 requires domain fixture search and the Android backup round trip. Phase 2 introduces
 network isolation; Phase 3 introduces production search and UI boundaries and text checks.
-If a later feature appears early, its unfinished verification still fails closed. These gate
+Phase 1 also requires the planned domain files and the merged backup, setlist-share and chordpro pins to exist; presence is not proof of correctness. The vector runner and behavior tests remain mandatory. If a later feature appears early, its unfinished verification still fails closed. These gate
 positions do not implement or waive any missing test.
 
 On local Amazon Linux only, `--skip-local-webkit` reports WebKit as skipped, not passed; the

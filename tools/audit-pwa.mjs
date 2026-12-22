@@ -19,6 +19,25 @@ export function localWebkitSkip(args, env, osRelease) {
   return true;
 }
 export const gateIntroductions = Object.freeze({ productionSearch: 3, network: 2, uiStrings: 3, uiBoundaries: 3 });
+// Phase 1 coverage: presence is not a substitute for vector or behavior tests.
+export const phaseOneModules = Object.freeze([
+  'models/hymn.ts', 'models/user.ts', 'domain/normalize.ts', 'domain/repeatMarks.ts',
+  'domain/numberJump.ts', 'domain/bookOrder.ts', 'domain/bookShortName.ts', 'domain/barLabels.ts',
+  'domain/searchRank.ts', 'domain/searchIndex.ts', 'domain/noSpaceSearch.ts', 'domain/snippet.ts',
+  'domain/didYouMean.ts', 'domain/searchGroups.ts', 'domain/searchService.ts',
+  'domain/chordPro.ts', 'domain/chordSheet.ts', 'domain/chordPalette.ts', 'domain/backup.ts',
+  'domain/settingsRestore.ts', 'domain/setlistShare.ts', 'domain/setlistOrder.ts', 'domain/setlistRun.ts',
+  'domain/shareText.ts', 'domain/autoScrollMath.ts', 'domain/pageSwipe.ts', 'domain/readingFormat.ts',
+  'domain/solfaLine.ts', 'domain/titleCase.ts', 'domain/dailyHymn.ts', 'domain/historyDays.ts',
+  'domain/recentSearches.ts', 'domain/entryRows.ts', 'domain/uiVariants.ts', 'domain/hymnDataManifest.ts',
+]);
+export const phaseOneVectors = Object.freeze(['backup.json', 'setlist-share.json', 'chordpro.json']);
+export function missingPhaseOne(hasFile, lock) {
+  return [
+    ...phaseOneModules.filter((file) => !hasFile(`src/${file}`)).map((file) => `src/${file}`),
+    ...phaseOneVectors.filter((file) => !lock?.vendored?.[`upstream/vectors/${file}`]).map((file) => `upstream/vectors/${file}`),
+  ];
+}
 export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
 }
@@ -61,6 +80,11 @@ function audit(phase, skipWebkit = false) {
   try { lock = JSON.parse(readFileSync(join(root, 'upstream.lock.json'), 'utf8')); } catch { lock = null; }
   const vectors = ['normalize.json', 'repeat-marks.json'];
   result('Phase 0 upstream vectors pinned', !!lock && vectors.every((name) => lock.vendored?.[`upstream/vectors/${name}`]));
+  if (phase >= 1) {
+    const missing = missingPhaseOne((path) => existsSync(join(root, path)), lock);
+    result('Phase 1 domain modules and merged vector pins present', missing.length === 0,
+      missing.length ? `missing ${missing.join(', ')}` : 'presence only; separate tests verify behavior');
+  } else console.log('not applicable yet: Phase 1 domain modules and merged vector pins present');
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
   result('All vendored vectors tested', !!pkg.scripts?.test && existsSync(join(root, 'tests/vectors.test.mjs')) && cmd('node', ['--test', 'tests/vectors.test.mjs']) && cmd('npm', ['test']), 'runner and npm test must both pass');
   result('Tracked-file path and credential-pattern scan', cmd('node', ['tools/scan-tracked.mjs']), 'pattern-based; not proof of absence');

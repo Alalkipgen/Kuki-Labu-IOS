@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { floorEnvironment, gateIntroductions, localWebkitSkip, parsePhase, pendingStatus } from '../tools/audit-pwa.mjs';
+import { floorEnvironment, gateIntroductions, localWebkitSkip, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors } from '../tools/audit-pwa.mjs';
 
 test('phase audit requires an exact phase argument', () => {
   for (let i = 0; i <= 6; i++) assert.equal(parsePhase(['--phase', String(i)]), i);
@@ -48,4 +48,12 @@ test('WebKit skip is local Amazon Linux only and cannot run in GitHub CI', () =>
   assert.throws(() => localWebkitSkip(args, { CI: 'true' }, amazon));
   assert.throws(() => localWebkitSkip(args, { GITHUB_ACTIONS: 'true' }, amazon));
   assert.throws(() => localWebkitSkip(args, {}, 'ID=ubuntu\n'));
+});
+
+test('phase 1 coverage requires every planned module and merged vector pin', () => {
+  const lock = { vendored: Object.fromEntries(phaseOneVectors.map((name) => [`upstream/vectors/${name}`, {}])) };
+  assert.deepEqual(missingPhaseOne(() => true, lock), []);
+  assert.deepEqual(missingPhaseOne((name) => name !== 'src/domain/backup.ts', lock), ['src/domain/backup.ts']);
+  assert.deepEqual(missingPhaseOne(() => true, { vendored: {} }), phaseOneVectors.map((name) => `upstream/vectors/${name}`));
+  assert.ok(phaseOneModules.includes('domain/hymnDataManifest.ts'));
 });
