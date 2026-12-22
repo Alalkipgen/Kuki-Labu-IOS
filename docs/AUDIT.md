@@ -22,3 +22,10 @@ tracked symlinks. Tests use synthetic patterns, never actual secrets or lyrics.
 
 This is a pattern-based guard, not proof that every possible secret or real lyric is absent; it
 does not scan untracked files or Git history. Never add real hymn data or secrets in the first place.
+
+## Scaffold build
+
+The Phase 1 scaffold builds an existing domain module with Vite and checks TypeScript and Vitest.
+This is not a PWA app shell and does not produce shell, font, fixture-pack or first-install size
+results. The size-budget gate becomes applicable when the actual shell appears, and no later than
+Phase 2.

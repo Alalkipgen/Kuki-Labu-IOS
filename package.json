@@ -6,11 +6,22 @@
     "upstream:check": "node tools/upstream-sync.mjs --check",
     "upstream:fetch": "node tools/upstream-sync.mjs --fetch",
     "upstream:sync": "node tools/upstream-sync.mjs",
-    "check": "npm run upstream:check && npm test",
-    "test": "node --test tests/*.test.mjs"
+    "check": "npm run upstream:check && npm run check:types && node tools/audit-domain-ast.mjs && npm test",
+    "test": "npm run test:node && npm run test:vitest",
+    "build": "vite build",
+    "check:types": "svelte-check --tsconfig ./tsconfig.json",
+    "test:node": "node --test tests/*.test.mjs",
+    "test:vitest": "vitest run --config vitest.config.ts"
   },
   "type": "module",
   "devDependencies": {
-    "typescript": "5.9.3"
+    "@sveltejs/vite-plugin-svelte": "7.4.0",
+    "svelte-check": "4.4.5",
+    "typescript": "5.9.3",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "svelte": "5.63.0"
   }
 }
