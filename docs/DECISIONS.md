@@ -308,3 +308,6 @@ cites a decision only after naming the feature.
 - **Production search gate (W-64, 2026-12-22).** The golden set is checked on the real screen, not
   only the domain index. The WebKit spec and fixture setup are gate files in `tools/`; the search
   screen meets the page contract in `docs/AUDIT.md`.
+
+- **Reader repeat-mark gate (W-65, 2026-12-22).** Pills, group bars and spoken text are checked on
+  the built reader in WebKit, using the fixture's marked hymns and Android's strings.

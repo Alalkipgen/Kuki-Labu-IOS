@@ -86,7 +86,7 @@ export function pendingStatus(current, introduced, exists = false) {
 }
 // Production screen gates (W-64): gate-owned specs in tools/ run against the built app in WebKit.
 export const uiGateConfig = 'tools/audit-ui.config.mjs';
-export const uiGateSpecs = Object.freeze({ search: 'tools/audit-search-ui.spec.mjs' });
+export const uiGateSpecs = Object.freeze({ search: 'tools/audit-search-ui.spec.mjs', reader: 'tools/audit-reader-ui.spec.mjs' });
 export function uiGateStatus(current, introduced, exists) {
   if (exists) return 'run';
   return current >= introduced ? 'missing screen' : 'not applicable yet';
@@ -180,6 +180,7 @@ function audit(phase, skipWebkit = false) {
   }
   uiGate('Production fixture search: Android top-3', uiGateSpecs.search, gateIntroductions.productionSearch,
     containsPath(/\/ui\/.*search[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i));
+  uiGate('Reader repeat marks and VoiceOver', uiGateSpecs.reader, 3, reader);
   const uiGuard = cmd('node', ['tools/audit-ui-ast.mjs']);
   result('UI/Svelte boundary guard regression tests', uiGuard && cmd('node', ['--test', 'tests/audit-ui-ast.test.mjs']));
   if (ui) result('Full UI/Svelte semantic layer boundaries', uiGuard);
@@ -231,7 +232,6 @@ function audit(phase, skipWebkit = false) {
   } else console.log(`not applicable yet: ${uiStrings}`);
   const checks = [
     ['Robots and security headers', 2, headers],
-    ['Reader repeat marks and VoiceOver', 3, reader],
     ['Lyric card repeat marks and pre-rendered sharing', 5, lyricCard],
   ];
   for (const [name, introduced, exists] of checks) pending(name, introduced, exists);
