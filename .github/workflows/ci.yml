@@ -20,6 +20,8 @@ jobs:
         run: npm run check
       - name: Verify pin, source files and fetched hashes
         run: npm run upstream:fetch
+      - name: Scan tracked files for restricted material
+        run: node tools/scan-tracked.mjs
   floor-spike:
     runs-on: ubuntu-latest
     defaults:
