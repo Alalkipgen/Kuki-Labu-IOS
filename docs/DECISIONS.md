@@ -267,6 +267,12 @@ cites a decision only after naming the feature.
   derived from the song lines when searched, as Android builds it lazily. A pack that repeats a
   number in a book is refused, because storage keys on it (W-4). Downloading is not built.
 
+- **Theme tokens (W-57, 2026-12-22).** The pin moves to `757b3b5` for `theme-tokens.json`.
+  Android's `baseStyleFor` returns a style's base tokens for all eight non-DYNAMIC themes and both
+  system modes, so iPhone does the same. DYNAMIC is unavailable, drawn as SYSTEM and kept in
+  storage. Tokens are generated from the vector, like strings; CSS variables and the boot script
+  belong to Phase 3.
+
 - **Fixture build data (W-58, 2026-12-22).** `npm run fixture:build` writes a sealed, signed pack of
   Android's synthetic fixture to `dist/fixture-data/`, with keys made for that run. The fixture
   declares no settled rights and no proofreading, and a web build imports only settled release

@@ -113,7 +113,7 @@ Each vector file covers one Android domain file. Android writes it; this repo re
 | `setlist-share.json`, `share-text.json` | `SetlistShare.kt`, `ShareText.kt` | same names |
 | `auto-scroll.json`, `page-swipe.json`, `reading-format.json`, `daily-hymn.json`, `title-case.json`, `history-days.json`, `recent-searches.json`, `setlist-order.json`, `solfa-line.json` | the Kotlin file of the same name | the TS file of the same name |
 | `ui-variants.json` (settings codec strings both ways) | `UiVariantModels.kt` (`VariantCodec`) | `uiVariants.ts` |
-| `theme-tokens.json` (every UiStyle × ThemeChoice: colours `#AARRGGBB`, radii, borders) | `ui/theme/` | `src/theme/tokens.ts` |
+| `theme-tokens.json` (20 styles; 320 cases for every non-DYNAMIC theme and system mode: colours `#AARRGGBB`, radii, borders, shapes) | `ui/theme/` | `src/theme/tokens.ts`, generated `tokens.gen.ts` |
 | `card-layout.json` (fixture cards: lyric px chosen, line breaks, block heights) | `LyricCardLayout.kt`, `LyricCardRenderer.kt` | `src/ui/share/cardLayout.ts` |
 | `manifest-policy.json` (manifest accept/refuse cases for channel `web`) | `HymnDataManifest.kt` | `hymnDataManifest.ts` |
 
