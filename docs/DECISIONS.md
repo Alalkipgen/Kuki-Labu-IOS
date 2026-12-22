@@ -235,8 +235,42 @@ cites a decision only after naming the feature.
   paths, preventing a parent directory from activating future gates. Existing checks stay mandatory.
 - **Chord palette (W-51, 2026-12-22).** Note spelling, scales and chord suggestions follow
   Android. Synced chord-palette vectors remain mandatory.
-- **Theme tokens (W-57, 2026-12-22).** The pin moves to `757b3b5` for `theme-tokens.json`.
-  Android's `baseStyleFor` returns a style's base tokens for all eight non-DYNAMIC themes and both
-  system modes, so iPhone does the same. DYNAMIC is unavailable, drawn as SYSTEM and kept in
-  storage. Tokens are generated from the vector, like strings; CSS variables and the boot script
-  belong to Phase 3.
+
+- **Phase 2 data gates (W-52, 2026-12-22).** The phase audit replaces its two "not implemented"
+  placeholders for IndexedDB and pack verification with real checks. Once a listed source exists,
+  its feature is detected or phase 2 is audited, the planned module and its test suite are both
+  required, with no disabled or focused cases. A `compat` CI job compares sealed packs and manifest
+  signatures with Android's `PackSeal.java` at the pin. No existing check is removed. Service worker,
+  header, budget and offline-reload checks stay unimplemented and still fail closed.
+
+- **Storage databases (W-53, 2026-12-22).** `kuki-hymns` and `kuki-user` version 1 follow
+  docs/ARCHITECTURE.md §6, with entry rows keyed by book and number. `data/db.ts` is the only
+  wrapper: a transaction resolves after commit, a failure writes nothing, and asynchronous work
+  is refused. `fake-indexeddb` 6.2.9 is a test-only dependency (W-8).
+
+- **Sealed pack (W-54, 2026-12-22).** `data/packOpen.ts` follows Android's `PackCipher`: header
+  checks, key id, AES-256-GCM with the header as additional data and a 32 MiB plaintext limit.
+  `tools/seal.mjs` writes the same bytes and both are compared with `PackSeal.java` at the pin.
+  `fflate` 0.8.4 is a runtime dependency for iOS below 16.4. It is bundled statically because
+  dynamic imports are not allowed; since it skips the gzip trailer, the app checks CRC32 and size
+  as Android's reader does. Opening a pack is not authenticity; the signed manifest is.
+
+- **Manifest signature (W-55, 2026-12-22).** `data/manifest.ts` verifies ECDSA P-256 over the exact
+  manifest bytes before parsing, accepts only strict DER and padded base64, then applies the web
+  policy (W-47). The public key and key id come from the build; no web key exists yet (W-16).
+  Pack size, hash, opening and counts are checked by the importer.
+
+- **Importer (W-56, 2026-12-22).** `data/importer.ts` checks in Android's order (manifest, size,
+  SHA-256, opening, header, content, counts) and replaces all hymn stores in one transaction, which
+  never lowers the installed version. `songs` keeps the pack's song so the index can be rebuilt with
+  writer aliases when `INDEX_FORMAT` (2, as Android) changes. No-space data is not stored; it is
+  derived from the song lines when searched, as Android builds it lazily. A pack that repeats a
+  number in a book is refused, because storage keys on it (W-4). Downloading is not built.
+
+- **Fixture build data (W-58, 2026-12-22).** `npm run fixture:build` writes a sealed, signed pack of
+  Android's synthetic fixture to `dist/fixture-data/`, with keys made for that run. The fixture
+  declares no settled rights and no proofreading, and a web build imports only settled release
+  packs, so the tool marks a temporary copy `owner-decision` and proofread. It refuses any data
+  whose manifest does not say `fixture: true`. `trust.json` holds the run's pack key and public key
+  for the fixture app build, which does not exist until the app shell does; neither is ever
+  committed.
