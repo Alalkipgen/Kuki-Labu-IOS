@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Search suggestions: Android-compatible spelling suggestions are in place; the search screen is not built yet.
 - Page swipe: Android-compatible gesture thresholds and edge resistance are in place; the reader UI is not built yet.
 - Search: Android-compatible no-space matching and highlight spans are in place; the search screen is not built yet.
 - ChordPro: Android-compatible chord parsing and alignment are in place; the chords UI is not built yet.

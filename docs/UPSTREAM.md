@@ -258,3 +258,9 @@ not built yet.
 
 The pinned `page-swipe.json` runs against `src/domain/pageSwipe.ts`, covering gesture following,
 edge resistance and settling. Reader gesture wiring is not built yet.
+
+
+### Search suggestion vectors
+
+The pinned `did-you-mean.json` runs against `src/domain/didYouMean.ts`, including UTF-16 edit
+distance and vocabulary tie ordering. The search UI is not built yet.
