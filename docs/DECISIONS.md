@@ -187,3 +187,6 @@ cites a decision only after naming the feature.
 
 - **Search snippet (W-35, 2026-12-22).** Selection, highlighting and snippet windows follow
   Android phrase-first and UTF-16 rules. Synced snippet vectors remain mandatory.
+
+- **Hymn of the Day (W-36, 2026-12-22).** Deterministic rotation and ordering follow Android
+  with signed epoch-day precision. Synced daily-hymn vectors remain mandatory.
