@@ -178,3 +178,6 @@ cites a decision only after naming the feature.
 
 - **Title case (W-32, 2026-12-22).** Display and casing follow Android splitting, trimming
   and UTF-16 character rules. The synced title-case vectors remain mandatory.
+
+- **Recent searches (W-33, 2026-12-22).** Recent-query ordering, capacity and case-insensitive
+  comparisons follow Android. The synced recent-searches vectors remain mandatory.
