@@ -11,7 +11,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const android = join(root, '.upstream/android');
 const cache = join(root, '.upstream/kotlin');
 const classes = join(cache, 'classes');
-const base = 'https://repo.maven.apache.org/maven2/';
+const bases = ['https://repo.maven.apache.org/maven2/', 'https://repo1.maven.org/maven2/',
+  'https://maven-central.storage-download.googleapis.com/maven2/'];
 const artifacts = [
   ['org/jetbrains/kotlin/kotlin-compiler-embeddable/2.3.21/kotlin-compiler-embeddable-2.3.21.jar', 'd3e70fb011675e77ef00f1a68918d3cd91eed26058977d1e3ea2a37a293233af'],
   ['org/jetbrains/kotlin/kotlin-daemon-embeddable/2.3.21/kotlin-daemon-embeddable-2.3.21.jar', '222fc10a3c22e74d30369bf8a0ca6c4f9372eac7d4a0081e290c256fa4d30fb2'],
@@ -72,7 +73,16 @@ async function jarFiles() {
   for (const [path, expected] of artifacts) {
     const dest = join(cache, path.split('/').at(-1));
     if (existsSync(dest) && (!lstatSync(dest).isFile() || lstatSync(dest).isSymbolicLink())) throw new Error('Invalid artifact cache entry');
-    const bytes = existsSync(dest) ? readFileSync(dest) : await download(base + path);
+    let bytes;
+    if (existsSync(dest)) bytes = readFileSync(dest);
+    else {
+      const errors = [];
+      for (const base of bases) {
+        try { bytes = await download(base + path); break; }
+        catch (error) { errors.push(`${new URL(base).hostname}: ${error.message}`); }
+      }
+      if (!bytes) throw new Error(`Kotlin artifact unavailable: ${errors.join('; ')}`);
+    }
     if (hash(bytes) !== expected) throw new Error(`Kotlin artifact integrity mismatch: ${path.split('/').at(-1)}`);
     if (!existsSync(dest)) writeFileSync(dest, bytes, { flag: 'wx' });
     result.push(dest);

@@ -58,3 +58,6 @@ round trip is implemented and verified.
 Backup Android smoke failures emit a GitHub Actions error annotation with the failure's first
 line. This aids diagnosis when CI job logs require sign-in; it never changes the exit status or
 prints backup contents.
+
+Backup test tooling may try fixed Maven Central mirrors if a download fails. Every downloaded
+artifact still must match its pinned digest; redirects are not followed.
