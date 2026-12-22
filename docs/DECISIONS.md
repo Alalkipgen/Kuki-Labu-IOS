@@ -259,3 +259,10 @@ cites a decision only after naming the feature.
   manifest bytes before parsing, accepts only strict DER and padded base64, then applies the web
   policy (W-47). The public key and key id come from the build; no web key exists yet (W-16).
   Pack size, hash, opening and counts are checked by the importer.
+
+- **Importer (W-56, 2026-12-22).** `data/importer.ts` checks in Android's order (manifest, size,
+  SHA-256, opening, header, content, counts) and replaces all hymn stores in one transaction, which
+  never lowers the installed version. `songs` keeps the pack's song so the index can be rebuilt with
+  writer aliases when `INDEX_FORMAT` (2, as Android) changes. No-space data is not stored; it is
+  derived from the song lines when searched, as Android builds it lazily. A pack that repeats a
+  number in a book is refused, because storage keys on it (W-4). Downloading is not built.

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { fileURLToPath } from 'node:url';
 import { text } from '../src/domain/normalize.ts';
-import { strip } from '../src/domain/repeatMarks.ts';
+import { assembleCorpus, deriveCorpus, parsePack } from '../src/domain/packContent.ts';
 import { searchPhrase } from '../src/domain/searchIndex.ts';
 import { search as searchService } from '../src/domain/searchService.ts';
 
@@ -14,19 +14,15 @@ const manifest = JSON.parse(readFileSync(new URL('data/manifest.json', fixtureRo
 if (manifest.fixture !== true) throw new Error('Search fixture is not synthetic');
 const packed = spawnSync('python3', ['tool/pack_data.py'], { cwd: upstream, encoding: 'utf8', env: { ...process.env, KUKI_DATA_ROOT: fileURLToPath(fixtureRoot) } });
 if (packed.status !== 0) throw new Error('Synthetic fixture pack generation failed');
-const pack = JSON.parse(readFileSync(new URL('build/hymns-pack.json', upstream), 'utf8'));
+// The same decoding and index derivation the app importer stores and loads at boot.
+const pack = parsePack(readFileSync(new URL('build/hymns-pack.json', upstream), 'utf8'));
+const corpus = pack && deriveCorpus(pack);
+if (!corpus) throw new Error('Synthetic fixture pack is not importable');
 const golden = readFileSync(new URL('fixtures/test-data/golden-search.tsv', upstream), 'utf8').split(/\r?\n/)
   .filter((line) => line && !line.startsWith('#') && !line.startsWith('query\t'))
   .map((line) => { const [q, expected = ''] = line.split('\t'); return { q, expected: expected.split(',').map((x) => x.trim()).filter(Boolean) }; });
 const norm = (value) => text(value, pack.normalization);
-const people = (song) => [song.work.writer, song.work.composer].filter(Boolean).flatMap((p) => [p.name, ...(p.alsoKnownAs ?? [])]).join(' ');
-const songs = new Map(pack.songs.filter((song) => song.status === 'active').map((song) => [song.id, song]));
-const rows = pack.books.flatMap((book) => book.entries.flatMap((entry) => {
-  const song = songs.get(entry.songId); if (!song) return [];
-  return [{ summary: { id: song.id, bookId: book.id, number: entry.number, title: song.title, firstLine: song.firstLine },
-    title: norm(song.title), first: norm(song.firstLine), writer: norm(people(song)),
-    body: norm([song.title, song.firstLine, ...song.verses.flat().map(strip), ...(song.chorus ?? []).map(strip), people(song)].join('\n')) }];
-}));
+const rows = assembleCorpus(corpus).records.map((record) => record.index);
 if (!rows.length || !golden.length) throw new Error('Search fixture or golden set is empty');
 const key = (summary) => `${summary.bookId}/${summary.number}`;
 const db = new DatabaseSync(':memory:');
