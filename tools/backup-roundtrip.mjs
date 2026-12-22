@@ -67,6 +67,11 @@ const examples = [
   ['hexadecimal leading fraction', '{"app":"kuki-labu","format":1,"settings":{"n":0x.8p3}}'],
   ['legacy rounding', '{"app":"kuki-labu","format":1,"settings":{"n":2.4369319274504397e25}}'],
 ];
+for (const [label, input] of examples.filter(([name]) => name.startsWith('hexadecimal'))) {
+  const native = android(input);
+  assert.equal(native.status, 0, `Android rejected ${label}`);
+  assert.equal(web(input), native.stdout, `Web parsed ${label} differently from Android`);
+}
 for (const [label, input] of examples) androidWebAndroid(input, label);
 for (const input of ['{}', '{"app":"wrong","format":1}', '{"app":"kuki-labu","format":3}',
   '{"app":"kuki-labu","format":1,"createdAt":9223372036854775808}']) {
