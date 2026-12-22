@@ -242,3 +242,8 @@ cites a decision only after naming the feature.
   required, with no disabled or focused cases. A `compat` CI job compares sealed packs and manifest
   signatures with Android's `PackSeal.java` at the pin. No existing check is removed. Service worker,
   header, budget and offline-reload checks stay unimplemented and still fail closed.
+
+- **Storage databases (W-53, 2026-12-22).** `kuki-hymns` and `kuki-user` version 1 follow
+  docs/ARCHITECTURE.md §6, with entry rows keyed by book and number. `data/db.ts` is the only
+  wrapper: a transaction resolves after commit, a failure writes nothing, and asynchronous work
+  is refused. `fake-indexeddb` 6.2.9 is a test-only dependency (W-8).
