@@ -3,12 +3,13 @@
   import type { Snippet } from 'svelte';
   import { router } from '../../state/router.svelte.ts';
 
-  interface Props { bookId: string; number: number; title: string; children?: Snippet }
-  let { bookId, number, title, children }: Props = $props();
+  interface Props { bookId: string; number: number; title: string; onopen?: () => void; children?: Snippet }
+  let { bookId, number, title, onopen, children }: Props = $props();
   const path = $derived(`/reader/${bookId}/${number}`);
 
   function open(event: MouseEvent): void {
     event.preventDefault();
+    onopen?.();
     router.open(path);
   }
 </script>

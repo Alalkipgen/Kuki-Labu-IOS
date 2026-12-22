@@ -348,3 +348,8 @@ cites a decision only after naming the feature.
   those hits when fewer than three exact results exist. It keeps every golden hit and its order;
   the extra expectation uses the domain no-space implementation, so its vector suite remains
   essential independent coverage. This is a gate-only change for owner review.
+
+- **Search screen (W-72, 2026-12-22).** The screen composes the pinned search, grouping, number-jump,
+  no-space, snippet and suggestion rules over the loaded corpus. Recent searches use the Android
+  newline-delimited setting in the user database. The Search UI remains subject to the production
+  search gate and its separately reviewed no-space expectation.
