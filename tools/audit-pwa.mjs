@@ -14,7 +14,7 @@ export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
 }
 export function cmd(command, args) {
-  console.log(`Running: ${command} ${args.join(' ')}`);
+  console.log(`Running check: ${command}`);
   const result = spawnSync(command, args, { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] });
   if (result.error) console.error(`Command failed to start: ${result.error.message}`);
   if (result.signal) console.error(`Command terminated by signal: ${result.signal}`);

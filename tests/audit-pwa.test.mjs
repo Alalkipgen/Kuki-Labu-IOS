@@ -18,6 +18,6 @@ test('phase audit preserves output from a failing child check', () => {
     process.exitCode = cmd(process.execPath, ['-e', "console.log('out-marker'); console.error('err-marker'); process.exit(3)"]) ? 1 : 0;`;
   const run = spawnSync(process.execPath, ['--input-type=module', '-e', script], { encoding: 'utf8' });
   assert.equal(run.status, 0);
-  assert.match(run.stdout, /out-marker/);
-  assert.match(run.stderr, /err-marker/);
+  assert.match(run.stdout, /^out-marker$/m);
+  assert.match(run.stderr, /^err-marker$/m);
 });
