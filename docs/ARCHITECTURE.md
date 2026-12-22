@@ -122,9 +122,9 @@ Types live in `src/models/hymn.ts` and `src/models/user.ts`, field for field as 
 |---|---|---|---|---|
 | `kuki-hymns` v1 | `meta` | `"current"` | — | `dataVersion`, `contentHash`, `keyId`, `packMode`, `importedAt`, `indexKey`, `normalization` |
 | | `books` | `id` | — | `BookInfo` with the entry order |
-| | `songs` | `id` | — | `HymnText` as in the pack |
+| | `songs` | `id` | — | the pack's song, mapped to `HymnText` on read (as Android's `bodyJson`) |
 | | `entries` | `[bookId, number]` | `bySong` | `{bookId, number, songId}` |
-| | `search` | `[bookId, number]` | — | normalized title, first line, writer, body, no-space data |
+| | `search` | `[bookId, number]` | — | normalized title, first line, writer, body |
 | `kuki-user` v1 | `favourites` | `[bookId, number]` | `byAdded` | |
 | | `history` | `[bookId, number]` | `byViewed` | trimmed to 100 on every write |
 | | `setlists` | `id` (auto) | `bySyncId` (unique) | |
@@ -165,7 +165,7 @@ the web reproduces its results in memory.
 10. **Did you mean** when nothing is found.
 
 The index is built at import (`normalizedTitle`, `normalizedFirstLine`, `normalizedWriter`,
-`normalizedBody`, no-space data) and keyed `"<contentHash>:<INDEX_FORMAT>"`; it is rebuilt when
+`normalizedBody`) and keyed `"<contentHash>:<INDEX_FORMAT>"`; it is rebuilt when
 the key differs.
 
 **Acceptance:** the shared `search.json` vectors and the fixture golden set give exactly Android's
@@ -214,11 +214,15 @@ FTS5 table definition, loaded lazily (decision needed first).
 | Workflow | When | What |
 |---|---|---|
 | `ci.yml` → `check` | every PR and push | `npm ci`; upstream hashes (offline); regenerate strings and fail on a diff; import-graph lint; `svelte-check`; vitest (domain, vectors, data layer on `fake-indexeddb`, theme contrast); `vite build` of the fixture app; budgets |
-| `ci.yml` → `compat` | every PR and push | `npm run upstream:fetch`; build the fixture pack with Android's `pack_data.py`; seal with `PackSeal.java` and open with `packOpen.ts`, and the reverse with `tools/seal.mjs`, each with a throw-away key; the fixture golden set must give Android's exact top-3 |
+| `ci.yml` → `compat` | every PR and push | `npm run upstream:fetch`; build the fixture pack with Android's `pack_data.py`; seal with `PackSeal.java` and open with `packOpen.ts`, and the reverse with `tools/seal.mjs`, each with a throw-away key; the fixture golden set must give Android's exact top-3; the fixture build data (`tools/fixture-pack.mjs`) must import |
 | `ci.yml` → `e2e` | every PR and push | Playwright **WebKit** on the fixture build: boot, open a hymn, search, favourite, setlist, backup save and restore, offline reload |
 | `upstream-watch.yml` | weekly, on demand | docs/UPSTREAM.md §5 |
 | `preview.yml` | on demand, environment `preview` | the fixture build to a Cloudflare preview URL (a different origin from production) |
 | `deploy.yml` | on demand from `main`, environment `web` (owner approves) | docs/DATA.md §5 |
+
+The `compat` job now runs `tools/compat-check.mjs`: it reports not applicable until pack, sealing or
+manifest code exists, then requires the matching `tests/compat/` suite and Android's `PackSeal.java`
+(Phase 2 data gates, W-52). The golden-set comparison stays in the phase audit.
 
 WebKit on Linux is not iOS Safari: it catches engine breaks early, and the device QA in
 docs/PLAN.md §6 stays required.
@@ -233,7 +237,7 @@ search per keystroke < 50 ms, pack import < 3 s.
 |---|---|---|
 | `svelte` 5, `vite`, `@sveltejs/vite-plugin-svelte`, `typescript` | UI and build | shell ≤ 60 KB gzip |
 | `svelte-check`, `vitest`, `fake-indexeddb`, `@playwright/test` | checks and tests | dev only |
-| `fflate` (inflate only) | gunzip where `DecompressionStream` is missing (iOS < 16.4) | about 8 KB, loaded only there |
+| `fflate` (inflate only) | gunzip where `DecompressionStream` is missing (iOS < 16.4) | bundled statically, used only there (sealed pack, W-54) |
 | `wrangler` | deploy to Cloudflare Pages | CI only |
 
 Not used, on purpose: Tailwind (the Android tokens map 1:1 to CSS custom properties), `idb`

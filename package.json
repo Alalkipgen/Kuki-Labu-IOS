@@ -17,6 +17,7 @@
     "theme:generate": "node tools/gen-theme.mjs",
     "theme:check": "node tools/gen-theme.mjs --check",
     "search:fixture": "node tools/check-search-golden.mjs",
+    "fixture:build": "node tools/fixture-pack.mjs",
     "backup:android-smoke": "node tools/backup-android-smoke.mjs",
     "backup:roundtrip": "node tools/backup-roundtrip.mjs"
   },
@@ -24,12 +25,14 @@
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "7.4.0",
     "@xmldom/xmldom": "0.9.12",
+    "fake-indexeddb": "6.2.9",
     "svelte-check": "4.4.5",
     "typescript": "5.9.3",
     "vite": "8.4.5",
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "fflate": "0.8.4",
     "svelte": "5.63.0"
   }
 }

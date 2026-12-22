@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { floorEnvironment, gateIntroductions, localWebkitSkip, matchesSourcePath, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors } from '../tools/audit-pwa.mjs';
+import { compatSuites, requiredCompat } from '../tools/compat-check.mjs';
+import { floorEnvironment, gateIntroductions, localWebkitSkip, matchesSourcePath, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors, disabledTest, phaseTwoDataGates, requiredDataSuites } from '../tools/audit-pwa.mjs';
 
 test('phase audit requires an exact phase argument', () => {
   for (let i = 0; i <= 6; i++) assert.equal(parsePhase(['--phase', String(i)]), i);
@@ -79,4 +80,32 @@ test('phase audit identifies features relative to the repository', () => {
     assert.equal(matchesSourcePath(root, `${root}/src/domain/backup.ts`, pack), false);
     assert.equal(matchesSourcePath(root, `${root}/src/data/sealedPack.ts`, pack), true);
   }
+});
+
+// Phase 2 data gates: absent features stay pending, present features need their exact suites.
+test('phase 2 data suites are required by source, detection or phase', () => {
+  const { storage, pack } = phaseTwoDataGates;
+  const has = (...files) => (file) => files.includes(file);
+  assert.equal(requiredDataSuites(storage, 0, false, has()), null);
+  assert.deepEqual(requiredDataSuites(storage, 0, false, has('src/data/db.ts')),
+    { tests: ['tests/vitest/data-db.test.ts'], missing: ['tests/vitest/data-db.test.ts'] });
+  assert.deepEqual(requiredDataSuites(storage, 0, true, has()).missing, ['src/data/db.ts', 'tests/vitest/data-db.test.ts']);
+  assert.equal(requiredDataSuites(storage, 2, false, has()).missing.length, 4);
+  assert.equal(requiredDataSuites(pack, 2, false, has()).missing.length, 4);
+  assert.deepEqual(requiredDataSuites(pack, 1, true, has('src/data/manifest.ts', 'tests/vitest/data-manifest.test.ts')),
+    { tests: ['tests/vitest/data-manifest.test.ts'], missing: [] });
+});
+test('phase 2 data suites reject disabled or focused cases', () => {
+  for (const text of ["it.skip('a')", "test.only('a')", "it.todo('a')", "it.skipIf(x)('a')", "test('a', { skip: true }, f)"]) {
+    assert.equal(disabledTest(text), true, text);
+  }
+  assert.equal(disabledTest("it('refuses a skipped byte', () => {})"), false);
+});
+test('PackSeal compatibility suites follow pack and manifest sources', () => {
+  const [pack, manifest] = compatSuites.map((suite) => suite.test);
+  const has = (...files) => (file) => files.includes(file);
+  assert.deepEqual(requiredCompat(has(), []), []);
+  assert.deepEqual(requiredCompat(has('tools/seal.mjs'), []), [pack]);
+  assert.deepEqual(requiredCompat(has('src/data/manifest.ts'), ['src/data/manifest.ts']), [manifest]);
+  assert.deepEqual(requiredCompat(has(), ['src/data/sealedReader.ts']), [pack, manifest]);
 });
