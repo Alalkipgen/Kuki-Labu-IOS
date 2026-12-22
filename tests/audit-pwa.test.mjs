@@ -1,10 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { floorEnvironment, parsePhase, pendingStatus } from '../tools/audit-pwa.mjs';
+import { floorEnvironment, gateIntroductions, localWebkitSkip, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors } from '../tools/audit-pwa.mjs';
 
 test('phase audit requires an exact phase argument', () => {
   for (let i = 0; i <= 6; i++) assert.equal(parsePhase(['--phase', String(i)]), i);
+  assert.equal(parsePhase(['--phase', '1', '--skip-local-webkit']), 1);
   for (const args of [[], ['--phase', '7'], ['--phase', '-1'], ['--phase', '01'], ['--phase', '0', '--skip']]) assert.throws(() => parsePhase(args));
 });
 test('unimplemented verification fails once applicable', () => {
@@ -29,4 +30,30 @@ test('phase audit forces WebKit instead of allowing a browser override', () => {
   assert.equal(env.FLOOR_CHROMIUM, undefined);
   assert.equal(env.PATH, '/bin');
   assert.equal(original.FLOOR_BROWSER, 'chromium');
+});
+
+test('phase gate alignment: future features do not pass before verification exists', () => {
+  assert.deepEqual(gateIntroductions, { productionSearch: 3, network: 2, uiStrings: 3, uiBoundaries: 3 });
+  for (const phase of Object.values(gateIntroductions)) {
+    assert.equal(pendingStatus(phase - 1, phase), 'not applicable yet');
+    assert.equal(pendingStatus(phase, phase), 'FAIL');
+    assert.equal(pendingStatus(phase - 1, phase, true), 'FAIL');
+  }
+});
+test('WebKit skip is local Amazon Linux only and cannot run in GitHub CI', () => {
+  const args = ['--phase', '1', '--skip-local-webkit'];
+  const amazon = 'NAME="Amazon Linux"\nID="amzn"\n';
+  assert.equal(localWebkitSkip(args, {}, amazon), true);
+  assert.equal(localWebkitSkip(['--phase', '1'], { CI: 'true' }, ''), false);
+  assert.throws(() => localWebkitSkip(args, { CI: 'true' }, amazon));
+  assert.throws(() => localWebkitSkip(args, { GITHUB_ACTIONS: 'true' }, amazon));
+  assert.throws(() => localWebkitSkip(args, {}, 'ID=ubuntu\n'));
+});
+
+test('phase 1 coverage requires every planned module and merged vector pin', () => {
+  const lock = { vendored: Object.fromEntries(phaseOneVectors.map((name) => [`upstream/vectors/${name}`, {}])) };
+  assert.deepEqual(missingPhaseOne(() => true, lock), []);
+  assert.deepEqual(missingPhaseOne((name) => name !== 'src/domain/backup.ts', lock), ['src/domain/backup.ts']);
+  assert.deepEqual(missingPhaseOne(() => true, { vendored: {} }), phaseOneVectors.map((name) => `upstream/vectors/${name}`));
+  assert.ok(phaseOneModules.includes('domain/hymnDataManifest.ts'));
 });
