@@ -212,3 +212,10 @@ converting 64-bit integers to JavaScript numbers. It accepts strict JSON only;
 it is not the Android backup codec or an interoperability test. Android's
 additional accepted syntax and backup-specific validation remain to be ported
 and verified against the pinned Kotlin implementation.
+
+### Backup integer compatibility
+
+The Kotlin Long lexer helper preserves Android's numeric conversion behavior,
+including 64-bit values and exponent edge cases. The Android smoke job compares
+synthetic tokens against the pinned Kotlin codec. This helper is not a backup
+codec and does not count as an Android–web–Android round-trip test.

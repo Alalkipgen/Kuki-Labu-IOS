@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Backup interoperability: compile the pinned Android codec and exercise synthetic JSON only.
 import { createHash } from 'node:crypto';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { get } from 'node:https';
 import { delimiter, dirname, join, resolve } from 'node:path';
@@ -90,6 +90,7 @@ async function jarFiles() {
   return result;
 }
 try {
+  const { parseKotlinLong } = await import('../src/domain/kotlinInteger.ts');
   checkSources();
   const jars = await jarFiles();
   const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin/java') : 'java';
@@ -105,6 +106,23 @@ try {
   if (parsed.app !== 'kuki-labu' || parsed.format !== 1 || parsed.favourites?.[0]?.book !== 'synthetic' || parsed.favourites?.[0]?.number !== 3 || run(output) !== output) {
     throw new Error('Android codec synthetic smoke test failed');
   }
+  // Integer compatibility: compare with the pinned Kotlin codec, never a simulated Android implementation.
+  const integerTokens = ['0', '-0', '001', '-001', '1e2', '10e-1', '-10e-1', '1e', '0e-100000',
+    '1e-2147483649', '-92233720368547758080e-1', '9223372036854775807', '-9223372036854775808',
+    '1.0', '+1', 'hello', '1e-1', '1e999', '0e99999', '9223372036854775808', '-9223372036854775809',
+    '9223372036854775807e0', '--1'];
+  for (const token of integerTokens) {
+    for (const quoted of [false, true]) {
+      const text = `{"app":"kuki-labu","format":1,"createdAt":${quoted ? JSON.stringify(token) : token}}`;
+      const child = spawnSync(java, ['-cp', [classes, ...jars].join(delimiter), 'BackupBridgeKt'],
+        { input: text, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
+      if (child.error || ![0, 2].includes(child.status)) throw new Error('Android integer compatibility probe failed to run');
+      const expected = parseKotlinLong(token);
+      const actual = child.status === 0 ? child.stdout.match(/"createdAt":\s*(-?\d+)(?:,|\s)/)?.[1] : null;
+      if ((expected === null ? null : String(expected)) !== actual) throw new Error(`Android integer compatibility mismatch for synthetic token ${token}`);
+    }
+  }
+  console.log(`Android backup integer compatibility: ${integerTokens.length * 2} synthetic cases match pinned Kotlin.`);
   console.log('Android backup codec smoke: pinned Kotlin source, synthetic JSON, stable encode/decode. Web interoperability not yet tested.');
 } catch (error) {
   const message = error.message.split('\n')[0];
