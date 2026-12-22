@@ -13,8 +13,11 @@ export function parsePhase(args) {
 export function pendingStatus(current, introduced, exists = false) {
   return current >= introduced || exists ? 'FAIL' : 'not applicable yet';
 }
-function cmd(command, args) {
-  const result = spawnSync(command, args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+export function cmd(command, args) {
+  console.log(`Running: ${command} ${args.join(' ')}`);
+  const result = spawnSync(command, args, { cwd: root, stdio: ['ignore', 'inherit', 'inherit'] });
+  if (result.error) console.error(`Command failed to start: ${result.error.message}`);
+  if (result.signal) console.error(`Command terminated by signal: ${result.signal}`);
   return !result.error && result.status === 0;
 }
 function audit(phase) {
