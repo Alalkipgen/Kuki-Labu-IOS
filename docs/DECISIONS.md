@@ -300,3 +300,10 @@ cites a decision only after naming the feature.
   `src/ui/` stays out of Phase 2 until the UI strings check exists; until then a new version
   starts after the app has been closed. Until screens exist, `src/main.ts` reports boot state as
   data attributes on `<html>`.
+
+- **Web manifest and icon (W-63, 2026-12-22).** The owner split the static manifest and icon out of
+  the web-channel work so the install guide can rely on a standalone app. The icon is Android's
+  default launcher artwork (the Lyre), pinned in `upstream.lock.json` and copied at build time;
+  one 512 px PNG serves the manifest and `apple-touch-icon`. Launch colours are Android's splash
+  sky. Deploy, headers, robots, keys and publishing stay with web-channel, blocked until the owner
+  approves.

@@ -10,7 +10,7 @@ const digest = (text) => createHash('sha256').update(text).digest('hex');
 const sample = () => ({
   schema: 1, repo: 'Alalkipgen/Kuki-Labu', commit: 'a'.repeat(40), androidVersion: '1.0.3', syncedAt: '2026-12-22',
   vendored: { 'upstream/strings.xml': { from: 'app/src/main/res/values/strings.xml', sha256: digest('synthetic') } },
-  fetched: Object.fromEntries(['fixtures/data', 'fixtures/test-data/golden-search.tsv', 'app/src/main/res/font', 'tool', 'app/src/main/java/com/kukilabu/domain/Backup.kt', 'app/src/main/java/com/kukilabu/domain/SetlistShare.kt', 'app/src/main/java/com/kukilabu/domain/UiVariantModels.kt', 'app/src/main/java/com/kukilabu/domain/model/Models.kt'].map((p) => [p, { gitSha: 'b'.repeat(40) }])),
+  fetched: Object.fromEntries(['fixtures/data', 'fixtures/test-data/golden-search.tsv', 'app/src/main/res/font', 'tool', 'app/src/main/java/com/kukilabu/domain/Backup.kt', 'app/src/main/java/com/kukilabu/domain/SetlistShare.kt', 'app/src/main/java/com/kukilabu/domain/UiVariantModels.kt', 'app/src/main/java/com/kukilabu/domain/model/Models.kt', 'docs/brand/kuki-labu-lyre-512.png'].map((p) => [p, { gitSha: 'b'.repeat(40) }])),
 });
 const workspace = (fn) => {
   const dir = mkdtempSync(join(tmpdir(), 'upstream-test-'));
@@ -28,7 +28,7 @@ test('missing mandatory strings source is refused', () => { const lock = sample(
 
 test('previous lock shape is allowed only during explicit sync migration', () => {
   const lock = sample();
-  for (const name of Object.keys(lock.fetched)) if (name.startsWith('app/src/main/java/')) delete lock.fetched[name];
+  delete lock.fetched['docs/brand/kuki-labu-lyre-512.png'];
   assert.throws(() => validateLock(lock), /Unexpected fetched/);
   validateLock(lock, true);
   lock.fetched['private-data'] = { gitSha: 'a'.repeat(40) };

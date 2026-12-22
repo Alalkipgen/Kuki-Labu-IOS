@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Home Screen: added to the Home Screen, Kuki Labu has its Android icon and opens as its own app.
 - Offline: the app shell is saved on the phone and starts without a connection; it has no screens yet.
 - Storage: the installed app asks the phone to keep its data.
 - App mode: the app can tell a Home Screen app, an in-app browser and a browser tab apart; the screens for them are not built yet.

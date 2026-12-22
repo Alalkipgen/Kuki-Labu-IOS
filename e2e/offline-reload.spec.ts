@@ -67,6 +67,7 @@ test('the app boots offline with the installed fixture hymns', async ({ page, co
     return { answered, cached };
   });
   expect(result.answered).toEqual([false, false]);
-  expect(result.cached).toContain('/');
-  expect(result.cached.filter((path) => path !== '/' && !path.startsWith('/assets/'))).toEqual([]);
+  const install = ['/', '/manifest.webmanifest', '/icons/icon-512.png'];
+  expect(result.cached).toEqual(expect.arrayContaining(install));
+  expect(result.cached.filter((path) => !install.includes(path) && !path.startsWith('/assets/'))).toEqual([]);
 });

@@ -1,0 +1,11 @@
+{
+  "id": "/",
+  "name": "Kuki Labu",
+  "short_name": "Kuki Labu",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f2f0ff",
+  "theme_color": "#f2f0ff",
+  "icons": [{ "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" }]
+}
