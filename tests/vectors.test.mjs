@@ -5,6 +5,7 @@ import * as normalize from '../src/domain/normalize.ts';
 import * as jump from '../src/domain/numberJump.ts';
 import * as shortName from '../src/domain/bookShortName.ts';
 import * as barLabels from '../src/domain/barLabels.ts';
+import * as bookOrder from '../src/domain/bookOrder.ts';
 import * as repeat from '../src/domain/repeatMarks.ts';
 import * as searchRank from '../src/domain/searchRank.ts';
 
@@ -19,7 +20,12 @@ const searchRankCases = {
     matchedLine: c.matched, ftsScore: c.score,
   })), query).map(({ summary, tier }) => ({ id: summary.id, tier })),
 };
+const asBook = ({ id, title }) => ({ id, title, edition: null, rightsStatus: 'synthetic', hymnCount: 0 });
 const runners = {
+  'book-order.json': {
+    rank: (input) => bookOrder.rank(asBook(input)),
+    sorted: ({ books }) => bookOrder.sorted(books.map(asBook)).map(({ id, title }) => ({ id, title })),
+  },
   'search-rank.json': searchRankCases,
   'book-short-name.json': { of: ({ id, title }) => shortName.of(id, title) },
   'bar-labels.json': { choose: ({ full, short, selectedIndex, limit }) => barLabels.choose(full, short, selectedIndex, (names) => names.reduce((sum, name) => sum + name.length, 0) <= limit) },

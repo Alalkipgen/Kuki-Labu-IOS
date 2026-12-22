@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "name": "book-order",
+  "source": "app/src/main/java/com/kukilabu/domain/BookOrder.kt",
+  "twin": "src/domain/bookOrder.ts",
+  "generator": "SharedVectorsTest.bookOrder",
+  "cases": [
+    {
+      "name": "known id ignoring case",
+      "call": "rank",
+      "input": {
+        "id": "HOUBUNG-x",
+        "title": "Qux"
+      },
+      "expect": 0
+    },
+    {
+      "name": "known title prefix",
+      "call": "rank",
+      "input": {
+        "id": "other",
+        "title": "Ladeilhen example"
+      },
+      "expect": 1
+    },
+    {
+      "name": "third known",
+      "call": "rank",
+      "input": {
+        "id": "lachom",
+        "title": "Qux"
+      },
+      "expect": 2
+    },
+    {
+      "name": "unknown",
+      "call": "rank",
+      "input": {
+        "id": "unknown",
+        "title": "Zor"
+      },
+      "expect": 3
+    },
+    {
+      "name": "leading books then title",
+      "call": "sorted",
+      "input": {
+        "books": [
+          {
+            "id": "other-b",
+            "title": "Zor"
+          },
+          {
+            "id": "lachom-x",
+            "title": "Qux"
+          },
+          {
+            "id": "other-a",
+            "title": "Alpha"
+          },
+          {
+            "id": "houbung-x",
+            "title": "X"
+          },
+          {
+            "id": "other-c",
+            "title": "Ladeilhen example"
+          }
+        ]
+      },
+      "expect": [
+        {
+          "id": "houbung-x",
+          "title": "X"
+        },
+        {
+          "id": "other-c",
+          "title": "Ladeilhen example"
+        },
+        {
+          "id": "lachom-x",
+          "title": "Qux"
+        },
+        {
+          "id": "other-a",
+          "title": "Alpha"
+        },
+        {
+          "id": "other-b",
+          "title": "Zor"
+        }
+      ]
+    }
+  ]
+}

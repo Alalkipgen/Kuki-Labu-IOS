@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "repo": "Alalkipgen/Kuki-Labu",
-  "commit": "4f563bc2c607e150ee07ead5ae239f5cd56a878d",
+  "commit": "4acd24f4245c5e68794e84a108d19044e5393190",
   "androidVersion": "1.0.3",
   "syncedAt": "2026-12-22",
   "vendored": {
@@ -12,6 +12,10 @@
     "upstream/vectors/bar-labels.json": {
       "from": "fixtures/test-vectors/bar-labels.json",
       "sha256": "b69e4feca238d8c4ac85cd0bb2f4683cac953ef368fd1915ff2b95f6029605a2"
+    },
+    "upstream/vectors/book-order.json": {
+      "from": "fixtures/test-vectors/book-order.json",
+      "sha256": "86e4e4a2aa412b2454107ba1df172cf6b6e3ab53f37523137e5e38dedc2ec219"
     },
     "upstream/vectors/book-short-name.json": {
       "from": "fixtures/test-vectors/book-short-name.json",
