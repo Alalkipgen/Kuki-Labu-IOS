@@ -29,6 +29,7 @@ import * as entryRows from '../src/domain/entryRows.ts';
 import * as searchGroups from '../src/domain/searchGroups.ts';
 import * as uiVariants from '../src/domain/uiVariants.ts';
 import * as manifestPolicy from '../src/domain/hymnDataManifest.ts';
+import * as chordSheet from '../src/domain/chordSheet.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -61,6 +62,26 @@ const themeToJson = (t) => ({ ...t, overrides: variantToJson(t.overrides) });
 // Manifest policy vectors: Android's release base is injected only in tests; web fetches stay same-origin.
 const androidReleases = 'https://github.com/Alalkipgen/Kuki-Labu-hymns/releases';
 const runners = {
+  'chord-sheet.json': {
+    keyFromSolfa: ({ raw }) => chordSheet.keyFromSolfa(raw),
+    words: ({ text }) => chordSheet.words(text).map(({ text: word, at, span }) =>
+      ({ text: word, at, spanStart: span[0], spanEndInclusive: span[1] })),
+    fileName: ({ number, title }) => chordSheet.fileName(number, title),
+    blankAndWrite: ({ key, title, verses, chorus }) => {
+      const hymn = chordSheet.blank(verses, chorus);
+      return { hymn, hasChords: chordSheet.hasChords(hymn), text: chordSheet.write(key, hymn, title) };
+    },
+    readAndOutOfDate: ({ text, verses, chorus }) => ({ parsed: text === null ? null : chordSheet.read(text, verses, chorus),
+      outOfDate: chordSheet.outOfDate(text, verses, chorus) }),
+    withChord: ({ hymn, verse, line, wordIndex, chord }) => {
+      const original = verse < 0 ? hymn.chorus[line] : hymn.verses[verse][line];
+      const word = chordSheet.words(original.text)[wordIndex];
+      const updated = chordSheet.withChord(hymn, verse, line, word, chord);
+      const edited = verse < 0 ? updated.chorus[line] : updated.verses[verse][line];
+      return { hymn: updated, lineText: chordSheet.lineText(edited), hasChords: chordSheet.hasChords(updated),
+        originalChordOver: chordSheet.chordOver(original, word) };
+    },
+  },
   'manifest-policy.json': {
     check: ({ manifest, channel, keyId, installedDataVersion, installedContentHash, appVersionCode }) => {
       const normalized = { books: [], minAppVersionCode: 0, publishedAt: null, ...manifest };

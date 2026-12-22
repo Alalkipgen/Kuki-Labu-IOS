@@ -227,3 +227,6 @@ cites a decision only after naming the feature.
 
 - **Phase 1 vector gate (W-48, 2026-12-22).** Every documented Phase 1 shared vector must
   be pinned and exercised before advancing; file presence alone is insufficient.
+
+- **Chord sheet (W-49, 2026-12-22).** Chord sheet parsing, editing and repeat-marker rebasing
+  follow Android, including Unicode word boundaries. Synced chord-sheet vectors remain mandatory.
