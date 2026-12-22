@@ -1,0 +1,33 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import * as normalize from '../src/domain/normalize.ts';
+import * as repeat from '../src/domain/repeatMarks.ts';
+
+// Shared vectors: every upstream case runs; an unknown vector or call fails.
+const runners = {
+  'normalize.json': { text: ({ raw, variants }) => normalize.text(raw, variants), tokens: ({ raw, variants }) => normalize.tokens(raw, variants) },
+  'repeat-marks.json': { parse: ({ line }) => repeat.parse(line), strip: ({ line }) => repeat.strip(line), groups: ({ lines }) => repeat.groups(lines), groupParts: ({ lines }) => repeat.groupParts(lines) },
+};
+const dir = new URL('../upstream/vectors/', import.meta.url);
+test('every upstream vector has exactly one runner', () => {
+  const files = readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
+  assert.deepEqual(files, Object.keys(runners).sort());
+  for (const file of files) {
+    const vector = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
+    assert.equal(vector.schema, 1); assert.ok(vector.cases.length > 0);
+    for (const item of vector.cases) {
+      assert.ok(Object.hasOwn(runners[file], item.call), `${file}: unknown call ${item.call}`);
+      assert.deepEqual(runners[file][item.call](item.input), item.expect, `${file}: ${item.name}`);
+    }
+  }
+});
+test('repeat marks: spoken punctuation and group boundary', () => {
+  const say = (s) => repeat.spoken(s, (n) => `repeat ${n} times`, 'repeat starts', (n) => `repeat ends, ${n} times`);
+  assert.equal(say('qux (2).'), 'qux, repeat 2 times.');
+  assert.equal(say('{qux} (3)'), 'repeat starts, qux, repeat ends, 3 times');
+});
+test('normalize: Kotlin whitespace, digits and UTF-16 handling', () => {
+  assert.equal(normalize.text('  A\u00a0B  ²😀٣  ', {}), 'a\u00a0b ٣');
+  assert.equal(normalize.text('CH c', { c: 'x', ch: 'q' }), 'q x');
+});
