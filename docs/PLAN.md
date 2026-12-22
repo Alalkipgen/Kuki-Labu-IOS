@@ -133,7 +133,8 @@ docs/UPSTREAM.md. The Android side needs these PRs, done under Kuki-Labu's own r
 
 ## 5. Roadmap
 
-Each line is one PR here (about 400 lines), named by feature. "Upstream" lines are Kuki-Labu PRs.
+Each line is one PR here (about 400 lines), named by feature. "Upstream" lines are Kuki-Labu PRs. After each phase,
+run `node tools/audit-pwa.mjs --phase <N>`; the next phase is blocked until it exits 0 (W-18).
 
 ### Phase 0: setup, decisions and spikes (1 week, 4 PRs + 3 upstream)
 
