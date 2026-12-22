@@ -254,3 +254,8 @@ cites a decision only after naming the feature.
   `fflate` 0.8.4 is a runtime dependency for iOS below 16.4. It is bundled statically because
   dynamic imports are not allowed; since it skips the gzip trailer, the app checks CRC32 and size
   as Android's reader does. Opening a pack is not authenticity; the signed manifest is.
+
+- **Manifest signature (W-55, 2026-12-22).** `data/manifest.ts` verifies ECDSA P-256 over the exact
+  manifest bytes before parsing, accepts only strict DER and padded base64, then applies the web
+  policy (W-47). The public key and key id come from the build; no web key exists yet (W-16).
+  Pack size, hash, opening and counts are checked by the importer.
