@@ -6,7 +6,8 @@
     "upstream:fetch": "node tools/upstream-sync.mjs --fetch",
     "upstream:sync": "node tools/upstream-sync.mjs",
     "check": "npm run upstream:check && npm test",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "spike:search": "node spikes/search/run.mjs"
   },
   "type": "module"
 }

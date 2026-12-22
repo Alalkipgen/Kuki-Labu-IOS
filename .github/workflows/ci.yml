@@ -20,3 +20,5 @@ jobs:
         run: npm run check
       - name: Verify pin, source files and fetched hashes
         run: npm run upstream:fetch
+      - name: Search spike against fixture and SQLite
+        run: npm run spike:search
