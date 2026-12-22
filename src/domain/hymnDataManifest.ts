@@ -1,12 +1,54 @@
 // Hymn manifest policy: Android structural rules (W-4).
 // Signature and pack verification are separate mandatory gates before import.
 import { trimKotlin } from './normalize.ts';
+import { parseKotlinJson, type KotlinJson } from './kotlinJson.ts';
+import { parseKotlinLong } from './kotlinInteger.ts';
 export interface ManifestBook { id: string; title: string; hymns: number }
 export interface HymnDataManifest {
   schema: number; channel: string; packFormat: number; keyId: string; dataVersion: number;
   contentHash: string; packMode: string; songCount: number; books: ManifestBook[];
-  tag: string; file: string; size: number; sha256: string; minAppVersionCode: number;
+  tag: string; file: string; size: number | bigint; sha256: string; minAppVersionCode: number | bigint;
   publishedAt: string | null;
+}
+// Hymn manifest parsing: preserve signed 64-bit values and reject malformed typed fields.
+function stringValue(value: KotlinJson): string {
+  if (value.kind !== 'primitive' || !value.quoted) throw new TypeError('Expected string');
+  return value.text;
+}
+function integerValue(value: KotlinJson, bits: 32 | 64): number | bigint {
+  if (value.kind !== 'primitive') throw new TypeError('Expected integer');
+  const number = parseKotlinLong(value.text);
+  if (number === null || (bits === 32 && (number < -2147483648n || number > 2147483647n))) throw new TypeError('Invalid integer');
+  return number >= BigInt(Number.MIN_SAFE_INTEGER) && number <= BigInt(Number.MAX_SAFE_INTEGER) ? Number(number) : number;
+}
+function bookValue(value: KotlinJson): ManifestBook {
+  if (value.kind !== 'object') throw new TypeError('Expected book');
+  const book: Partial<ManifestBook> = {};
+  for (const [key, node] of value.occurrences) {
+    if (key === 'id' || key === 'title') book[key] = stringValue(node);
+    else if (key === 'hymns') book.hymns = integerValue(node, 32) as number;
+  }
+  if (book.id === undefined || book.title === undefined || book.hymns === undefined) throw new TypeError('Missing book field');
+  return book as ManifestBook;
+}
+export function parse(text: string): HymnDataManifest | null {
+  try {
+    const value = parseKotlinJson(text);
+    if (value.kind !== 'object') return null;
+    const m: Partial<HymnDataManifest> = { books: [], minAppVersionCode: 0, publishedAt: null };
+    for (const [key, node] of value.occurrences) {
+      switch (key) {
+        case 'schema': case 'packFormat': case 'dataVersion': case 'songCount': m[key] = integerValue(node, 32) as number; break;
+        case 'size': case 'minAppVersionCode': m[key] = integerValue(node, 64); break;
+        case 'channel': case 'keyId': case 'contentHash': case 'packMode': case 'tag': case 'file': case 'sha256': m[key] = stringValue(node); break;
+        case 'books': if (node.kind !== 'array') throw new TypeError('Expected books'); m.books = node.items.map(bookValue); break;
+        case 'publishedAt': m.publishedAt = node.kind === 'primitive' && !node.quoted && node.raw === 'null' ? null : stringValue(node); break;
+      }
+    }
+    const required: (keyof HymnDataManifest)[] = ['schema', 'channel', 'packFormat', 'keyId', 'dataVersion', 'contentHash',
+      'packMode', 'songCount', 'tag', 'file', 'size', 'sha256'];
+    return required.every((key) => m[key] !== undefined) ? m as HymnDataManifest : null;
+  } catch { return null; }
 }
 export const MAX_MANIFEST_BYTES = 64 * 1024, MAX_SIGNATURE_BYTES = 1024, MAX_PACK_BYTES = 8 * 1024 * 1024;
 const TAG = /^(?:data-v[1-9][0-9]{0,8}|staging)(?![\s\S])/;
@@ -64,8 +106,10 @@ export const packReleasePath = (m: HymnDataManifest): string => `/download/${m.t
 // The expected key identifier comes from the trusted build configuration, not the manifest.
 export function webProblem(m: HymnDataManifest, expectedKeyId: string): string | null {
   const int32 = (value: number) => Number.isInteger(value) && value >= -2147483648 && value <= 2147483647;
+  const long = (value: number | bigint) => typeof value === 'bigint'
+    ? value >= -9223372036854775808n && value <= 9223372036854775807n : Number.isSafeInteger(value);
   if (![m.schema, m.packFormat, m.dataVersion, m.songCount].every(int32) ||
-      !Number.isSafeInteger(m.size) || !Number.isSafeInteger(m.minAppVersionCode) || m.minAppVersionCode < 0 ||
+      !long(m.size) || !long(m.minAppVersionCode) || m.minAppVersionCode < 0 ||
       !Array.isArray(m.books) || m.books.some((book) => !book || typeof book.id !== 'string' ||
         typeof book.title !== 'string' || !int32(book.hymns)) ||
       [m.channel, m.keyId, m.contentHash, m.packMode, m.tag, m.file, m.sha256].some((value) => typeof value !== 'string')) {

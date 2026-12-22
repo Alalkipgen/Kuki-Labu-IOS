@@ -364,5 +364,6 @@ backup setting literals are also checked against the pinned Kotlin `Backup.setti
 ### Hymn manifest policy vectors
 
 The pinned `manifest-policy.json` exercises Android structural checks and relative release paths.
+The parser preserves signed 64-bit fields and follows Android typed JSON defaults.
 Web checks are stricter on release mode, version tags and rights; signature and pack verification
 are separate mandatory Phase 2 work, not supplied by this domain module.

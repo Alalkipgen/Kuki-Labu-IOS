@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { check, packProblem, webProblem, webPackProblem, type HymnDataManifest } from '../../src/domain/hymnDataManifest';
+import { check, parse, packProblem, webProblem, webPackProblem, type HymnDataManifest } from '../../src/domain/hymnDataManifest';
 const digest = 'ab'.repeat(32);
 const sample: HymnDataManifest = { schema: 1, channel: 'prod', packFormat: 2, keyId: 'prod-1',
   dataVersion: 3, contentHash: digest, packMode: 'release', songCount: 2,
@@ -7,6 +7,15 @@ const sample: HymnDataManifest = { schema: 1, channel: 'prod', packFormat: 2, ke
   size: 20, sha256: digest, minAppVersionCode: 0, publishedAt: null };
 const verify = (m: HymnDataManifest, version = 1, hash: string | null = null) => check(m, 'prod', 'prod-1', version, hash, 1);
 describe('hymn manifest policy', () => {
+  it('parses Android typed fields and preserves signed 64-bit values', () => {
+    const raw = JSON.stringify(sample);
+    expect(parse(raw)).toEqual(sample);
+    expect(parse(raw.replace('"schema":1', '"schema":"1e2"'))?.schema).toBe(100);
+    expect(parse(raw.replace('"schema":1', '"schema":1.0'))).toBeNull();
+    expect(parse(raw.replace('"schema":1', '"schema":"bad","schema":1'))).toBeNull();
+    expect(parse(raw.replace('"size":20', '"size":9223372036854775807'))?.size).toBe(9223372036854775807n);
+    expect(parse(raw.replace('"size":20', '"size":9223372036854775808'))).toBeNull();
+  });
   it('checks policy before comparing versions', () => {
     expect(verify(sample).kind).toBe('available');
     expect(verify(sample, 3).kind).toBe('upToDate');
