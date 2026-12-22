@@ -367,3 +367,8 @@ The pinned `manifest-policy.json` exercises Android structural checks and relati
 The parser preserves signed 64-bit fields and follows Android typed JSON defaults.
 Web checks are stricter on release mode, version tags and rights; signature and pack verification
 are separate mandatory Phase 2 work, not supplied by this domain module.
+
+### Phase 1 vector gate
+
+The phase audit requires every documented domain vector to be pinned; the vector runner separately
+rejects missing runners and executes every vendored case. A missing vector is never a pass.
