@@ -17,6 +17,20 @@ describe('ordered JSON infrastructure', () => {
   it.each(['', '{', '[1,]', '{"x":01}', '{x:1}', '1 2', '"bad\\q"'])('rejects malformed strict JSON: %s', (input) => {
     expect(() => parseOrderedJson(input)).toThrow();
   });
+  it('preserves duplicate-key order across nested objects and arrays', () => {
+    const raw = '{"o":{"b":1,"a":[1,{"z":3,"z":4}],"b":2},"tail":-12.5e+3}';
+    const result = '{"o":{"b":2,"a":[1,{"z":4}]},"tail":-12.5e+3}';
+    expect(stringifyOrderedJson(parseOrderedJson(raw))).toBe(result);
+  });
+  it('decodes escaped keys and surrogate strings without changing number lexemes', () => {
+    const input = '{"\\u0061":"\\ud83d\\ude00","n":-0.0e+10}';
+    expect(stringifyOrderedJson(parseOrderedJson(input))).toBe('{"a":"😀","n":-0.0e+10}');
+  });
+  it('keeps strict JSON distinct from the more permissive Kotlin token grammar', () => {
+    for (const input of ['1e', '001', '"raw\\n\u0001control"', '{"x":true,}']) {
+      expect(() => parseOrderedJson(input)).toThrow();
+    }
+  });
   it('handles deeply nested arrays without recursive parser or serializer calls', () => {
     const raw = '['.repeat(12000) + '1' + ']'.repeat(12000);
     expect(stringifyOrderedJson(parseOrderedJson(raw))).toBe(raw);
