@@ -1,0 +1,69 @@
+#!/usr/bin/env node
+// Source audit: conservative lexical checks; no network implementation is permitted yet.
+import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { dirname, relative, resolve, sep } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const sourceExtensions = /\.(?:[cm]?[jt]sx?|svelte)$/i;
+const domainGlobals = /\b(?:window|document|navigator|globalThis|indexedDB|fetch|XMLHttpRequest|WebSocket|EventSource|Svelte|localStorage|sessionStorage|eval|Function)\b/;
+const network = /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|RTCPeerConnection|importScripts)\b|\bnew\s+Request\s*\(/;
+const dynamicImport = /\b(?:import\s*\(|require\s*\(|eval\s*\(|new\s+Function\s*\()/;
+const importFrom = /\b(?:import\s*(?:type\s*)?(?:[^;'"]*?\bfrom\s*)?|export\s*(?:type\s*)?(?:\*|\{[^}]*\})\s*from\s*)['"]([^'"]+)['"]/gs;
+
+export function inspectSource(path, text) {
+  const issues = [];
+  const add = (rule) => { if (!issues.includes(rule)) issues.push(rule); };
+  const domain = path.startsWith('src/domain/');
+  const ui = path.startsWith('src/ui/');
+  if (/\{@html\b|\binnerHTML\b/.test(text)) add('unsafe HTML');
+  if (domain && /NFD/.test(text)) add('domain Unicode decomposition');
+  if (domain && domainGlobals.test(text)) add('domain globals');
+  if (network.test(text) || /["'`]\s*(?:https?:|wss?:)\/\//i.test(text)) add('network not yet permitted');
+  if (/\buserAgent(?:Data)?\b/.test(text)) add('user-agent detection');
+  if (dynamicImport.test(text)) add('dynamic code or imports');
+  for (const match of text.matchAll(importFrom)) {
+    const specifier = match[1];
+    if (domain) {
+      if (!specifier.startsWith('.')) { add('domain import boundary'); continue; }
+      const dest = resolve('/', dirname(path), specifier);
+      if (!(dest.startsWith('/src/domain/') || dest.startsWith('/src/models/'))) add('domain import boundary');
+    }
+    if (ui) {
+      if (specifier.startsWith('.')) {
+        const dest = resolve('/', dirname(path), specifier);
+        if (['/src/data', '/src/platform'].some((dir) => dest === dir || dest.startsWith(dir + '/'))) add('UI import boundary');
+      } else if (!/^svelte(?:\/|$)/.test(specifier)) add('UI import boundary');
+    }
+  }
+  for (const line of text.split(/\r?\n/)) {
+    if (/\b(?:FIXME|stub)\b/i.test(line)) add('unresolved marker');
+    if (/\bTODO\b/.test(line) && !/https:\/\/github\.com\/[^/\s]+\/[^/\s]+\/issues\/\d+/.test(line)) add('unlinked TODO');
+  }
+  return issues;
+}
+
+function filesUnder(dir, root) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = resolve(dir, name);
+    const stat = lstatSync(path);
+    if (stat.isSymbolicLink()) throw new Error(`Source symlink cannot be audited: ${relative(root, path)}`);
+    if (stat.isDirectory()) return filesUnder(path, root);
+    return sourceExtensions.test(name) ? [path] : [];
+  });
+}
+export function scanSource(root) {
+  const src = resolve(root, 'src');
+  if (!existsSync(src)) return [];
+  if (lstatSync(src).isSymbolicLink()) throw new Error('Source root cannot be a symlink');
+  const files = filesUnder(src, root);
+  return files.flatMap((path) => inspectSource(relative(root, path).split(sep).join('/'), readFileSync(path, 'utf8')).map((rule) => ({ path: relative(root, path), rule })));
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  try {
+    const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+    const issues = scanSource(root);
+    for (const issue of issues) console.error(`FAIL: ${issue.path} — ${issue.rule}`);
+    console.log(`Source audit: ${issues.length} finding(s). Network is prohibited until its audited implementation exists.`);
+    process.exitCode = issues.length ? 1 : 0;
+  } catch (error) { console.error(`Source audit failed: ${error.message}`); process.exitCode = 1; }
+}
