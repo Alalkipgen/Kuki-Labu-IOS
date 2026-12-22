@@ -360,3 +360,9 @@ reader and preset choices, and saved-theme operations. Synthetic codec cases als
 
 `src/domain/settingsRestore.ts` follows pinned Android settings reset and merge rules. Synthetic
 backup setting literals are also checked against the pinned Kotlin `Backup.settingValues`.
+
+### Hymn manifest policy vectors
+
+The pinned `manifest-policy.json` exercises Android structural checks and relative release paths.
+Web checks are stricter on release mode, version tags and rights; signature and pack verification
+are separate mandatory Phase 2 work, not supplied by this domain module.

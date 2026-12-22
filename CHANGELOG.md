@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Hymn updates: Android-compatible manifest policy is in place; signed pack verification and update UI are not built yet.
 - Settings restore: Android-compatible typed settings and phone-first merges are in place; restore UI is not built yet.
 - UI variants: Android-compatible settings defaults and saved-theme behavior are in place; the settings UI is not built yet.
 - Search groups: Android-compatible ordering and collapsed-group limits are in place; the search UI is not built yet.

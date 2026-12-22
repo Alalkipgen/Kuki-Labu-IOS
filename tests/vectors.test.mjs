@@ -28,6 +28,7 @@ import * as solfaLine from '../src/domain/solfaLine.ts';
 import * as entryRows from '../src/domain/entryRows.ts';
 import * as searchGroups from '../src/domain/searchGroups.ts';
 import * as uiVariants from '../src/domain/uiVariants.ts';
+import * as manifestPolicy from '../src/domain/hymnDataManifest.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -57,7 +58,24 @@ const variantFromJson = (v) => uiVariants.parseOverrides(JSON.stringify(v));
 const variantToJson = (v) => JSON.parse(uiVariants.serializeOverrides(v));
 const themeFromJson = (t) => ({ ...t, overrides: variantFromJson(t.overrides) });
 const themeToJson = (t) => ({ ...t, overrides: variantToJson(t.overrides) });
+// Manifest policy vectors: Android's release base is injected only in tests; web fetches stay same-origin.
+const androidReleases = 'https://github.com/Alalkipgen/Kuki-Labu-hymns/releases';
 const runners = {
+  'manifest-policy.json': {
+    check: ({ manifest, channel, keyId, installedDataVersion, installedContentHash, appVersionCode }) => {
+      const normalized = { books: [], minAppVersionCode: 0, publishedAt: null, ...manifest };
+      const result = manifestPolicy.check(normalized, channel, keyId, installedDataVersion, installedContentHash, appVersionCode);
+      return result.kind === 'available' ? { ...result, manifest, packUrl: androidReleases + manifestPolicy.packReleasePath(normalized) }
+        : result.kind === 'needsAppUpdate' ? { ...result, manifest } : result;
+    },
+    packProblem: ({ manifest, books, rights, songCount }) =>
+      manifestPolicy.packProblem(manifest, books.map(({ id, hymns }) => [id, hymns]), rights, songCount),
+    urls: ({ channel }) => {
+      const paths = manifestPolicy.releasePaths(channel);
+      return { manifest: paths.manifest === null ? null : androidReleases + paths.manifest,
+        signature: paths.signature === null ? null : androidReleases + paths.signature };
+    },
+  },
   'ui-variants.json': {
     parseOverrides: ({ raw }) => {
       const value = uiVariants.parseOverrides(raw);
