@@ -5,16 +5,18 @@ import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase } from './data/db.ts';
 import { loadCorpus } from './data/importer.ts';
-import { detectDisplayMode } from './platform/env.ts';
+import { copyText } from './platform/clipboard.ts';
+import { detectBrowser, detectDisplayMode } from './platform/env.ts';
 import { requestPersistence } from './platform/persist.ts';
 import { registerServiceWorker } from './platform/swRegister.ts';
 import { app } from './state/app.svelte.ts';
 import { router } from './state/router.svelte.ts';
 import App from './ui/App.svelte';
 
+const mode = detectDisplayMode();
+
 async function boot(): Promise<void> {
   const root = document.documentElement;
-  const mode = detectDisplayMode();
   root.dataset.mode = mode;
   // Only the Home Screen app keeps a corpus worth protecting from eviction.
   if (mode === 'homeScreen') void requestPersistence();
@@ -35,6 +37,10 @@ function applyThemeColour(): void {
 }
 
 applyThemeColour();
+app.mode = mode;
+app.browser = detectBrowser();
+app.link = `${location.origin}/`;
+app.copyLink = () => copyText(app.link);
 router.start();
 mount(App, { target: document.getElementById('app')! });
 void boot();

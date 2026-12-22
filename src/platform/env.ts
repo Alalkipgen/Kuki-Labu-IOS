@@ -23,3 +23,13 @@ export function detectDisplayMode(source: EnvSource = globalThis as EnvSource): 
   if (IN_APP_TOKENS.test(userAgent)) return 'inApp';
   return IOS_DEVICE.test(userAgent) && !FULL_BROWSER.test(userAgent) ? 'inApp' : 'browser';
 }
+
+// Which browser a tab is in, for the install guide's steps: each keeps Share somewhere else.
+export type Browser = 'safari' | 'chrome' | 'edge' | 'firefox';
+
+export function detectBrowser(source: EnvSource = globalThis as EnvSource): Browser {
+  const userAgent = source.navigator?.userAgent ?? '';
+  if (/\bCriOS\//.test(userAgent)) return 'chrome';
+  if (/\bEdgiOS\//.test(userAgent)) return 'edge';
+  return /\bFxiOS\//.test(userAgent) ? 'firefox' : 'safari';
+}
