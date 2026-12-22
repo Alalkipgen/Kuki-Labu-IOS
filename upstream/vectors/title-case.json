@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "name": "title-case",
+  "source": "app/src/main/java/com/kukilabu/domain/TitleCase.kt",
+  "twin": "src/domain/titleCase.ts",
+  "generator": "SharedVectorsTest.titleCase",
+  "cases": [
+    {
+      "name": "empty input",
+      "call": "of",
+      "input": {
+        "raw": ""
+      },
+      "expect": ""
+    },
+    {
+      "name": "uppercase words",
+      "call": "of",
+      "input": {
+        "raw": "QUX ZOR"
+      },
+      "expect": "Qux Zor"
+    },
+    {
+      "name": "whitespace collapses",
+      "call": "of",
+      "input": {
+        "raw": "  QUX\tZOR\nVIM  "
+      },
+      "expect": "Qux Zor Vim"
+    },
+    {
+      "name": "hyphen parts",
+      "call": "of",
+      "input": {
+        "raw": "QUX-ZOR"
+      },
+      "expect": "Qux-Zor"
+    },
+    {
+      "name": "apostrophe remains inside word",
+      "call": "of",
+      "input": {
+        "raw": "QUX'ZOR"
+      },
+      "expect": "Qux'zor"
+    },
+    {
+      "name": "punctuation before first letter",
+      "call": "of",
+      "input": {
+        "raw": "(QUX)!"
+      },
+      "expect": "(Qux)!"
+    },
+    {
+      "name": "digits before first letter",
+      "call": "of",
+      "input": {
+        "raw": "42QUX"
+      },
+      "expect": "42Qux"
+    },
+    {
+      "name": "no letters",
+      "call": "of",
+      "input": {
+        "raw": "123-!?"
+      },
+      "expect": "123-!?"
+    },
+    {
+      "name": "accented letters",
+      "call": "of",
+      "input": {
+        "raw": "ÉLAN-ÜBER"
+      },
+      "expect": "Élan-Über"
+    },
+    {
+      "name": "unicode uppercase expansion",
+      "call": "of",
+      "input": {
+        "raw": "ẞ-İ"
+      },
+      "expect": "ß-İ"
+    },
+    {
+      "name": "uppercase display",
+      "call": "display",
+      "input": {
+        "raw": " QUX ZOR "
+      },
+      "expect": "Qux Zor"
+    },
+    {
+      "name": "mixed case preserved",
+      "call": "display",
+      "input": {
+        "raw": " Qux ZOR "
+      },
+      "expect": "Qux ZOR"
+    },
+    {
+      "name": "lowercase display trimmed",
+      "call": "display",
+      "input": {
+        "raw": " qux-zor "
+      },
+      "expect": "qux-zor"
+    },
+    {
+      "name": "blank display",
+      "call": "display",
+      "input": {
+        "raw": "   "
+      },
+      "expect": ""
+    }
+  ]
+}

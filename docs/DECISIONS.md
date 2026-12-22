@@ -175,3 +175,6 @@ cites a decision only after naming the feature.
 
 - **Reading format (W-31, 2026-12-22).** Spacing and text-size parsing follow Android Float32
   rounding and Kotlin integer rules. The synced reading-format vectors remain mandatory.
+
+- **Title case (W-32, 2026-12-22).** Display and casing follow Android splitting, trimming
+  and UTF-16 character rules. The synced title-case vectors remain mandatory.

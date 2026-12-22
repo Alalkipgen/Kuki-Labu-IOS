@@ -16,6 +16,7 @@ import * as pageSwipe from '../src/domain/pageSwipe.ts';
 import * as didYouMean from '../src/domain/didYouMean.ts';
 import * as historyDays from '../src/domain/historyDays.ts';
 import * as readingFormat from '../src/domain/readingFormat.ts';
+import * as titleCase from '../src/domain/titleCase.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -40,6 +41,10 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'title-case.json': {
+    of: ({ raw }) => titleCase.of(raw),
+    display: ({ raw }) => titleCase.display(raw),
+  },
   'reading-format.json': {
     lineSpacing: ({ multiplier }) => readingFormat.lineSpacing(multiplier),
     acceptsTextSizeInput: ({ value }) => readingFormat.acceptsTextSizeInput(value),

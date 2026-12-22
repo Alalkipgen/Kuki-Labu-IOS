@@ -276,3 +276,9 @@ day boundaries, stable group order and book-number identities. The history UI is
 
 The pinned `reading-format.json` runs against `src/domain/readingFormat.ts`, covering Android
 Float32 spacing and text-size parsing. Settings UI is not built yet.
+
+
+### Title case vectors
+
+The pinned `title-case.json` runs against `src/domain/titleCase.ts`, covering Android title
+casing, display preservation, punctuation and whitespace. The library UI is not built yet.
