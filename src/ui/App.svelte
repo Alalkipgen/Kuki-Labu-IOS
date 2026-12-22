@@ -2,6 +2,7 @@
   // The app frame: the four tabs stay mounted, so each keeps its place; the reader opens over them.
   // A browser tab shows the install guide and an in-app browser the "Open in Safari" screen
   // (docs/DESIGN.md §8). Screens arrive item by item (docs/PLAN.md Phase 3).
+  import type { EntryKey, HymnEntry } from '../models/hymn.ts';
   import { app } from '../state/app.svelte.ts';
   import { router } from '../state/router.svelte.ts';
   import { TABS, type Tab } from '../state/routes.ts';
@@ -13,6 +14,10 @@
   import InstallGuide from './screens/InstallGuide.svelte';
   import Library from './screens/Library.svelte';
   import Search from './screens/Search.svelte';
+  import Reader from './screens/Reader.svelte';
+
+  let { readEntry, readFullChorus }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+    readFullChorus: () => Promise<boolean> } = $props();
 
   // Tabs whose screens are not built yet show their title.
   const titles: Record<Exclude<Tab, 'library' | 'search'>, string> = {
@@ -45,7 +50,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()} />
+      <PushedScreen onback={() => router.back()}><Reader bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} /></PushedScreen>
     {/if}
   </div>
 {/if}

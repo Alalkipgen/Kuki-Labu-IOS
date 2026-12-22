@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: open a hymn from Library or Search; its verses, chorus and repeat marks are shown.
 - Search: find by number or words, filter by book, and keep recent searches on this device.
 - Home Screen: added to the Home Screen, Kuki Labu has its Android icon and opens as its own app.
 - Number keypad: tap # in Library, type a number, check the title and open it.

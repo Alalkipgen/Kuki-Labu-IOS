@@ -5,7 +5,10 @@ import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
-import { loadCorpus } from './data/importer.ts';
+import { readRepeatChorusFull } from './data/readingSettings.ts';
+import { DEFAULT_SETTINGS } from './models/settings.ts';
+import { loadCorpus, loadEntry } from './data/importer.ts';
+import type { EntryKey } from './models/hymn.ts';
 import { copyText } from './platform/clipboard.ts';
 import { detectBrowser, detectDisplayMode } from './platform/env.ts';
 import { requestPersistence } from './platform/persist.ts';
@@ -17,6 +20,15 @@ import { recentSearches } from './state/recentSearches.svelte.ts';
 import App from './ui/App.svelte';
 
 const mode = detectDisplayMode();
+let hymns: Promise<IDBDatabase> | undefined;
+const hymnsDb = () => (hymns ??= openDatabase(hymnsSchema));
+let user: Promise<IDBDatabase> | undefined;
+const userDb = () => (user ??= openDatabase(userSchema));
+const readFullChorus = async () => {
+  try { return await readRepeatChorusFull(await userDb()); }
+  catch { return DEFAULT_SETTINGS.repeat_chorus_full; }
+};
+const readEntry = async (key: EntryKey) => loadEntry(await hymnsDb(), key);
 
 async function boot(): Promise<void> {
   const root = document.documentElement;
@@ -24,7 +36,7 @@ async function boot(): Promise<void> {
   // Only the Home Screen app keeps a corpus worth protecting from eviction.
   if (mode === 'homeScreen') void requestPersistence();
   try {
-    const loaded = await loadCorpus(await openDatabase(hymnsSchema));
+    const loaded = await loadCorpus(await hymnsDb());
     corpus.load(loaded);
     root.dataset.hymns = String(loaded?.records.length ?? 0);
     root.dataset.boot = 'ready';
@@ -47,7 +59,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')! });
+mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus } });
 void boot();
-void openDatabase(userSchema).then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
+void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));
