@@ -90,3 +90,8 @@ cites a decision only after naming the feature.
 - **Licence (W-14, 2026-12-22).** The code is Apache-2.0, as Android's, because it ports Android's
   code. Fonts are SIL OFL 1.1 (Android's files and texts). Hymn texts are not covered by the code
   licence and are not in this repo.
+
+- **iOS floor (W-15, 2026-12-22).** The owner chose iOS 15.4 as the minimum supported
+  version (OD-4). Use feature detection and the planned fallbacks, including fflate for gzip.
+  The choice does not claim that devices have passed: the floor-device spike and the release
+  QA matrix still require testing on real devices.
