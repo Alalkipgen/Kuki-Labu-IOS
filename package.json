@@ -2,12 +2,12 @@
   "name": "kuki-labu-ios",
   "private": true,
   "scripts": {
+    "spike:search": "node spikes/search/run.mjs",
     "upstream:check": "node tools/upstream-sync.mjs --check",
     "upstream:fetch": "node tools/upstream-sync.mjs --fetch",
     "upstream:sync": "node tools/upstream-sync.mjs",
     "check": "npm run upstream:check && npm test",
-    "test": "node --test tests/*.test.mjs",
-    "spike:search": "node spikes/search/run.mjs"
+    "test": "node --test tests/*.test.mjs"
   },
   "type": "module"
 }
