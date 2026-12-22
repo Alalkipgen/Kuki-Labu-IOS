@@ -20,5 +20,19 @@ jobs:
         run: npm run check
       - name: Verify pin, source files and fetched hashes
         run: npm run upstream:fetch
-      - name: Search spike against fixture and SQLite
-        run: npm run spike:search
+  floor-spike:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: spikes/floor
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Install locked spike tooling
+        run: npm ci
+      - name: Install WebKit and system dependencies
+        run: npx playwright install --with-deps webkit
+      - name: Build and test fixture spike in WebKit
+        run: npm run build && npm test
