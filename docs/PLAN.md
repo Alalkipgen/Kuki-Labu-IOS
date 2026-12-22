@@ -159,6 +159,7 @@ public key or confirmation of the production origin. Fixture builds use throw-aw
 3. Floor-device spike: a small fixture page on a preview URL that imports in one IndexedDB
    transaction, gunzips with the fflate fallback, and shares a pre-rendered image; tried on iOS 15.x,
    17.x and 18.4+. Record the results in this plan; the iOS floor is already decided (W-15).
+   The test-only preview and pending real-device matrix are in `docs/FLOOR-DEVICE-SPIKE.md`.
 4. `install-guide` copy and pictures: the steps for Safari, Chrome and Edge on iOS 15–26 (docs only).
 
 **Upstream:** web edition record; shared test vectors part 1. The web channel in publish-pack and its
