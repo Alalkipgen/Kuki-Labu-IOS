@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Hymn updates: unsigned or altered update lists are refused; downloading is not built yet.
 - Hymn updates: the app can open sealed hymn packs and refuses altered ones; downloading is not built yet.
 - Storage: hymn data and your own data are kept in separate on-phone databases; no screen uses them yet.
 - Phase 2 verification: storage and pack work must pass required tests and Android compatibility checks.
