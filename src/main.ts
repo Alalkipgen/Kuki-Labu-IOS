@@ -9,6 +9,7 @@ import { detectDisplayMode } from './platform/env.ts';
 import { requestPersistence } from './platform/persist.ts';
 import { registerServiceWorker } from './platform/swRegister.ts';
 import { app } from './state/app.svelte.ts';
+import { router } from './state/router.svelte.ts';
 import App from './ui/App.svelte';
 
 async function boot(): Promise<void> {
@@ -34,6 +35,7 @@ function applyThemeColour(): void {
 }
 
 applyThemeColour();
+router.start();
 mount(App, { target: document.getElementById('app')! });
 void boot();
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));
