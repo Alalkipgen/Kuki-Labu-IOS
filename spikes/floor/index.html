@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Floor-device spike</title>
+</head>
+<body>
+  <main>
+    <p class="eyebrow">KUKI LABU · DEVICE SPIKE</p>
+    <h1>Test this device</h1>
+    <p>This isolated preview uses generated fixture data only. Results here do not certify an iPhone.</p>
+    <section aria-labelledby="import-title">
+      <h2 id="import-title">1 · Storage and gzip</h2>
+      <p>Decompress 64 synthetic rows, then import them in one transaction. Test rollback separately.</p>
+      <div class="actions"><button id="import">Run import</button><button id="rollback" class="secondary" disabled>Test rollback</button></div>
+      <p id="storage-status" class="status" role="status">Not tested</p>
+    </section>
+    <section aria-labelledby="share-title">
+      <h2 id="share-title">2 · Share a prepared image</h2>
+      <p>The image is prepared before the tap. Use the share sheet to check the receiving app.</p>
+      <canvas id="preview" width="600" height="300" aria-label="Preview of the synthetic test image"></canvas>
+      <button id="share" disabled>Share test image</button>
+      <p id="share-status" class="status" role="status">Preparing image…</p>
+    </section>
+    <p class="note">No lyrics, packs, keys or production data are used. Close this preview after testing.</p>
+  </main>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

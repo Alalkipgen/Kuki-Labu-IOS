@@ -104,3 +104,14 @@ cites a decision only after naming the feature.
   Before any real-data production deployment, the owner must reserve or reconfirm the origin,
   create the protected environments and keys, and complete the web channel work. If the chosen
   name is unavailable, an owner decision is required before choosing a different origin.
+
+- **Drive sync scope (W-17, 2026-12-22).** The owner decided that Google Drive sync is
+  out of scope for v1 (OD-5). Readers use the backup file for transfers and recovery.
+  Do not build a Drive integration or require the former Phase 5 spike for v1; a later
+  release needs a new owner decision before adding sync.
+
+- **Phase verification (W-18, 2026-12-22).** Before advancing from any phase, run
+  `node tools/audit-pwa.mjs --phase <N>` and fix the root cause of every failure. Checks for
+  features not yet reached report not applicable; missing applicable verification fails closed.
+  No test, security check or real-device result may be skipped, replaced with a stub or fabricated.
+  Child checks retain their output, including failures; tests must not log hymn text or secrets.

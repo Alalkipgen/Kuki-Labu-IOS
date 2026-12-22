@@ -245,6 +245,6 @@ to audit), Kotlin/JS or Kotlin/Wasm (stdlib size, and Wasm GC needs Safari 18.2+
 - No server, account, analytics, cookies or third-party requests.
 - No background hymn-update check: the reader starts it, as on Android.
 - No push notifications, no app-icon choice, no haptics (Safari has no Vibration API), no APK updater.
-- No Drive sync until the owner decides after a spike (OD-5).
+- Drive sync is out of scope for v1 (W-17); a later release needs a new owner decision.
 - No copy of Android behaviour that is not pinned and tested: if it is shared, it comes through the
   vectors.

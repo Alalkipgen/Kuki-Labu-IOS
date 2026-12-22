@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Final plan for this repo. Owner decisions recorded: public web edition (W-2) and the permanent origin `kuki-labu.pages.dev` (W-3). iOS floor (OD-4) decided: 15.4 (W-15). Still open: Drive sync (OD-5), where the link is shared (OD-7). |
+| **Status** | Final plan for this repo. Owner decisions recorded: public web edition (W-2) and the permanent origin `kuki-labu.pages.dev` (W-3). iOS floor (OD-4) decided: 15.4 (W-15). Drive sync (OD-5) is out of scope for v1 (W-17). Still open: where the link is shared (OD-7). |
 | **Upstream** | `Alalkipgen/Kuki-Labu` `main` at `d108c13` = Android **1.0.3** (data schema 2, Android decisions up to D-206). |
 | **Replaces** | Final Plan v3 (monorepo, 2026-12-22) and the owner's "iOS PWA Final Plan V2". |
 | **Date** | 2026-12-22 |
@@ -89,7 +89,7 @@ reminder, hymn updates by hand, install guide, About and Licences.
 | **Hymn data (OD-3)** | Where the web pack comes from | **Resolved by W-7:** a `web` channel from Kuki-Labu-Data with Android's tools. |
 | **Keys (OD-6)** | Web pack and signing keys | **Resolved by W-7:** `web-1` and a web signing key in the `web` environment; the owner approves each deploy. |
 | **iOS floor (OD-4)** | Lowest iOS supported | **Decided: 15.4 (W-15).** Costs: fflate for gzip, no `color-mix()` (already avoided), no OffscreenCanvas, a fixed-root scroll fallback. Keep-awake needs 18.4 and is hidden below. Real-device testing remains required. |
-| **Drive sync (OD-5)** | Sync with Google on iPhone | **Open.** Recommended: a 2-day spike in Phase 5; v1 ships with the backup file. Sign-in redirects in a Home Screen app are unreliable. |
+| **Drive sync (OD-5)** | Sync with Google on iPhone | **Decided: out of scope for v1 (W-17).** Ship with the backup file; a later sync feature needs a new owner decision. |
 | **Sharing the link (OD-7)** | Where readers get the link | **Open.** Recommended: an "iPhone" button on the website's Download section and church groups, only after launch. |
 
 ---
@@ -102,7 +102,7 @@ reminder, hymn updates by hand, install guide, About and Licences.
 | On iOS 26 every site added to the Home Screen opens as a web app by default; since 16.4 other browsers can add to the Home Screen too | WebKit, Safari 26.0 (2025-09) | The install guide covers Safari, Chrome and Edge; only in-app browsers are stopped |
 | Origin quota up to 60 % of disk; eviction under pressure or by inactivity; `navigator.storage.persist()` from Safari 17, granted by heuristics such as Home Screen use | WebKit, storage policy (2023-08) | Ask for `persist()`; backup reminder; recovery paths |
 | Screen Wake Lock does nothing in Home Screen apps before iOS 18.4 | MDN compatibility data, OpenPWA | Keep-awake hidden below 18.4 |
-| Sign-in popups and redirects in standalone mode are unreliable | developer reports | Drive sync needs a spike |
+| Sign-in popups and redirects in standalone mode are unreliable | developer reports | A future Drive sync feature would need its own evaluation |
 | GitHub release downloads send no CORS headers | tested 2026-12-22 | The pack is served from the app's origin |
 | No Vibration API, no install prompt event on iOS | platform | No haptics; the install guide is manual |
 | `DecompressionStream` from 16.4, `color-mix()` from 16.2, 2D OffscreenCanvas from 16.4, `navigator.share({files})` from 15 | WebKit release notes | Fallbacks if the floor is 15.4 |
@@ -133,7 +133,8 @@ docs/UPSTREAM.md. The Android side needs these PRs, done under Kuki-Labu's own r
 
 ## 5. Roadmap
 
-Each line is one PR here (about 400 lines), named by feature. "Upstream" lines are Kuki-Labu PRs.
+Each line is one PR here (about 400 lines), named by feature. "Upstream" lines are Kuki-Labu PRs. After each phase,
+run `node tools/audit-pwa.mjs --phase <N>`; the next phase is blocked until it exits 0 (W-18).
 
 ### Phase 0: setup, decisions and spikes (1 week, 4 PRs + 3 upstream)
 
@@ -158,6 +159,7 @@ public key or confirmation of the production origin. Fixture builds use throw-aw
 3. Floor-device spike: a small fixture page on a preview URL that imports in one IndexedDB
    transaction, gunzips with the fflate fallback, and shares a pre-rendered image; tried on iOS 15.x,
    17.x and 18.4+. Record the results in this plan; the iOS floor is already decided (W-15).
+   The test-only preview and pending real-device matrix are in `docs/FLOOR-DEVICE-SPIKE.md`.
 4. `install-guide` copy and pictures: the steps for Safari, Chrome and Edge on iOS 15–26 (docs only).
 
 **Upstream:** web edition record; shared test vectors part 1. The web channel in publish-pack and its
@@ -255,7 +257,7 @@ the owner's own devices (the link is not shared yet).
 9. Fonts on demand (`tools/build-fonts.py`, font cache).
 10. Icon packs.
 
-Also: the Drive sync spike (2 days) → report → OD-5.
+Drive sync is out of scope for v1 (W-17); no Phase 5 sync spike is required.
 
 **Exit:** a side-by-side design review with the APK.
 
@@ -324,7 +326,7 @@ Also: the Drive sync spike (2 days) → report → OD-5.
 ## 9. Out of scope for v1
 
 - App icon choice, the APK updater, haptics, Android wallpaper colours (DYNAMIC kept as a value).
-- Drive sync until the spike and the owner's decision (OD-5).
+- Drive sync in v1 (owner decision, W-17).
 - Push notifications. Hymn of the Day stays a Library card.
 - An App Store wrapper (Capacitor or similar). The domain port and vectors would carry over.
 - A Thadou UI. Android D-13 keeps it possible: every string already comes from resources.
@@ -349,7 +351,7 @@ Also: the Drive sync spike (2 days) → report → OD-5.
 | `DailyHymn.kt`, `HistoryDays.kt`, `EntryRows.kt` | same names | 1 | one file each |
 | `UiVariantModels.kt` | `domain/uiVariants.ts` | 1 | `ui-variants.json` |
 | `HymnDataManifest.kt` | `domain/hymnDataManifest.ts` | 1 | `manifest-policy.json` |
-| `SyncFile.kt`, `SyncMerge.kt` | same names | after OD-5 | later |
+| `SyncFile.kt`, `SyncMerge.kt` | same names | out of scope for v1 (W-17) | later |
 | `CollectionsCodec.kt`, `CollectionsMove.kt` | not ported | — | they move collections from old Android settings into setlists (Android D-43); the web has no such settings, and backup collections go through `Backup.kt` (Android D-176) |
 | `AppIcon.kt`, `AppUpdateModels.kt`, `UpdateFormat.kt` | not ported | — | Android-only (§9) |
 
