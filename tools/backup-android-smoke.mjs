@@ -91,6 +91,7 @@ async function jarFiles() {
 }
 try {
   const { parseKotlinLong } = await import('../src/domain/kotlinInteger.ts');
+  const { parseOrderedJson, prettyOrderedJson } = await import('../src/domain/orderedJson.ts');
   checkSources();
   const jars = await jarFiles();
   const java = process.env.JAVA_HOME ? join(process.env.JAVA_HOME, 'bin/java') : 'java';
@@ -122,6 +123,12 @@ try {
       if ((expected === null ? null : String(expected)) !== actual) throw new Error(`Android integer compatibility mismatch for synthetic token ${token}`);
     }
   }
+  const formatInputs = [input, '{"app":"kuki-labu","format":2,"createdAt":9223372036854775807,"settings":{"3":2,"2":1},"setlists":[{"name":"qux","entries":[{"book":"synthetic","number":3}]}],"collections":[{"name":"zor","entries":[]}]}', JSON.stringify({ app: 'kuki-labu', format: 1, settings: { text: 'qux"\n😀\u2028' }, setlists: [{ name: 'z/🙃', entries: [] }] })];
+  for (const synthetic of formatInputs) {
+    const androidOutput = run(synthetic);
+    if (prettyOrderedJson(parseOrderedJson(androidOutput)) !== androidOutput) throw new Error('Android ordered JSON formatting mismatch');
+  }
+  console.log(`Android ordered JSON formatting: ${formatInputs.length} synthetic examples match pinned Kotlin.`);
   console.log(`Android backup integer compatibility: ${integerTokens.length * 2} synthetic cases match pinned Kotlin.`);
   console.log('Android backup codec smoke: pinned Kotlin source, synthetic JSON, stable encode/decode. Web interoperability not yet tested.');
 } catch (error) {
