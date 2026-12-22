@@ -353,3 +353,7 @@ cites a decision only after naming the feature.
   no-space, snippet and suggestion rules over the loaded corpus. Recent searches use the Android
   newline-delimited setting in the user database. The Search UI remains subject to the production
   search gate and its separately reviewed no-space expectation.
+
+- **Repeat marks presentation (W-73, 2026-12-22).** A state adapter prepares Android's parsed
+  pieces, group positions and generated spoken strings for a lyric-line component. The component
+  is not yet wired to the reader; the existing WebKit reader gate remains required when it is.
