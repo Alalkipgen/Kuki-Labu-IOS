@@ -104,3 +104,8 @@ cites a decision only after naming the feature.
   Before any real-data production deployment, the owner must reserve or reconfirm the origin,
   create the protected environments and keys, and complete the web channel work. If the chosen
   name is unavailable, an owner decision is required before choosing a different origin.
+
+- **Drive sync scope (W-17, 2026-12-22).** The owner decided that Google Drive sync is
+  out of scope for v1 (OD-5). Readers use the backup file for transfers and recovery.
+  Do not build a Drive integration or require the former Phase 5 spike for v1; a later
+  release needs a new owner decision before adding sync.
