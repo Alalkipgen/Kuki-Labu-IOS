@@ -31,6 +31,7 @@ import * as uiVariants from '../src/domain/uiVariants.ts';
 import * as manifestPolicy from '../src/domain/hymnDataManifest.ts';
 import * as chordSheet from '../src/domain/chordSheet.ts';
 import * as chordPalette from '../src/domain/chordPalette.ts';
+import * as theme from '../src/theme/tokens.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -232,13 +233,30 @@ const runners = {
   'normalize.json': { text: ({ raw, variants }) => normalize.text(raw, variants), tokens: ({ raw, variants }) => normalize.tokens(raw, variants) },
   'repeat-marks.json': { parse: ({ line }) => repeat.parse(line), strip: ({ line }) => repeat.strip(line), groups: ({ lines }) => repeat.groups(lines), groupParts: ({ lines }) => repeat.groupParts(lines) },
 };
+// Data vectors: cases point into a shared table instead of naming a call.
+const tables = {
+  'theme-tokens.json': ({ cases, styles, dynamic }) => {
+    assert.equal(dynamic.kind, 'runtime-device-dependent');
+    const themes = theme.THEME_CHOICES.filter(theme.isThemeAvailable);
+    const expected = Object.keys(styles).flatMap((style) =>
+      themes.flatMap((choice) => [false, true].map((dark) => `${style} ${choice} ${dark}`)));
+    assert.deepEqual(cases.map((c) => `${c.style} ${c.theme} ${c.systemDark}`).sort(), expected.sort());
+    assert.deepEqual(theme.UI_STYLES, Object.keys(styles));
+    for (const item of cases) {
+      const look = theme.resolveLook(item.style, item.theme);
+      assert.deepEqual([look.style, look.theme, look.drawnTheme], [item.style, item.theme, item.theme]);
+      assert.deepEqual(look.tokens, styles[item.tokensRef], `theme-tokens.json: ${item.style} ${item.theme}`);
+    }
+  },
+};
 const dir = new URL('../upstream/vectors/', import.meta.url);
 test('every upstream vector has exactly one runner', () => {
   const files = readdirSync(dir).filter((name) => name.endsWith('.json')).sort();
-  assert.deepEqual(files, Object.keys(runners).sort());
+  assert.deepEqual(files, [...Object.keys(runners), ...Object.keys(tables)].sort());
   for (const file of files) {
     const vector = JSON.parse(readFileSync(new URL(file, dir), 'utf8'));
     assert.equal(vector.schema, 1); assert.ok(vector.cases.length > 0);
+    if (Object.hasOwn(tables, file)) { tables[file](vector); continue; }
     for (const item of vector.cases) {
       assert.ok(Object.hasOwn(runners[file], item.call), `${file}: unknown call ${item.call}`);
       assert.deepEqual(runners[file][item.call](item.input), item.expect, `${file}: ${item.name}`);

@@ -71,7 +71,7 @@ Kuki-Labu-IOS/
 │   ├── data/                  db.ts, packOpen.ts, manifest.ts, importer.ts, hymnUpdates.ts, backupIO.ts
 │   ├── state/                 app, corpus, user, settings, router (.svelte.ts)
 │   ├── platform/              env.ts, persist.ts, wakeLock.ts, share.ts, files.ts, swRegister.ts
-│   ├── theme/                 tokens.ts (20 UiStyles × 9 ThemeChoices), fonts.ts (20 presets)
+│   ├── theme/                 tokens.ts + tokens.gen.ts (20 UiStyles, 9 ThemeChoices), fonts.ts (20 presets)
 │   ├── ui/                    screens/, reader/, chords/, share/, sheets/, components/
 │   ├── strings.gen.ts         GENERATED from upstream/strings.xml + strings/web.xml
 │   ├── sw.ts                  service worker (shell + default font; never the pack)
