@@ -202,3 +202,6 @@ cites a decision only after naming the feature.
 
 - **Solfa line (W-40, 2026-12-22).** Key notation and start-text display follow Android.
   Synced solfa-line vectors remain mandatory; reader UI is separate.
+
+- **Entry rows (W-41, 2026-12-22).** Resolution follows Android's explicit composite map key,
+  preserving requested order and missing entries. Synced entry-rows vectors remain mandatory.

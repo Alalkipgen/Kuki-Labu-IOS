@@ -1,0 +1,377 @@
+{
+  "schema": 1,
+  "name": "entry-rows",
+  "source": "app/src/main/java/com/kukilabu/domain/EntryRows.kt",
+  "twin": "src/domain/entryRows.ts",
+  "generator": "SharedVectorsTest.entryRows",
+  "cases": [
+    {
+      "name": "empty",
+      "call": "resolve",
+      "input": {
+        "keys": [],
+        "summaries": []
+      },
+      "expect": []
+    },
+    {
+      "name": "all missing",
+      "call": "resolve",
+      "input": {
+        "keys": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          }
+        ],
+        "summaries": []
+      },
+      "expect": [
+        {
+          "key": {
+            "bookId": "alpha",
+            "number": 1
+          },
+          "summary": null
+        },
+        {
+          "key": {
+            "bookId": "beta",
+            "number": 1
+          },
+          "summary": null
+        }
+      ]
+    },
+    {
+      "name": "preserve key order",
+      "call": "resolve",
+      "input": {
+        "keys": [
+          {
+            "bookId": "beta",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          }
+        ],
+        "summaries": [
+          {
+            "key": {
+              "bookId": "alpha",
+              "number": 1
+            },
+            "summary": {
+              "id": "a",
+              "bookId": "alpha",
+              "number": 1,
+              "title": "Sample a",
+              "firstLine": "Placeholder a"
+            }
+          },
+          {
+            "key": {
+              "bookId": "beta",
+              "number": 1
+            },
+            "summary": {
+              "id": "b",
+              "bookId": "beta",
+              "number": 1,
+              "title": "Sample b",
+              "firstLine": "Placeholder b"
+            }
+          }
+        ]
+      },
+      "expect": [
+        {
+          "key": {
+            "bookId": "beta",
+            "number": 1
+          },
+          "summary": {
+            "id": "b",
+            "bookId": "beta",
+            "number": 1,
+            "title": "Sample b",
+            "firstLine": "Placeholder b"
+          }
+        },
+        {
+          "key": {
+            "bookId": "alpha",
+            "number": 1
+          },
+          "summary": {
+            "id": "a",
+            "bookId": "alpha",
+            "number": 1,
+            "title": "Sample a",
+            "firstLine": "Placeholder a"
+          }
+        }
+      ]
+    },
+    {
+      "name": "missing between resolved",
+      "call": "resolve",
+      "input": {
+        "keys": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 2
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          }
+        ],
+        "summaries": [
+          {
+            "key": {
+              "bookId": "alpha",
+              "number": 1
+            },
+            "summary": {
+              "id": "a",
+              "bookId": "alpha",
+              "number": 1,
+              "title": "Sample a",
+              "firstLine": "Placeholder a"
+            }
+          },
+          {
+            "key": {
+              "bookId": "beta",
+              "number": 1
+            },
+            "summary": {
+              "id": "b",
+              "bookId": "beta",
+              "number": 1,
+              "title": "Sample b",
+              "firstLine": "Placeholder b"
+            }
+          }
+        ]
+      },
+      "expect": [
+        {
+          "key": {
+            "bookId": "alpha",
+            "number": 1
+          },
+          "summary": {
+            "id": "a",
+            "bookId": "alpha",
+            "number": 1,
+            "title": "Sample a",
+            "firstLine": "Placeholder a"
+          }
+        },
+        {
+          "key": {
+            "bookId": "alpha",
+            "number": 2
+          },
+          "summary": null
+        },
+        {
+          "key": {
+            "bookId": "beta",
+            "number": 1
+          },
+          "summary": {
+            "id": "b",
+            "bookId": "beta",
+            "number": 1,
+            "title": "Sample b",
+            "firstLine": "Placeholder b"
+          }
+        }
+      ]
+    },
+    {
+      "name": "duplicate key",
+      "call": "resolve",
+      "input": {
+        "keys": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "alpha",
+            "number": 1
+          },
+          {
+            "bookId": "beta",
+            "number": 1
+          }
+        ],
+        "summaries": [
+          {
+            "key": {
+              "bookId": "alpha",
+              "number": 1
+            },
+            "summary": {
+              "id": "a",
+              "bookId": "alpha",
+              "number": 1,
+              "title": "Sample a",
+              "firstLine": "Placeholder a"
+            }
+          }
+        ]
+      },
+      "expect": [
+        {
+          "key": {
+            "bookId": "alpha",
+            "number": 1
+          },
+          "summary": {
+            "id": "a",
+            "bookId": "alpha",
+            "number": 1,
+            "title": "Sample a",
+            "firstLine": "Placeholder a"
+          }
+        },
+        {
+          "key": {
+            "bookId": "alpha",
+            "number": 1
+          },
+          "summary": {
+            "id": "a",
+            "bookId": "alpha",
+            "number": 1,
+            "title": "Sample a",
+            "firstLine": "Placeholder a"
+          }
+        },
+        {
+          "key": {
+            "bookId": "beta",
+            "number": 1
+          },
+          "summary": null
+        }
+      ]
+    },
+    {
+      "name": "unrequested summary",
+      "call": "resolve",
+      "input": {
+        "keys": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          }
+        ],
+        "summaries": [
+          {
+            "key": {
+              "bookId": "beta",
+              "number": 1
+            },
+            "summary": {
+              "id": "b",
+              "bookId": "beta",
+              "number": 1,
+              "title": "Sample b",
+              "firstLine": "Placeholder b"
+            }
+          }
+        ]
+      },
+      "expect": [
+        {
+          "key": {
+            "bookId": "alpha",
+            "number": 1
+          },
+          "summary": null
+        }
+      ]
+    },
+    {
+      "name": "lookup uses map key",
+      "call": "resolve",
+      "input": {
+        "keys": [
+          {
+            "bookId": "alpha",
+            "number": 1
+          }
+        ],
+        "summaries": [
+          {
+            "key": {
+              "bookId": "alpha",
+              "number": 1
+            },
+            "summary": {
+              "id": "b",
+              "bookId": "beta",
+              "number": 1,
+              "title": "Sample b",
+              "firstLine": "Placeholder b"
+            }
+          }
+        ]
+      },
+      "expect": [
+        {
+          "key": {
+            "bookId": "alpha",
+            "number": 1
+          },
+          "summary": {
+            "id": "b",
+            "bookId": "beta",
+            "number": 1,
+            "title": "Sample b",
+            "firstLine": "Placeholder b"
+          }
+        }
+      ]
+    },
+    {
+      "name": "empty keys ignore summaries",
+      "call": "resolve",
+      "input": {
+        "keys": [],
+        "summaries": [
+          {
+            "key": {
+              "bookId": "alpha",
+              "number": 1
+            },
+            "summary": {
+              "id": "a",
+              "bookId": "alpha",
+              "number": 1,
+              "title": "Sample a",
+              "firstLine": "Placeholder a"
+            }
+          }
+        ]
+      },
+      "expect": []
+    }
+  ]
+}
