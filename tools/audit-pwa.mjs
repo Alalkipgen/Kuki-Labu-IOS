@@ -32,7 +32,15 @@ export const phaseOneModules = Object.freeze([
   'domain/solfaLine.ts', 'domain/titleCase.ts', 'domain/dailyHymn.ts', 'domain/historyDays.ts',
   'domain/recentSearches.ts', 'domain/entryRows.ts', 'domain/uiVariants.ts', 'domain/hymnDataManifest.ts',
 ]);
-export const phaseOneVectors = Object.freeze(['backup.json', 'setlist-share.json', 'chordpro.json']);
+// Phase 1 coverage: every documented domain vector must be pinned, not merely those already vendored.
+export const phaseOneVectors = Object.freeze([
+  'normalize.json', 'repeat-marks.json', 'number-jump.json', 'book-short-name.json', 'book-order.json', 'bar-labels.json',
+  'search-rank.json', 'no-space-search.json', 'snippet.json', 'did-you-mean.json', 'search-groups.json',
+  'chordpro.json', 'chord-sheet.json', 'chord-palette.json', 'backup.json', 'setlist-share.json',
+  'setlist-order.json', 'setlist-run.json', 'share-text.json', 'auto-scroll-math.json', 'page-swipe.json',
+  'reading-format.json', 'solfa-line.json', 'title-case.json', 'daily-hymn.json', 'history-days.json',
+  'recent-searches.json', 'entry-rows.json', 'ui-variants.json', 'manifest-policy.json',
+]);
 export function missingPhaseOne(hasFile, lock) {
   return [
     ...phaseOneModules.filter((file) => !hasFile(`src/${file}`)).map((file) => `src/${file}`),

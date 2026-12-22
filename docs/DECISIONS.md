@@ -224,3 +224,6 @@ cites a decision only after naming the feature.
 - **Hymn manifest policy (W-47, 2026-12-22).** Shared structural validation follows Android;
   web updates additionally require a release pack, matching version tag and settled rights.
   Signature, size and hash verification remain mandatory before any pack import (W-7).
+
+- **Phase 1 vector gate (W-48, 2026-12-22).** Every documented Phase 1 shared vector must
+  be pinned and exercised before advancing; file presence alone is insufficient.

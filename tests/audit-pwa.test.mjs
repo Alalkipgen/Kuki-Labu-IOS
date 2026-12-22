@@ -59,3 +59,12 @@ test('phase 1 coverage requires every planned module and merged vector pin', () 
   assert.ok(phaseOneModules.includes('models/settings.ts'));
   assert.ok(phaseOneModules.includes('models/backup.ts'));
 });
+
+// Phase 1 vector gate: missing chord or manifest vectors must fail even when all modules exist.
+test('phase one requires each chord and manifest vector pin', () => {
+  const vendored = Object.fromEntries(phaseOneVectors.map((name) => [`upstream/vectors/${name}`, {}]));
+  for (const name of ['chord-sheet.json', 'chord-palette.json', 'manifest-policy.json']) {
+    const missing = { ...vendored }; delete missing[`upstream/vectors/${name}`];
+    assert.deepEqual(missingPhaseOne(() => true, { vendored: missing }), [`upstream/vectors/${name}`]);
+  }
+});
