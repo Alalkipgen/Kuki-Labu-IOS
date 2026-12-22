@@ -282,3 +282,9 @@ Float32 spacing and text-size parsing. Settings UI is not built yet.
 
 The pinned `title-case.json` runs against `src/domain/titleCase.ts`, covering Android title
 casing, display preservation, punctuation and whitespace. The library UI is not built yet.
+
+
+### Recent search vectors
+
+The pinned `recent-searches.json` runs against `src/domain/recentSearches.ts`, covering
+Android ordering, case-insensitive replacement, restoration and capacity. UI is not built yet.

@@ -1,0 +1,247 @@
+{
+  "schema": 1,
+  "name": "recent-searches",
+  "source": "app/src/main/java/com/kukilabu/domain/RecentSearches.kt",
+  "twin": "src/domain/recentSearches.ts",
+  "generator": "SharedVectorsTest.recentSearches",
+  "cases": [
+    {
+      "name": "add first",
+      "call": "record",
+      "input": {
+        "current": [],
+        "value": "qux",
+        "previous": []
+      },
+      "expect": [
+        "qux"
+      ]
+    },
+    {
+      "name": "trim and collapse spaces",
+      "call": "record",
+      "input": {
+        "current": [
+          "zor"
+        ],
+        "value": "  qux\t zor  ",
+        "previous": []
+      },
+      "expect": [
+        "qux zor",
+        "zor"
+      ]
+    },
+    {
+      "name": "blank leaves list unchanged",
+      "call": "record",
+      "input": {
+        "current": [
+          "qux",
+          "zor"
+        ],
+        "value": "  ",
+        "previous": []
+      },
+      "expect": [
+        "qux",
+        "zor"
+      ]
+    },
+    {
+      "name": "existing moves to front ignoring case",
+      "call": "record",
+      "input": {
+        "current": [
+          "qux",
+          "ZOR"
+        ],
+        "value": "zor",
+        "previous": []
+      },
+      "expect": [
+        "zor",
+        "qux"
+      ]
+    },
+    {
+      "name": "new record is capped",
+      "call": "record",
+      "input": {
+        "current": [
+          "query1",
+          "query2",
+          "query3",
+          "query4",
+          "query5",
+          "query6",
+          "query7",
+          "query8",
+          "query9",
+          "query10",
+          "query11",
+          "query12"
+        ],
+        "value": "new",
+        "previous": []
+      },
+      "expect": [
+        "new",
+        "query1",
+        "query2",
+        "query3",
+        "query4",
+        "query5",
+        "query6",
+        "query7",
+        "query8",
+        "query9"
+      ]
+    },
+    {
+      "name": "remove ignoring case",
+      "call": "remove",
+      "input": {
+        "current": [
+          "qux",
+          "ZOR",
+          "zor"
+        ],
+        "value": "zor",
+        "previous": []
+      },
+      "expect": [
+        "qux"
+      ]
+    },
+    {
+      "name": "remove missing",
+      "call": "remove",
+      "input": {
+        "current": [
+          "qux"
+        ],
+        "value": "vim",
+        "previous": []
+      },
+      "expect": [
+        "qux"
+      ]
+    },
+    {
+      "name": "restore current before previous",
+      "call": "restore",
+      "input": {
+        "current": [
+          "qux"
+        ],
+        "value": "",
+        "previous": [
+          "zor",
+          "vim"
+        ]
+      },
+      "expect": [
+        "qux",
+        "zor",
+        "vim"
+      ]
+    },
+    {
+      "name": "restore ignores existing case",
+      "call": "restore",
+      "input": {
+        "current": [
+          "QUX"
+        ],
+        "value": "",
+        "previous": [
+          "qux",
+          "zor"
+        ]
+      },
+      "expect": [
+        "QUX",
+        "zor"
+      ]
+    },
+    {
+      "name": "restore retains duplicates within previous",
+      "call": "restore",
+      "input": {
+        "current": [],
+        "value": "",
+        "previous": [
+          "qux",
+          "QUX"
+        ]
+      },
+      "expect": [
+        "qux",
+        "QUX"
+      ]
+    },
+    {
+      "name": "restore capped",
+      "call": "restore",
+      "input": {
+        "current": [
+          "new"
+        ],
+        "value": "",
+        "previous": [
+          "query1",
+          "query2",
+          "query3",
+          "query4",
+          "query5",
+          "query6",
+          "query7",
+          "query8",
+          "query9",
+          "query10",
+          "query11",
+          "query12"
+        ]
+      },
+      "expect": [
+        "new",
+        "query1",
+        "query2",
+        "query3",
+        "query4",
+        "query5",
+        "query6",
+        "query7",
+        "query8",
+        "query9"
+      ]
+    },
+    {
+      "name": "Turkish case comparison",
+      "call": "record",
+      "input": {
+        "current": [
+          "I"
+        ],
+        "value": "ı",
+        "previous": []
+      },
+      "expect": [
+        "ı"
+      ]
+    },
+    {
+      "name": "nonbreaking spaces",
+      "call": "record",
+      "input": {
+        "current": [],
+        "value": "qux zor",
+        "previous": []
+      },
+      "expect": [
+        "qux zor"
+      ]
+    }
+  ]
+}

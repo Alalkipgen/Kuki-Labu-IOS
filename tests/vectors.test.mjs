@@ -17,6 +17,7 @@ import * as didYouMean from '../src/domain/didYouMean.ts';
 import * as historyDays from '../src/domain/historyDays.ts';
 import * as readingFormat from '../src/domain/readingFormat.ts';
 import * as titleCase from '../src/domain/titleCase.ts';
+import * as recentSearches from '../src/domain/recentSearches.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
 const searchRankCases = {
@@ -41,6 +42,11 @@ const backupContents = (contents) => ({
     value === null ? { kind: 'null' } : typeof value === 'number' ? { kind: 'number', raw: String(value) } : { kind: typeof value, value }])),
 });
 const runners = {
+  'recent-searches.json': {
+    record: ({ current, value }) => recentSearches.record(current, value),
+    remove: ({ current, value }) => recentSearches.remove(current, value),
+    restore: ({ current, previous }) => recentSearches.restore(current, previous),
+  },
   'title-case.json': {
     of: ({ raw }) => titleCase.of(raw),
     display: ({ raw }) => titleCase.display(raw),
