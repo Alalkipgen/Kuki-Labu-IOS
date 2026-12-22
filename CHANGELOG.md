@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Title case: Android-compatible title display rules are in place; the library UI is not built yet.
 - Reading format: Android-compatible spacing and text-size rules are in place; settings UI is not built yet.
 - History days: Android-compatible day grouping is in place; the history UI is not built yet.
 - Search suggestions: Android-compatible spelling suggestions are in place; the search screen is not built yet.
