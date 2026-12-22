@@ -77,7 +77,7 @@ function audit(phase) {
   const reader = containsPath(/\/reader[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i);
   const lyricCard = containsPath(/\/lyric[-_]?card[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i);
   const appShell = existsSync(join(root, 'index.html'));
-  if (pkg.scripts?.build) result('Toolchain build', cmd('npm', ['run', 'build']), 'domain-only build until the app shell exists');
+  if (pkg.scripts?.build) result('Toolchain build', cmd('npm', ['run', 'build']), appShell ? 'app build' : 'domain-only build until the app shell exists');
   else pending('Toolchain build', 1);
   const checks = [
     ['Full UI/Svelte semantic layer boundaries', 1, ui],
