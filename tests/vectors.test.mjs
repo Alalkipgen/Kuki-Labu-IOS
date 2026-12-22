@@ -6,9 +6,21 @@ import * as jump from '../src/domain/numberJump.ts';
 import * as shortName from '../src/domain/bookShortName.ts';
 import * as barLabels from '../src/domain/barLabels.ts';
 import * as repeat from '../src/domain/repeatMarks.ts';
+import * as searchRank from '../src/domain/searchRank.ts';
 
 // Shared vectors: every upstream case runs; an unknown vector or call fails.
+const searchRankCases = {
+  looseningTokens: ({ query }) => searchRank.looseningTokens(query),
+  lyricText: ({ body, writer }) => searchRank.lyricText(body, writer),
+  matchedLyrics: ({ body, query, writer }) => searchRank.matchedLyrics(body, query, writer),
+  rank: ({ query, candidates }) => searchRank.rank(candidates.map((c) => ({
+    summary: { id: c.id, bookId: c.bookId, number: c.number, title: c.title, firstLine: c.first },
+    normalizedTitle: c.title, normalizedFirstLine: c.first, normalizedWriter: c.writer,
+    matchedLine: c.matched, ftsScore: c.score,
+  })), query).map(({ summary, tier }) => ({ id: summary.id, tier })),
+};
 const runners = {
+  'search-rank.json': searchRankCases,
   'book-short-name.json': { of: ({ id, title }) => shortName.of(id, title) },
   'bar-labels.json': { choose: ({ full, short, selectedIndex, limit }) => barLabels.choose(full, short, selectedIndex, (names) => names.reduce((sum, name) => sum + name.length, 0) <= limit) },
   'number-jump.json': { parse: ({ raw }) => jump.parse(raw) },

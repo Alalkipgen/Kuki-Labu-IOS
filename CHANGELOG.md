@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Search: the phrase-ranking domain core matches the fixture golden set; the search screen and remaining search features are not built yet.
 - Book bar: Android-compatible short names and label selection are in place; the UI is not built yet.
 - Number jump: Android-compatible input parsing is in place; the keypad is not built yet.
 - Backup: v1 uses backup files; Google Drive sync is out of scope.
