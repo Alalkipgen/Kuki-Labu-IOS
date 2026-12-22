@@ -1,0 +1,185 @@
+# Upstream: how the Android repo stays the source of truth
+
+Kuki Labu for iPhone ports the Android app. The Android repo,
+[`Alalkipgen/Kuki-Labu`](https://github.com/Alalkipgen/Kuki-Labu), is the **upstream**. This
+document says what it owns, how its files reach this repo, and how the two stay in step
+(decision: upstream pin and shared vectors, W-5).
+
+## 1. What Android owns and what this repo owns
+
+| Area | Owner | Where it lives upstream | How it reaches this repo |
+|---|---|---|---|
+| Domain behaviour (normalize, search ranking, number-jump, repeat marks, chords, setlists, share text, auto-scroll maths, daily hymn, settings codecs, backup) | **Android** | `app/src/main/java/com/kukilabu/domain/` | ported by hand to `src/domain/`, checked by the shared vectors |
+| Shared test vectors | **Android** | `fixtures/test-vectors/*.json` (new; generated and checked by the JUnit `SharedVectorsTest`) | **vendored** into `upstream/vectors/` |
+| Backup file format | **Android** | `domain/Backup.kt`, `fixtures/test-vectors/backup.json` | vendored vectors; port in `src/domain/backup.ts` |
+| Design tokens, sizes, styles and themes | **Android** | `ui/theme/`, `ui/reader/RepeatBadges.kt`, `ui/share/LyricCardLayout.kt`; exported as `fixtures/test-vectors/theme-tokens.json` and `card-layout.json` | vendored vectors |
+| UI strings | **Android** | `app/src/main/res/values/strings.xml` | **vendored** as `upstream/strings.xml`, generated into `src/strings.gen.ts` |
+| Fonts (subset TTFs, OFL texts) | **Android** | `app/src/main/res/font/`, `app/src/main/res/raw/ofl_1_1.txt` | fetched at the pin; converted to WOFF2 into `public/fonts/` with their source hashes |
+| Pack format (KLP2), manifest format and acceptance rules | **Android** | `tool/PackSeal.java`, `tool/publish_pack.py`, `domain/HymnDataManifest.kt`, docs/DATA.md | ported opener; compatibility test runs `PackSeal.java` at the pin |
+| Web signing **public** key | **Android** | `tool/keys/web-signing.pub` (new) | vendored as `upstream/keys/web-signing.pub` |
+| Synthetic fixture corpus and golden-search set | **Android** | `fixtures/data/`, `fixtures/test-data/golden-search.tsv` | **fetched** into gitignored `.upstream/`, never committed (it pins a few short phrases the Android device tests quote) |
+| Data tools (`pack_data.py`, `validate_data.py`, `verify_published.py`, `publish_pack.py`) | **Android** | `tool/` | fetched at the pin by CI and the deploy workflow |
+| Real hymn data | **Kuki-Labu-Data** (private) | `data/` | only the deploy workflow reads it (docs/DATA.md) |
+| iOS platform layer, service worker, install guide, file pickers, share activation, storage persistence, onboarding, web-only strings | **this repo** | — | `src/platform/`, `src/sw.ts`, `strings/web.xml`, own tests |
+
+## 2. The pin: `upstream.lock.json`
+
+One file pins this repo to one Android commit. Everything vendored or fetched comes from that
+commit and nothing else.
+
+```json
+{
+  "schema": 1,
+  "repo": "Alalkipgen/Kuki-Labu",
+  "commit": "<40-hex commit on Kuki-Labu main>",
+  "androidVersion": "1.0.3",
+  "syncedAt": "2026-12-22",
+  "vendored": {
+    "upstream/vectors/normalize.json": { "from": "fixtures/test-vectors/normalize.json", "sha256": "<hex>" },
+    "upstream/strings.xml":            { "from": "app/src/main/res/values/strings.xml", "sha256": "<hex>" },
+    "upstream/keys/web-signing.pub":   { "from": "tool/keys/web-signing.pub", "sha256": "<hex>" }
+  },
+  "fetched": {
+    "fixtures/data/":                       { "treeSha": "<git tree sha>" },
+    "fixtures/test-data/golden-search.tsv": { "sha256": "<hex>" },
+    "app/src/main/res/font/":               { "treeSha": "<git tree sha>" },
+    "tool/":                                { "treeSha": "<git tree sha>" }
+  }
+}
+```
+
+- `commit` must be on Kuki-Labu `main` (CI and the deploy check this).
+- `androidVersion` is the newest Android release tag at or before `commit`. About shows it: "Matches
+  Android 1.0.3".
+- The deploy writes `commit` into the build, so every web release names the Android code it matches.
+
+## 3. Vendored vs fetched
+
+| | Vendored (`upstream/`, committed) | Fetched (`.upstream/`, gitignored) |
+|---|---|---|
+| What | vectors, `strings.xml`, the public web signing key | fixture corpus, golden-search set, font TTFs, data tools |
+| Why | small text; a bump shows every change in the PR diff; the app build needs them offline | may carry phrases from the hymns (fixture pins), large binaries, or code this repo only runs |
+| Checked by | SHA-256 in the lock, offline, on every CI run | tree SHA / SHA-256 in the lock after each fetch |
+
+`npm run upstream:fetch` downloads the fetched set for the locked commit (a shallow, sparse `git`
+fetch of the public repo; no token). Local development runs it once; CI runs it in every job that
+needs it.
+
+## 4. Shared test vectors
+
+### 4.1 Format
+
+Each vector file covers one Android domain file. Android writes it; this repo reads it.
+
+```json
+{
+  "schema": 1,
+  "name": "repeat-marks",
+  "source": "app/src/main/java/com/kukilabu/domain/RepeatMarks.kt",
+  "twin": "src/domain/repeatMarks.ts",
+  "generator": "SharedVectorsTest.repeatMarks",
+  "cases": [
+    { "name": "one mark at the end", "call": "parse", "input": { "line": "Word word word (2)" }, "expect": { "pieces": [ … ] } }
+  ]
+}
+```
+
+- **Synthetic text only**: made-up words in the style of `tool/make_fixture.py`. A vector never
+  quotes a hymn, and never quotes the fixture's pinned entries.
+- `call` names the function; `input` and `expect` are plain JSON. Numbers are integers or exact
+  decimals; byte outputs (backup, setlist share) are strings compared byte for byte.
+- `twin` is the TypeScript file that must pass it. The bump PR lists files by `twin`.
+
+### 4.2 Files (first set)
+
+| Vector file | Android source | TypeScript twin |
+|---|---|---|
+| `normalize.json` | `Normalize.kt` | `src/domain/normalize.ts` |
+| `search.json` (fixture corpus, by content hash: queries → exact top-3 EntryKeys, tier, group, snippet spans) | `HymnRepository.search`, `SearchRank.kt`, `NoSpaceSearch.kt`, `Snippet.kt`, `SearchGroups.kt`, `DidYouMean.kt` | `src/domain/search*.ts` |
+| `number-jump.json` | `NumberJump.kt`, `BookShortName.kt` | `numberJump.ts`, `bookShortName.ts` |
+| `repeat-marks.json` | `RepeatMarks.kt` | `repeatMarks.ts` |
+| `chordpro.json`, `chord-sheet.json`, `chord-palette.json` | `ChordPro.kt`, `ChordSheet.kt`, `ChordPalette.kt` | same names |
+| `backup.json` (encode bytes, decode, counts, every error) | `Backup.kt`, `SettingsStore.restoreBackupValues` | `backup.ts`, `settingsRestore.ts` |
+| `setlist-share.json`, `share-text.json` | `SetlistShare.kt`, `ShareText.kt` | same names |
+| `auto-scroll.json`, `page-swipe.json`, `reading-format.json`, `daily-hymn.json`, `title-case.json`, `history-days.json`, `recent-searches.json`, `setlist-order.json`, `solfa-line.json`, `bar-labels.json`, `book-order.json` | the Kotlin file of the same name | the TS file of the same name |
+| `ui-variants.json` (settings codec strings both ways) | `UiVariantModels.kt` (`VariantCodec`) | `uiVariants.ts` |
+| `theme-tokens.json` (every UiStyle × ThemeChoice: colours `#AARRGGBB`, radii, borders) | `ui/theme/` | `src/theme/tokens.ts` |
+| `card-layout.json` (fixture cards: lyric px chosen, line breaks, block heights) | `LyricCardLayout.kt`, `LyricCardRenderer.kt` | `src/ui/share/cardLayout.ts` |
+| `manifest-policy.json` (manifest accept/refuse cases for channel `web`) | `HymnDataManifest.kt` | `hymnDataManifest.ts` |
+
+### 4.3 Android side (Kuki-Labu)
+
+- `SharedVectorsTest` (JUnit, runs in Android `ci.yml`) has two modes:
+  - **check** (default): computes every case with the Kotlin code and fails if the committed file
+    differs. A Kotlin change that alters behaviour therefore fails until the vector is regenerated.
+  - **update**: `./gradlew :app:testDebugUnitTest -PupdateVectors=true --tests '*SharedVectorsTest*'`
+    rewrites the files. Inputs are listed in the test; outputs always come from Kotlin.
+- `fixtures/test-vectors/README.md` lists every file with its source and twin (the table above).
+- Kuki-Labu's AGENTS.md gains one rule: "A change to a domain file with a vector updates the vector
+  in the same PR, and the PR text says 'iOS follow-up: <vector files>'."
+- Kuki-Labu-Data's private CI adds a scan: no line of the real corpus appears in
+  `fixtures/test-vectors/` or in this repo (exact match of lines of 18+ characters).
+
+### 4.4 iOS side (this repo)
+
+- `tests/vectors/<name>.test.ts` runs every case of `upstream/vectors/<name>.json`.
+- A meta-test fails if a vector file has no runner, so a new upstream vector cannot be ignored.
+- Cases are never skipped. A case that cannot pass yet blocks the bump PR until the port is done.
+
+## 5. Bumping the pin
+
+### 5.1 Automatic watch: `.github/workflows/upstream-watch.yml`
+
+- Runs weekly (Monday 03:00 UTC) and on demand.
+- Compares `lock.commit` with Kuki-Labu `main` through the GitHub compare API (public, no secret)
+  for the watched paths: `fixtures/test-vectors/`, `fixtures/data/`, `fixtures/test-data/`,
+  `app/src/main/res/values/strings.xml`, `app/src/main/res/font/`, `tool/keys/web-signing.pub`,
+  `tool/PackSeal.java`, `tool/pack_data.py`, `tool/publish_pack.py`, `tool/validate_data.py`,
+  `tool/verify_published.py`, `app/src/main/java/com/kukilabu/domain/`.
+- If nothing changed: done. Otherwise it creates the branch `work/upstream-<sha7>`, runs
+  `npm run upstream:sync -- --to <sha>`, commits `upstream: sync Android <version> (<sha7>) (W-5)`,
+  runs the tests and opens a **draft PR** labelled `upstream`. The PR body lists:
+  - each changed vector file, its twin, and how many cases now fail;
+  - strings added, changed or removed;
+  - Android domain files that changed **without** a vector change ("read these by hand");
+  - font, key and tool changes.
+- A PR opened with `GITHUB_TOKEN` does not start other workflows, so the watch runs the checks
+  itself and puts the result in the PR body. The agent who ports the changes pushes to the same
+  branch, which runs CI normally.
+
+### 5.2 Manual bump
+
+`npm run upstream:sync -- --to <sha-or-tag>`:
+1. fetches the watched paths at that commit;
+2. rewrites `upstream/` and the lock (hashes, `androidVersion`, `syncedAt`);
+3. regenerates `src/strings.gen.ts` and, if TTF hashes changed, `public/fonts/`;
+4. prints the bump summary of §5.1.
+
+### 5.3 Rules for a bump PR
+
+- One bump per PR. The PR also contains the TypeScript changes that make every vector pass. A bump
+  with failing vectors is not merged.
+- Never edit `upstream/` by hand; CI recomputes the hashes.
+- If the web must lag behind Android for a while (for example a feature the web cannot have yet),
+  record it as a `W-n` decision naming the feature, and keep the pin before that change.
+- The deploy refuses a pin that is not on Kuki-Labu `main`. It also refuses a pin behind the newest
+  Android release in the watched paths, unless the run input `allow_lag` names the `W-n` that allows it.
+
+## 6. When this repo finds an Android problem
+
+1. Write it down as an issue in **Kuki-Labu** with the feature name first ("Search: the no-space
+   tier misses …"), synthetic text only.
+2. Fix it there, with the vector, under Kuki-Labu's rules.
+3. Bump the pin here. The web never carries a private fix of shared behaviour.
+
+## 7. Upstream work this repo needs (Kuki-Labu PRs, docs/PLAN.md Phase 0 and 1)
+
+| Feature | Kuki-Labu change |
+|---|---|
+| Web edition record | An Android decision that records the public web edition (W-2) and the web channel, superseding for the web the discontinuation of the first PWA (Android D-37). |
+| Shared test vectors | `fixtures/test-vectors/` + `SharedVectorsTest` (check and update modes) + README + the AGENTS.md rule of §4.3 |
+| Theme tokens export | `theme-tokens.json` from the Kotlin theme, checked by the same test |
+| Lyric card layout vector | `card-layout.json` from `LyricCardLayout` on fixture cards |
+| Web channel in publish-pack | `publish_pack.py --channel web` (key id `web-1`, public key `tool/keys/web-signing.pub`, a web `minAppVersionCode`), tests in `tool/test_publish_pack.py` |
+| Font subset check | Android's Merriweather subset keeps 1 603 glyphs (Inter: 614); subset it to the app's glyph set, which helps both apps |
+| Real-data checks | Kuki-Labu-Data CI: the web golden search on the real corpus, and the no-hymn-text scan of §4.3 |

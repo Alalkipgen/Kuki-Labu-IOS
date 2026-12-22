@@ -1,0 +1,30 @@
+# Dependencies and builds
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+.vite/
+.svelte-kit/
+
+# Fetched from Kuki-Labu at the pinned commit (docs/UPSTREAM.md); never committed
+.upstream/
+
+# Never commit data, packs or keys (AGENTS.md §2)
+private-data/
+*.klp
+*.key
+*.pem
+*.p8
+*.jks
+hymns-pack*.json
+.env
+.env.*
+.wrangler/
+.dev.vars
+
+# OS and editors
+.DS_Store
+*.swp
+.idea/
+.vscode/

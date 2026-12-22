@@ -1,0 +1,92 @@
+# Decisions
+
+Numbered, dated, append-only. A newer entry that names an older one supersedes it; no entry is
+deleted or renumbered. This repo's decisions are **W-n**; the Android repo's are cited as
+**"Android D-n"**. Every entry starts with its feature or subject name (AGENTS.md §3), and code
+cites a decision only after naming the feature.
+
+- **Separate repository (W-1, 2026-12-22).** The iPhone web app lives in its own repository,
+  `Alalkipgen/Kuki-Labu-IOS`, not in a `web/` folder of the Android repo (owner). Plan v3's monorepo
+  layout is replaced by the layout in docs/ARCHITECTURE.md §3. The Android repo changes only through
+  its own PRs (docs/UPSTREAM.md §7).
+
+- **Public web edition (W-2, 2026-12-22).** The three books are published on the web as a public
+  Home Screen web app (owner, OD-1 option A). Supersedes, for the web, the discontinuation of the
+  first companion PWA (Android D-37) and the GitHub Pages hosting of Android D-3. Only books that
+  Android releases publish are included (rights status `permission`, `public-domain` or
+  `owner-decision`, proofread ≥ 1). The pack is sealed and carries the owner's notice; this is
+  deterrence, not secrecy, because the key ships in the JavaScript (docs/DATA.md §8). An
+  access-code edition (OD-1 option B) stays designed in docs/PLAN.md §2 in case the publisher
+  objects. Android records a matching decision in its own repo.
+
+- **Permanent origin `kuki-labu.pages.dev` (W-3, 2026-12-22).** The app is served from Cloudflare
+  Pages at `https://kuki-labu.pages.dev`, free, with no paid domain (owner, OD-2 option 2). The
+  origin holds every reader's data, so it never changes: the Pages project `kuki-labu` is created
+  first (Phase 0) and is never deleted or renamed. Consequences: no custom firewall or rate-limit
+  rules (none exist for `pages.dev`); `_headers` and `_redirects` give the security headers and
+  routing; a mirror on another origin is a separate install with separate data; GitHub Pages is not
+  used for the app (a shared origin with no custom headers).
+
+- **Android is the source of truth (W-4, 2026-12-22).** Domain behaviour, design (tokens, sizes,
+  styles, themes, strings), the backup file format and the shared test vectors are defined in
+  `Alalkipgen/Kuki-Labu` (owner). This repo ports them and never redefines them; a change of shared
+  behaviour starts as an Android PR. Web-only behaviour (iOS platform layer, service worker, install
+  guide) is defined here.
+
+- **Upstream pin and shared vectors (W-5, 2026-12-22).** `upstream.lock.json` pins one Kuki-Labu
+  commit. Vectors, `strings.xml` and the public web signing key are vendored into read-only
+  `upstream/` with SHA-256 hashes; the fixture corpus, golden-search set, font TTFs and data tools
+  are fetched at the same commit into gitignored `.upstream/`. Android generates the vectors from
+  Kotlin (`SharedVectorsTest`, check and update modes) under `fixtures/test-vectors/`. A weekly
+  `upstream-watch.yml` opens a draft bump PR with a change summary; a bump merges only with the
+  TypeScript changes that make every vector pass. Details: docs/UPSTREAM.md.
+
+- **No hymn text, keys or secrets in this repo (W-6, 2026-12-22).** Owner rule. No real lyric line
+  or hymn title in any file, test, vector, screenshot, log, issue or PR. The fixture corpus is not
+  committed either, because it pins short phrases Android's device tests quote. No pack key, private
+  key or token: fixture builds seal with a throw-away key made during the build; the only key
+  material here is the public web signing key.
+
+- **Web channel and keys (W-7, 2026-12-22).** The web pack is Android's release pack JSON
+  (`pack_data.py --release --require-real`), sealed with a new key id `web-1` and signed by a new
+  web signing key through `publish_pack.py --channel web` (resolves OD-3 and OD-6). Both private
+  keys, the read-only data deploy key and the Cloudflare token live only in this repo's `web`
+  environment; the owner approves every deploy. The pack and manifest are served from the app's own
+  origin under `/pack/`, because GitHub release downloads send no CORS headers (tested 2026-12-22).
+  A deploy refuses data older than Android's newest hymn update.
+
+- **Web stack (W-8, 2026-12-22).** Svelte 5 + TypeScript + Vite; a hand-written service worker; a
+  60-line IndexedDB wrapper; `fflate` (inflate only, loaded only where `DecompressionStream` is
+  missing). Dev and CI only: `svelte-check`, `vitest`, `fake-indexeddb`, `@playwright/test`,
+  `wrangler`. Not used: Tailwind, `idb`, Workbox / `vite-plugin-pwa`, Kotlin/JS or Kotlin/Wasm
+  (stdlib size; Wasm GC needs Safari 18.2+), any CDN. If bm25 parity fails in the Phase 0 spike,
+  sqlite-wasm needs its own decision.
+
+- **Feature names first (W-9, 2026-12-22).** The Kuki-Labu harness rule (owner): reports, docs,
+  code comments, commits, PRs and issues name the feature first; an ID may follow but never explains
+  the work alone ("Repeat marks: … (Android D-205)", never "Implemented D-205"). Decisions here are
+  `W-n`, Android's are "Android D-n", open owner decisions are `OD-n`. Feature names:
+  docs/DESIGN.md §12.
+
+- **Backup reminder (W-10, 2026-12-22).** Without Drive sync, the backup file is the only copy of
+  a reader's data outside the phone, and iOS may clear a web app's storage. A quiet card in Saved
+  and Settings asks for a backup when there are changes and the last backup is over 30 days old. It
+  is web-only; its strings live in `strings/web.xml`.
+
+- **Hymn updates by hand; the pack is never cached by the service worker (W-11, 2026-12-22).**
+  As on Android (Android D-172), the reader starts every hymn-update check; there is no background
+  check. The service worker updates only the app shell and fonts; the corpus lives only in
+  IndexedDB, written in one transaction.
+
+- **Origin guard (W-12, 2026-12-22).** A production build downloads hymns only when it runs on
+  `https://kuki-labu.pages.dev`; on any other host (a deployment's hash URL, a copy) it shows
+  "Open kuki-labu.pages.dev". This keeps every reader's data on the one permanent origin.
+
+- **UI strings from Android (W-13, 2026-12-22).** `src/strings.gen.ts` is generated from the
+  vendored Android `strings.xml` (the Android rule that every UI string is a resource, Android D-13)
+  plus `strings/web.xml` for web-only text in the same format; a list excludes Android-only strings.
+  CI regenerates the file and fails on a difference.
+
+- **Licence (W-14, 2026-12-22).** The code is Apache-2.0, as Android's, because it ports Android's
+  code. Fonts are SIL OFL 1.1 (Android's files and texts). Hymn texts are not covered by the code
+  licence and are not in this repo.
