@@ -169,3 +169,6 @@ cites a decision only after naming the feature.
 - **Search suggestions (W-29, 2026-12-22).** Suggestions follow Android normalized tokens,
   UTF-16 edit distance and vocabulary iteration order for ties. Synced suggestion vectors remain
   mandatory; search UI is separate.
+
+- **History days (W-30, 2026-12-22).** History grouping uses Android day boundaries and stable
+  ordering, retaining book-number identity. The synced history vectors remain mandatory.
