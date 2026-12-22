@@ -9,12 +9,13 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry }: { bookId: string; number: number;
-    readEntry: (key: EntryKey) => Promise<HymnEntry | null> } = $props();
+  let { bookId, number, readEntry, readFullChorus }: { bookId: string; number: number;
+    readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean> } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);
   let pad = $state(false);
+  let fullChorus = $state(true);
   const view = $derived(entry && reading(entry));
   const book = $derived(corpus.books.find((item) => item.id === bookId));
   const verseLabel = (n: number) => formatString('reader_verse', n);
@@ -29,9 +30,9 @@
     const key = { bookId, number };
     let active = true;
     status = 'loading'; entry = null; expanded = [];
-    void readEntry(key).then((value) => {
+    void Promise.all([readEntry(key), readFullChorus()]).then(([value, full]) => {
       if (!active) return;
-      entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; };
   });
@@ -56,12 +57,12 @@
       </section>
       {#if view.chorus && (index === 0 || entry.text.chorusAfterEachVerse)}
         <section class="chorus" aria-label={strings.reader_chorus}>
-          {#if index > 0 && !expanded.includes(index)}
+          {#if index > 0 && !fullChorus && !expanded.includes(index)}
             <button type="button" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>{strings.reader_chorus_folded}</button>
           {:else}
             <div class="chorus-label">{strings.reader_chorus}</div>
             {#each view.chorus as line}<LyricLine {line} />{/each}
-            {#if index > 0}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}>{strings.reader_chorus_fold}</button>{/if}
+            {#if index > 0 && !fullChorus}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}>{strings.reader_chorus_fold}</button>{/if}
           {/if}
         </section>
       {/if}

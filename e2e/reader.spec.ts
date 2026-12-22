@@ -1,8 +1,22 @@
 // Reader checks use the pinned synthetic fixture only.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { display } from '../src/domain/titleCase.ts';
 import { formatString, strings } from '../src/strings.gen.ts';
 import { fixtureData, installFixture } from '../tools/audit-ui-fixture.mjs';
+
+async function setFullChorus(page: Page, value: boolean) {
+  await page.evaluate((setting) => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('kuki-user');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const transaction = db.transaction('settings', 'readwrite');
+      transaction.objectStore('settings').put(setting, 'repeat_chorus_full');
+      transaction.oncomplete = () => { db.close(); resolve(); };
+      transaction.onabort = () => reject(transaction.error);
+    };
+  }), value);
+}
 
 test('opens a fixture entry and returns to the library', async ({ page }) => {
   const { rows } = await fixtureData();
@@ -24,6 +38,21 @@ test('a missing entry gives a local load error', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('synthetic 99999');
 });
 
+test('repeated fixture choruses are full by default', async ({ page }) => {
+  const { rows } = await fixtureData();
+  const songs = new Map(rows.songs.map((song) => [song.id, song]));
+  const entry = rows.entries.find((item) => {
+    const song = songs.get(item.songId);
+    return song?.chorus?.length && song.verses.length > 1 && song.chorusAfterEachVerse;
+  });
+  expect(entry).toBeTruthy();
+  const song = songs.get(entry!.songId)!;
+  await installFixture(page);
+  await page.goto(`/reader/${entry!.bookId}/${entry!.number}`);
+  await expect(page.locator('section.chorus')).toHaveCount(song.verses.length);
+  await expect(page.getByRole('button', { name: strings.reader_chorus_show })).toHaveCount(0);
+});
+
 test('repeated fixture choruses expand and fold', async ({ page }) => {
   const { rows } = await fixtureData();
   const songs = new Map(rows.songs.map((song) => [song.id, song]));
@@ -33,6 +62,7 @@ test('repeated fixture choruses expand and fold', async ({ page }) => {
   });
   expect(entry).toBeTruthy();
   await installFixture(page);
+  await setFullChorus(page, false);
   await page.goto(`/reader/${entry!.bookId}/${entry!.number}`);
   const show = page.getByRole('button', { name: strings.reader_chorus_show }).first();
   await expect(show).toBeVisible();

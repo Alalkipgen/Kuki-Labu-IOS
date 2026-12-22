@@ -5,6 +5,8 @@ import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
+import { readRepeatChorusFull } from './data/readingSettings.ts';
+import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
 import type { EntryKey } from './models/hymn.ts';
 import { copyText } from './platform/clipboard.ts';
@@ -20,6 +22,12 @@ import App from './ui/App.svelte';
 const mode = detectDisplayMode();
 let hymns: Promise<IDBDatabase> | undefined;
 const hymnsDb = () => (hymns ??= openDatabase(hymnsSchema));
+let user: Promise<IDBDatabase> | undefined;
+const userDb = () => (user ??= openDatabase(userSchema));
+const readFullChorus = async () => {
+  try { return await readRepeatChorusFull(await userDb()); }
+  catch { return DEFAULT_SETTINGS.repeat_chorus_full; }
+};
 const readEntry = async (key: EntryKey) => loadEntry(await hymnsDb(), key);
 
 async function boot(): Promise<void> {
@@ -51,7 +59,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { readEntry } });
+mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus } });
 void boot();
-void openDatabase(userSchema).then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
+void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));

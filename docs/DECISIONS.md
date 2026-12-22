@@ -360,5 +360,6 @@ cites a decision only after naming the feature.
 
 - **Reader core (W-74, 2026-12-22).** The reader loads a full entry by book and number, discards
   stale results on route changes, presents its default verse and chorus with repeat marks, and opens
-  the existing number keypad from the header.
+  the existing number keypad from the header. Repeated choruses follow the stored full-chorus
+  setting (default true).
   Other reader layouts, reading controls and settings remain separate Phase 3 work.
