@@ -318,3 +318,9 @@ reordering, restore placement and book-number identities. Setlist UI is not buil
 
 The pinned `setlist-run.json` runs against `src/domain/setlistRun.ts`, covering position and
 previous/next neighbours by book-number identity. Setlist UI is not built yet.
+
+
+### Share text vectors
+
+The pinned `share-text.json` runs against `src/domain/shareText.ts`, covering section order,
+chorus repetition and text formatting using synthetic inputs. Share UI is not built yet.
