@@ -768,3 +768,43 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
   });
 }
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`Stage Pro chorus frame follows layout and tint at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const { rows } = await fixtureData();
+    const songs = new Map(rows.songs.map((song) => [song.id, song]));
+    const entry = rows.entries.find((item) => songs.get(item.songId)?.chorus?.length);
+    expect(entry).toBeTruthy();
+    await installFixture(page);
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put('{"readerLayout":"STAGE_PRO"}', 'ui_variant_overrides');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.goto(`/reader/${entry!.bookId}/${entry!.number}`);
+    const chorus = page.locator('section.chorus').first();
+    const color = await chorus.evaluate((el) => getComputedStyle(el).borderLeftColor.match(/[\d.]+/g)!.map(Number));
+    expect(color.slice(0, 3)).toEqual([253, 224, 71]); expect(color[3]).toBeCloseTo(0.4, 2);
+    expect(await chorus.evaluate((el) => parseFloat(getComputedStyle(el).borderLeftWidth))).toBeGreaterThan(0);
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put(1, 'reader_background');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.reload();
+    await expect(chorus).toHaveCSS('border-left-width', '0px');
+    await page.getByRole('button', { name: strings.reader_focus_enter }).click();
+    await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
+  });
+}

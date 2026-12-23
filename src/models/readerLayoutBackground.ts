@@ -18,3 +18,12 @@ export function readerLayoutBackground(layout: string, tint: ReaderBackground | 
   return tint ?? (layout === 'SPOTIFY_FULL' ? spotify : layout === 'STAGE_PRO' ? stage : layout === 'MANUSCRIPT' ? manuscript : layout === 'APPLE_GLOW'
     ? { canvas: 'linear-gradient(var(--kl-apple-glow-top), transparent, var(--kl-apple-glow-bottom)), var(--kl-page-base)' } : null);
 }
+
+// ReaderScreen.kt: selected tints suppress the frame; three layouts use 40% accent.
+export function readerChorusFrame(layout: string, tint: ReaderBackground | null): { color: string; width?: string } | null {
+  if (tint) return { color: 'transparent', width: '0px' };
+  const page = readerLayoutBackground(layout, null);
+  if (!['SPOTIFY_FULL', 'STAGE_PRO', 'MANUSCRIPT'].includes(layout) || !page?.accent) return null;
+  const color = [1, 3, 5].map((i) => parseInt(page.accent!.slice(i, i + 2), 16));
+  return { color: `rgba(${color.join(', ')}, 0.4)` };
+}

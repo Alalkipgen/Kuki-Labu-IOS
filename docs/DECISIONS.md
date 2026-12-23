@@ -450,3 +450,8 @@ cites a decision only after naming the feature.
 - **Split-card verse badges (W-96, 2026-12-23).** SPLIT_CARDS and APPLE_GLOW
   number verses using the same badge shape, with contrast measured on the card fill
   composited over the page. Other layout-specific styling remains separate work.
+
+- **Reader chorus frames (W-97, 2026-12-23).** Non-default reader layouts use the
+  theme's chorus border and card width, or a 40% layout-accent border for Spotify,
+  Stage and Manuscript. A selected page tint removes the border. Chorus geometry,
+  cut-corner shape and folded presentation remain separate work.

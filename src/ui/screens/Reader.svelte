@@ -5,7 +5,7 @@
   import { onDestroy } from 'svelte';
   import { readerTintCardFill, type ReaderBackground, type ReaderCanvas } from '../../models/readerBackground.ts';
   import { readerBadgeForPage, readerSplitBadgeForTint } from '../../models/readerBadge.ts';
-  import { readerLayoutBackground } from '../../models/readerLayoutBackground.ts';
+  import { readerChorusFrame, readerLayoutBackground } from '../../models/readerLayoutBackground.ts';
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
   import { neighbours } from '../../state/library.ts';
@@ -47,6 +47,7 @@
   const manuscript = $derived(layout === 'MANUSCRIPT');
   const split = $derived(layout === 'SPLIT_CARDS' || layout === 'APPLE_GLOW');
   let splitFill = $state<string | undefined>(undefined);
+  let chorusFrame = $state<{ color: string; width?: string } | null>(null);
   const editorial = $derived(layout === 'EDITORIAL_DROP');
   const badged = $derived(layout !== 'CARDED' && !minimal && !editorial);
   let badgePage = $state<{ fill: string; ink: string } | null>(null);
@@ -74,7 +75,7 @@
     status = 'loading'; entry = null; expanded = [];
     void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground(), readLayout()]).then(([value, full, solfa, format, background, storedLayout]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; onBackground(null); };
   });
@@ -87,7 +88,7 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class={['page', { centered, emphasis, split }]} style:--reader-split-fill={splitFill} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
@@ -171,6 +172,7 @@
   .first { display: flex; gap: .5em; }
   .verse-number { color: var(--kl-accent); font-weight: bold; }
   .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--reader-chorus, var(--kl-chorus-bg)); }
+  .variant .chorus { border: var(--reader-chorus-frame-width, var(--kl-card-border-width)) solid var(--reader-chorus-frame, var(--kl-chorus-border)); border-radius: var(--kl-radius-card); }
   .chorus-label { color: var(--kl-accent); font-size: .675em; font-weight: bold; }
   .neighbours { display: flex; justify-content: space-between; }
   .neighbours button { position: relative; z-index: 2; min-width: 48px; font-size: 28px; }
