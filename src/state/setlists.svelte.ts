@@ -1,3 +1,4 @@
+import { encode, parse, MAX_TEXT_CHARS } from '../domain/setlistShare.ts';
 import type { EntryKey } from '../models/hymn.ts';
 import type { SetlistRows, SetlistsAdapter } from '../models/setlists.ts';
 class SetlistsState {
@@ -13,6 +14,21 @@ class SetlistsState {
     this.busy = true;
     try { const result = await action(this.#adapter); this.rows = await this.#adapter.read(); this.failed = false; return result; }
     catch { this.failed = true; } finally { this.busy = false; }
+  }
+  async importText(text: string): Promise<{ kind: 'ok'; name: string; keys: EntryKey[] } | { kind: 'notASetlist' | 'tooLarge' | 'failed' }> {
+    const result = parse(text); if (result.kind !== 'ok') return result;
+    const id = await this.#run((adapter) => adapter.importList(result.name, result.keys));
+    return id === undefined ? { kind: 'failed' } : result;
+  }
+  async importFile(file: File): Promise<Awaited<ReturnType<SetlistsState['importText']>>> {
+    if (file.size > MAX_TEXT_CHARS * 4) return { kind: 'tooLarge' };
+    try { return await this.importText(await file.text()); } catch { return { kind: 'failed' }; }
+  }
+  async share(id: number): Promise<boolean> {
+    const list = this.rows.lists.find((row) => row.id === id);
+    if (!list || !this.#adapter) return false;
+    try { await this.#adapter.share(encode(list.name, this.rows.items.filter((row) => row.setlistId === id))); return true; }
+    catch { return false; }
   }
   create(name: string): Promise<number | null | undefined> { return this.#run((a) => a.create(name)); }
   rename(id: number, name: string): Promise<void | undefined> { return this.#run((a) => a.rename(id, name)); }
