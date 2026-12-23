@@ -572,3 +572,10 @@ cites a decision only after naming the feature.
   because this reader has no reading sheet; it and Settings → Show chords write
   `show_chords`. Android does not transpose (Android D-152), so transpose controls are
   not built; `docs/PLAN.md` item 1 names them and needs an owner decision.
+
+- **Chord editor (W-118, 2026-12-23).** As Android: every word is a button, the chord
+  sheet picks Major/Minor, key, in-key chord, ending, bass or a recent chord, and each
+  OK saves `userChords` at once; a hymn with no marks left removes its row. Own chords
+  that no longer fit ask before replacing (Android D-201), with Share old chords. The
+  Add/Edit chords button sits beside the chord chip (this reader has no reading sheet).
+

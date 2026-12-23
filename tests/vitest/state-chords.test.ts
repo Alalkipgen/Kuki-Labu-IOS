@@ -2,12 +2,12 @@ import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
 import { readReaderVisibility, readShowChords, writeReaderVisibility } from '../../src/data/readingSettings.ts';
-import { readUserChords } from '../../src/data/userChords.ts';
+import { readUserChords, saveUserChords } from '../../src/data/userChords.ts';
 import { parse as parseRepeats } from '../../src/domain/repeatMarks.ts';
 import { parse } from '../../src/domain/chordPro.ts';
 import { write } from '../../src/domain/chordSheet.ts';
 import type { HymnText } from '../../src/models/hymn.ts';
-import { chordWords, readerChords } from '../../src/state/chords.ts';
+import { chordWords, draftChord, editorStart, readerChords } from '../../src/state/chords.ts';
 
 const text = (extra: Partial<HymnText> = {}): HymnText => ({
   id: 'x', workTitle: 'x', tune: null, meter: null, scripture: null, topics: [], writer: null, composer: null,
@@ -46,5 +46,30 @@ describe('reader chords', () => {
     expect(await readUserChords(db, { bookId: 'b', number: 1 })).toBe(own);
     await writeReaderVisibility(db, 'show_chords', false);
     expect((await readReaderVisibility(db)).show_chords).toBe(false);
+  });
+
+  it('starts the editor from own, book or blank chords and finds a key', () => {
+    expect(editorStart(text(), own)).toMatchObject({ key: 'G', chords: { verses: [[{ marks: [{ chord: 'G' }] }]] } });
+    expect(editorStart(text(), null).chords.verses[0][0].marks).toHaveLength(1);
+    const bare = editorStart(text({ chords: null, key: null, solfa: 'Doh is Bb' }), null);
+    expect(bare).toMatchObject({ key: 'Bb', chords: { verses: [[{ text: 'one two', marks: [] }]], chorus: null } });
+    expect(editorStart(text({ chords: null, key: null }), null).key).toBeNull();
+  });
+
+  it('builds the palette chord from the key, the pick, its ending and bass', () => {
+    const empty = { none: false, base: null, ending: null, bass: null, key: 'Am' };
+    expect(draftChord(empty)).toBe('Am');
+    expect(draftChord({ ...empty, base: 'G', ending: '7', bass: 'B' })).toBe('G7/B');
+    expect(draftChord({ ...empty, base: 'G', none: true })).toBeNull();
+    expect(draftChord({ ...empty, key: null })).toBeNull();
+  });
+
+  it('saves and removes own chords', async () => {
+    const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
+    const key = { bookId: 'b', number: 2 };
+    await saveUserChords(db, key, own, 5);
+    expect((await transact(db, 'userChords', 'readonly', (tx) => tx.objectStore('userChords').get(['b', 2]))).result).toEqual({ ...key, chordPro: own, updatedAt: 5 });
+    await saveUserChords(db, key, null, 6);
+    expect(await readUserChords(db, key)).toBeNull();
   });
 });

@@ -6,3 +6,11 @@ export async function readUserChords(db: IDBDatabase, key: EntryKey): Promise<st
   const row = (await transact(db, 'userChords', 'readonly', (tx) => tx.objectStore('userChords').get([key.bookId, key.number]))).result as { chordPro?: unknown } | undefined;
   return typeof row?.chordPro === 'string' ? row.chordPro : null;
 }
+
+export async function saveUserChords(db: IDBDatabase, key: EntryKey, chordPro: string | null, now: number): Promise<void> {
+  await transact(db, 'userChords', 'readwrite', (tx) => {
+    const store = tx.objectStore('userChords');
+    if (chordPro === null) store.delete([key.bookId, key.number]);
+    else store.put({ bookId: key.bookId, number: key.number, chordPro, updatedAt: now });
+  });
+}

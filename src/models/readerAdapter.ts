@@ -10,6 +10,8 @@ export interface ReaderAdapter {
   readSolfaSetting: () => Promise<boolean>;
   readChords: (key: EntryKey) => Promise<{ show: boolean; sheet: string | null }>;
   saveShowChords: (value: boolean) => Promise<void>;
+  saveChords: (key: EntryKey, sheet: string | null) => Promise<void>;
+  shareChords: (text: string, name: string) => Promise<boolean>;
   readTypography: () => Promise<ReaderTypography>;
   readBackground: () => Promise<ReaderBackground | null>;
   readLayout: () => Promise<string>;

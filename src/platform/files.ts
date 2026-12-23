@@ -1,6 +1,6 @@
 // Invoke file sharing directly in the tap handler; fall back to a local download.
-export async function shareFile(text: string, name: string): Promise<boolean> {
-  const file = new File([text], name, { type: 'application/json' });
+export async function shareFile(text: string, name: string, type = 'application/json'): Promise<boolean> {
+  const file = new File([text], name, { type });
   if (navigator.canShare?.({ files: [file] }) && navigator.share) {
     try { await navigator.share({ files: [file] }); }
     catch (error) { if (error instanceof DOMException && error.name === 'AbortError') return false; throw error; }

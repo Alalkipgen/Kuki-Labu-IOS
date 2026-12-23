@@ -18,7 +18,10 @@
   import { saved } from '../../state/saved.svelte.ts';
   import { historyState } from '../../state/history.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
-  import { readerChords } from '../../state/chords.ts';
+  import { editorStart, readerChords } from '../../state/chords.ts';
+  import { fileName, hasChords, outOfDate, write } from '../../domain/chordSheet.ts';
+  import { forHymn, type Hymn } from '../../domain/chordPro.ts';
+  import ChordEditor from '../components/ChordEditor.svelte';
   import { display as chordName } from '../../domain/chordPalette.ts';
   import LyricLine from '../components/LyricLine.svelte';
   import Icon from '../components/Icon.svelte';
@@ -72,6 +75,34 @@
     chordBusy = true;
     const show = !chordSource.show;
     try { await adapter.saveShowChords(show); chordSource = { ...chordSource, show }; } catch { /* Keep the stored choice shown. */ } finally { chordBusy = false; }
+  }
+  let editing = $state.raw<ReturnType<typeof editorStart> | null>(null);
+  let askReplace = $state(false);
+  let chordNotice = $state<{ text: string; alert: boolean } | null>(null);
+  const bookChords = $derived(entry !== null && forHymn(entry.text.verses, entry.text.chords, entry.text.chorus, entry.text.chorusChords) !== null);
+  function editChords(replace = false): void {
+    if (!entry) return;
+    chordNotice = null;
+    if (!replace && outOfDate(chordSource.sheet, entry.text.verses, entry.text.chorus)) { askReplace = true; return; }
+    askReplace = false;
+    editing = editorStart(entry.text, chordSource.sheet);
+  }
+  function shareOld(): void {
+    if (!entry || !view || chordSource.sheet === null) return;
+    // Called straight from the tap, so iOS keeps the user activation the share sheet needs.
+    void adapter.shareChords(`{title: ${entry.number}. ${view.title}}\n${chordSource.sheet}`, fileName(entry.number, view.title))
+      .catch(() => { askReplace = false; chordNotice = { text: strings.chords_share_failed, alert: true }; });
+  }
+  async function storeChords(sheet: string | null): Promise<boolean> {
+    chordSource = { ...chordSource, sheet };
+    try { await adapter.saveChords({ bookId, number }, sheet); return true; }
+    catch { chordNotice = { text: strings.web_settings_save_failed, alert: true }; return false; }
+  }
+  function chordsChanged(key: string | null, hymn: Hymn): void { void storeChords(hasChords(hymn) ? write(key, hymn) : null); }
+  function chordsDone(): void { editing = null; if (!chordSource.show) void toggleChords(); }
+  function deleteChords(): void {
+    editing = null;
+    void storeChords(null).then((done) => { if (done) chordNotice = { text: strings.chords_deleted, alert: false }; });
   }
   const book = $derived(corpus.books.find((item) => item.id === bookId));
   const ordinary = $derived(neighbours(corpus.summaries, bookId, number));
@@ -146,7 +177,7 @@
   $effect(() => {
     const key = { bookId, number };
     let active = true;
-    status = 'loading'; entry = null; expanded = [];
+    status = 'loading'; entry = null; expanded = []; editing = null; askReplace = false; chordNotice = null;
     void Promise.all([adapter.readEntry(key), adapter.readFullChorus(), adapter.readSolfaSetting(), adapter.readTypography(), adapter.readBackground(), adapter.readLayout(), adapter.readChords(key)]).then(([value, full, solfa, format, background, storedLayout, own]) => {
       if (!active) return;
       fullChorus = full; showSolfa = solfa; chordSource = own; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); adapter.onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed'; if (value) historyState.record(key);
@@ -168,7 +199,11 @@
       <h1>{view.title}</h1>
       {#if list && run.current}<p>{runLabel()}</p><button type="button" class="run-exit" onclick={() => router.back()}>{strings.reader_setlist_exit}</button>{/if}
       {#if view.meta}<p class="details">{view.meta}</p>{/if}
-      {#if chords}<button type="button" class="chord-chip" aria-pressed={chordSource.show} disabled={chordBusy} onclick={toggleChords}>{chordLabel()}</button>{/if}
+      <div class="chord-actions">
+        {#if chords}<button type="button" class="chord-chip" aria-pressed={chordSource.show} disabled={chordBusy} onclick={toggleChords}>{chordLabel()}</button>{/if}
+        <button type="button" class="chord-edit" onclick={() => editChords()}>{chords ? strings.reader_edit_chords : strings.reader_add_chords}</button>
+      </div>
+      {#if chordNotice}<p class="details" role={chordNotice.alert ? 'alert' : 'status'}>{chordNotice.text}</p>{/if}
     </header>
     {#each view.verses as verse, index}
       <section class="verse" aria-label={verseLabel(index + 1)}>
@@ -182,9 +217,8 @@
         {:else}
           {#if minimal}<span aria-hidden="true" class="minimal-number">{index + 1}.</span>{/if}
           {#each verse as line, lineIndex}
-            {@const lineChords = shownChords?.verses[index]?.[lineIndex]}
-            {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class={['verse-number', { 'over-chords': lineChords?.marks.length }]}>{index + 1}.</span><LyricLine {line} hang={false} chords={lineChords} last={verse.length === 1} /></div>
-            {:else}<LyricLine {line} hang={!centered} chords={lineChords} last={lineIndex === verse.length - 1} />{/if}
+            {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class={['verse-number', { 'over-chords': shownChords?.verses[index]?.[0]?.marks.length }]}>{index + 1}.</span><LyricLine {line} hang={false} chords={shownChords?.verses[index]?.[0]} last={verse.length === 1} /></div>
+            {:else}<LyricLine {line} hang={!centered} chords={shownChords?.verses[index]?.[lineIndex]} last={lineIndex === verse.length - 1} />{/if}
           {/each}
         {/if}
         {#if manuscript}<div class="manuscript-divider" aria-hidden="true"></div>{/if}
@@ -239,6 +273,19 @@
     {/key}
   {/if}
   {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}>✕</button>{/if}
+  {#if askReplace}
+    <Sheet title={strings.chords_out_of_date_title} closeLabel={strings.jump_cancel} onclose={() => (askReplace = false)}>
+      <p>{strings.chords_out_of_date_body}</p>
+      <div class="ask">
+        <button type="button" onclick={shareOld}>{strings.chords_out_of_date_share}</button>
+        <button type="button" class="danger" onclick={() => editChords(true)}>{strings.chords_out_of_date_replace}</button>
+        <button type="button" onclick={() => (askReplace = false)}>{strings.jump_cancel}</button>
+      </div>
+    </Sheet>
+  {/if}
+  {#if editing}
+    <ChordEditor start={editing} canDelete={chordSource.sheet !== null} {bookChords} onchange={chordsChanged} ondelete={deleteChords} ondone={chordsDone} />
+  {/if}
   {#if pad}
     <Sheet title={strings.jump_number_title} closeLabel={strings.jump_close} onclose={() => (pad = false)}>
       <NumberPad initialBook={bookId} onopen={open} />
@@ -274,7 +321,11 @@
   .verse-number { color: var(--kl-accent); font-weight: bold; }
   .verse-number.over-chords { padding-top: .708em; line-height: 1.25; }
   .first :global(.chorded) { flex: 1; min-width: 0; }
-  .chord-chip { display: inline-block; margin-top: 8px; min-width: 44px; padding: 0 14px; border: 1px solid var(--kl-badge-border); border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .chord-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+  .centered .chord-actions { justify-content: center; }
+  .ask { display: flex; flex-direction: column; gap: 8px; }
+  .ask .danger { color: var(--kl-error); }
+  .chord-chip { min-width: 44px; padding: 0 14px; border: 1px solid var(--kl-badge-border); border-radius: 999px; font-size: 14px; font-weight: 600; }
   .chord-chip[aria-pressed="true"] { background: var(--kl-badge-bg); color: var(--kl-badge-text); }
   .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--reader-chorus, var(--kl-chorus-bg)); }
   .variant .chorus { margin-left: -6px; margin-right: -6px; padding: 10px 12px 14px 0; border: var(--reader-chorus-frame-width, var(--kl-card-border-width)) solid var(--reader-chorus-frame, var(--kl-chorus-border)); border-radius: var(--kl-radius-card); }
