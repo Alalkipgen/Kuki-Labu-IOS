@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: Split Cards and Apple Glow show contrast-aware verse badges.
 - Reader: show contrast-aware verse badges in the non-split layouts.
 - Reader: prepare contrast-aware colors for layout verse badges.
 - Reader: Apple Glow uses its theme-aware gradient.

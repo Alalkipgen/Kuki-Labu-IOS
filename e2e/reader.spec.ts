@@ -636,6 +636,9 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     const verse = page.locator('section.verse').first();
     await expect(verse).toHaveCSS('padding-top', '11px');
     await expect(verse).toHaveCSS('padding-left', '14px');
+    const badge = verse.locator('.reader-badge');
+    await expect(badge).toHaveText('1');
+    expect(await badge.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)).toBe('rgb(218, 228, 250)');
     await page.evaluate(() => new Promise<void>((resolve, reject) => {
       const open = indexedDB.open('kuki-user');
       open.onerror = () => reject(open.error);
@@ -650,6 +653,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.locator('.screen')).toHaveCSS('background-color', 'rgb(224, 242, 254)');
     await expect(page.locator('article.page')).toHaveCSS('color', 'rgb(15, 23, 42)');
     await expect(verse).toHaveCSS('background-color', 'rgb(211, 229, 241)');
+    await expect(badge).toHaveCSS('color', 'rgb(15, 23, 42)');
+    expect(await badge.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)).toBe('rgb(187, 211, 238)');
     await page.getByRole('button', { name: strings.reader_focus_enter }).click();
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
   });
