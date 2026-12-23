@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
-import { readKeepScreenOn, readReaderBackground, readReaderTypography, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize } from '../../src/data/readingSettings.ts';
+import { readKeepScreenOn, readReaderBackground, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
 
 describe('reader chorus setting', () => {
   it('defaults to full and reads an explicit boolean from user storage', async () => {
@@ -32,6 +32,9 @@ describe('reader chorus setting', () => {
     expect(await readReaderTypography(db)).toEqual({ size: 40, lineHeight: 1.3 });
     await writeReaderTextSize(db, 23); await writeReaderLineSpacing(db, 2);
     expect(await readReaderTypography(db)).toEqual({ size: 23, lineHeight: 1.8 });
+    expect((await readReaderVisibility(db)).show_solfa).toBe(false);
+    await writeReaderVisibility(db, 'show_solfa', true);
+    expect((await readReaderVisibility(db)).show_solfa).toBe(true);
     db.close();
   });
 });

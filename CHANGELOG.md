@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Settings: choose reader sol-fa, full chorus, and supported keep-screen-on behavior.
 - Settings: choose reader text size and line spacing on this device.
 - Reader: keep the screen awake on supported iOS Home Screen apps.
 - Reader: move to the previous or next existing number in the same book.

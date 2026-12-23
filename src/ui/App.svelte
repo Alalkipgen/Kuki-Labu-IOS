@@ -4,6 +4,7 @@
   // (docs/DESIGN.md §8). Screens arrive item by item (docs/PLAN.md Phase 3).
   import type { ReaderBackground } from '../models/readerBackground.ts';
   import type { ReaderTypography } from '../models/readingTypography.ts';
+  import type { ReaderVisibility, ReaderVisibilityKey } from '../models/readerVisibility.ts';
   import type { EntryKey, HymnEntry } from '../models/hymn.ts';
   import { app } from '../state/app.svelte.ts';
   import { router } from '../state/router.svelte.ts';
@@ -19,9 +20,10 @@
   import Reader from './screens/Reader.svelte';
   import Settings from './screens/Settings.svelte';
 
-  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake, saveTextSize, saveLineSpacing }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
-    readBackground: () => Promise<ReaderBackground | null>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void> } = $props();
+    readBackground: () => Promise<ReaderBackground | null>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void>; readVisibility: () => Promise<ReaderVisibility>;
+    saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
 
   // Tabs whose screens are not built yet show their title.
   const titles: Record<Exclude<Tab, 'library' | 'search' | 'settings'>, string> = {
@@ -46,7 +48,7 @@
             {:else if tab === 'search'}
               <Search />
             {:else if tab === 'settings'}
-              <Settings {readTypography} {saveTextSize} {saveLineSpacing} />
+              <Settings {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
             {:else}
               <div class="title"><h1>{titles[tab]}</h1></div>
             {/if}
