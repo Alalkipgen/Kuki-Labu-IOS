@@ -81,3 +81,11 @@ test('hymn network transport is permitted only as the exact reviewed source', as
   has(path, HYMN_NETWORK_SOURCE.replace("redirect: 'error'", "redirect: 'follow'"), 'hymn transport differs from reviewed contract');
   has('src/data/other.ts', HYMN_NETWORK_SOURCE, 'network not yet permitted');
 });
+
+test('font transport is permitted only as the exact reviewed source', async () => {
+  const { FONT_FILES_PATH: path, FONT_NETWORK_SOURCE } = await import('../tools/font-network-contract.mjs');
+  assert.deepEqual(inspectSource(path, FONT_NETWORK_SOURCE), []);
+  has(path, FONT_NETWORK_SOURCE + "\nfetch('/other')", 'font transport differs from reviewed contract');
+  has(path, FONT_NETWORK_SOURCE.replace("credentials: 'omit'", "credentials: 'include'"), 'font transport differs from reviewed contract');
+  has('src/data/fonts.ts', "fetch('/fonts/x.woff2')", 'network not yet permitted');
+});
