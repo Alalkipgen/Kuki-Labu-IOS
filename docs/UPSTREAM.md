@@ -270,7 +270,7 @@ distance and vocabulary tie ordering. The search UI is not built yet.
 ### History day vectors
 
 The pinned `history-days.json` runs against `src/domain/historyDays.ts`, covering inclusive
-day boundaries, stable group order and book-number identities. The history UI is not built yet.
+day boundaries, stable group order and book-number identities. The Saved history view uses this grouping.
 
 
 ### Reading format vectors

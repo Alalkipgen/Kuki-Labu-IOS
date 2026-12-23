@@ -510,6 +510,7 @@ export const strings = {
   "verse_label": "Label",
   "verse_number_in_line": "Number in line",
   "web_collection_empty": "No hymns in this collection yet.",
+  "web_history_remove": "Remove %1$s from history",
   "web_inapp_body": "The browser inside this app can't add Kuki Labu to your Home Screen. Copy the link, then paste it in Safari.",
   "web_inapp_copied": "Link copied",
   "web_inapp_copy": "Copy link",

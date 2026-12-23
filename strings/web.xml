@@ -36,4 +36,5 @@
     <string name="web_layout_manuscript">Manuscript Paper</string>
     <string name="web_saved_failed">Couldn\'t update saved items on this device.</string>
     <string name="web_collection_empty">No hymns in this collection yet.</string>
+    <string name="web_history_remove">Remove %1$s from history</string>
 </resources>
