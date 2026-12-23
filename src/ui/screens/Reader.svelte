@@ -40,8 +40,8 @@
     focus = !focus;
   }
   let layout = $state('CARDED');
-  const centered = $derived(layout === 'CENTERED');
-  const spotify = $derived(layout === 'SPOTIFY_FULL');
+  const centered = $derived(layout === 'CENTERED' || layout === 'STAGE_PRO');
+  const emphasis = $derived(layout === 'SPOTIFY_FULL' || layout === 'STAGE_PRO');
   const minimal = $derived(layout === 'MINIMAL_ZEN');
   const editorial = $derived(layout === 'EDITORIAL_DROP');
   let fullChorus = $state(true);
@@ -81,7 +81,7 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class={['page', { centered, spotify }]} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', { centered, emphasis }]} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
@@ -139,7 +139,7 @@
   .centered .heading, .centered .verse, .centered .chorus { text-align: center; }
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }
-  .spotify .verse, .spotify .chorus { font-weight: 700; }
+  .emphasis .verse, .emphasis .chorus { font-weight: 700; }
   .editorial-verse { display: flex; align-items: flex-start; }
   .editorial-number { flex: 0 0 34px; font-size: 30px; line-height: 32px; font-weight: 900; color: var(--kl-accent); }
   .editorial-lines { min-width: 0; flex: 1; }

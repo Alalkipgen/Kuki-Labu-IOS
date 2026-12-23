@@ -524,3 +524,45 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
   });
 }
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`Stage Pro uses its palette, centered bold lyrics and honors a reader tint at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const { rows } = await fixtureData();
+    const songs = new Map(rows.songs.map((song) => [song.id, song]));
+    const entry = rows.entries.find((item) => songs.get(item.songId)?.verses.length);
+    expect(entry).toBeTruthy();
+    await installFixture(page);
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put('{"readerLayout":"STAGE_PRO"}', 'ui_variant_overrides');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.goto(`/reader/${entry!.bookId}/${entry!.number}`);
+    await expect(page.locator('.screen')).toHaveCSS('background-color', 'rgb(7, 11, 18)');
+    await expect(page.locator('section.verse').first()).toHaveCSS('text-align', 'center');
+    await expect(page.locator('article.page header')).toHaveCSS('text-align', 'center');
+    await expect(page.locator('article.page')).toHaveCSS('color', 'rgb(248, 250, 252)');
+    await expect(page.locator('section.verse').first()).toHaveCSS('font-weight', '700');
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put(1, 'reader_background');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.reload();
+    await expect(page.locator('.screen')).toHaveCSS('background-color', 'rgb(224, 242, 254)');
+    await expect(page.locator('article.page')).toHaveCSS('color', 'rgb(15, 23, 42)');
+    await page.getByRole('button', { name: strings.reader_focus_enter }).click();
+    await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
+  });
+}
