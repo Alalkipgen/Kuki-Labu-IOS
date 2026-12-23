@@ -3,7 +3,7 @@
   import type { AutoScrollSettings } from '../../models/autoScroll.ts';
   import { songKey } from '../../domain/autoScrollMath.ts';
   import { onDestroy } from 'svelte';
-  import type { ReaderBackground } from '../../models/readerBackground.ts';
+  import { readerTintCardFill, type ReaderBackground } from '../../models/readerBackground.ts';
   import { readerLayoutBackground } from '../../models/readerLayoutBackground.ts';
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
@@ -44,6 +44,8 @@
   const emphasis = $derived(layout === 'SPOTIFY_FULL' || layout === 'STAGE_PRO');
   const minimal = $derived(layout === 'MINIMAL_ZEN');
   const manuscript = $derived(layout === 'MANUSCRIPT');
+  const split = $derived(layout === 'SPLIT_CARDS' || layout === 'APPLE_GLOW');
+  let splitFill = $state<string | undefined>(undefined);
   const editorial = $derived(layout === 'EDITORIAL_DROP');
   let fullChorus = $state(true);
   let showSolfa = $state(true);
@@ -69,7 +71,7 @@
     status = 'loading'; entry = null; expanded = [];
     void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground(), readLayout()]).then(([value, full, solfa, format, background, storedLayout]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; onBackground(null); };
   });
@@ -82,7 +84,7 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class={['page', { centered, emphasis }]} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', { centered, emphasis, split }]} style:--reader-split-fill={splitFill} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
@@ -142,6 +144,7 @@
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }
   .emphasis .verse, .emphasis .chorus { font-weight: 700; }
+  .split .verse { margin-left: 0; margin-right: 0; padding: 11px 14px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--reader-split-fill, var(--kl-card-bg)); }
   .manuscript-divider { height: .6px; margin-top: 8px; background: var(--kl-accent); opacity: .22; }
   .editorial-verse { display: flex; align-items: flex-start; }
   .editorial-number { flex: 0 0 34px; font-size: 30px; line-height: 32px; font-weight: 900; color: var(--kl-accent); }
