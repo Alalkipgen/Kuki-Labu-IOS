@@ -225,3 +225,25 @@ test('reader holds and releases the supported wake lock', async ({ page }) => {
   await page.getByRole('button', { name: strings.reader_back }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { wakeTest: { released: number } }).wakeTest.released)).toBe(1);
 });
+
+
+test('focus mode hides reader chrome, wakes its exit control and restores navigation', async ({ page }) => {
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  await page.getByRole('button', { name: strings.reader_focus_enter }).click();
+  const exit = page.getByRole('button', { name: strings.reader_focus_exit });
+  await expect(exit).toBeVisible();
+  await expect(page.getByRole('button', { name: strings.reader_back })).toHaveCount(0);
+  await expect(page.locator('nav.neighbours')).toHaveCount(0);
+  await expect(exit).toHaveClass(/dim/, { timeout: 5000 });
+  await page.locator('article.page h1').click();
+  await expect(exit).not.toHaveClass(/dim/);
+  await exit.click();
+  await expect(page.getByRole('button', { name: strings.reader_back })).toBeVisible();
+  await page.locator('article.page h1').dblclick();
+  await expect(exit).toBeVisible();
+  await page.locator('article.page h1').dblclick();
+  await expect(exit).toHaveCount(0);
+});
