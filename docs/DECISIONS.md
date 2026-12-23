@@ -541,9 +541,3 @@ cites a decision only after naming the feature.
   phase gate requires both the transport contract tests and its feature tests.
   Signature, pack and atomic-import checks remain mandatory and unchanged; keys
   and production deployment remain blocked pending separate owner approval.
-
-### W-114 — Hymn updates stay fail-closed until release trust is approved
-The manual sheet reports origin-wide storage and checks only on explicit action. The update
-flow requires approved trust before any request; it verifies the signed manifest before offering
-a pack and sends the selected bytes through the existing atomic importer. This draft contains no
-production trust configuration: Phase 2 release keys and deployment remain separately blocked.
