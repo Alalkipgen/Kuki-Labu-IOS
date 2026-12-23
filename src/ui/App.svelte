@@ -2,6 +2,7 @@
   // The app frame: the four tabs stay mounted, so each keeps its place; the reader opens over them.
   // A browser tab shows the install guide and an in-app browser the "Open in Safari" screen
   // (docs/DESIGN.md §8). Screens arrive item by item (docs/PLAN.md Phase 3).
+  import type { ReaderBackground } from '../models/readerBackground.ts';
   import type { ReaderTypography } from '../models/readingTypography.ts';
   import type { EntryKey, HymnEntry } from '../models/hymn.ts';
   import { app } from '../state/app.svelte.ts';
@@ -17,14 +18,16 @@
   import Search from './screens/Search.svelte';
   import Reader from './screens/Reader.svelte';
 
-  let { readEntry, readFullChorus, readSolfaSetting, readTypography }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
-    readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography> } = $props();
+  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+    readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
+    readBackground: () => Promise<ReaderBackground | null> } = $props();
 
   // Tabs whose screens are not built yet show their title.
   const titles: Record<Exclude<Tab, 'library' | 'search'>, string> = {
     saved: strings.tab_saved,
     settings: strings.tab_settings,
   };
+  let readerCanvas = $state<ReaderBackground | null>(null);
   const covered = $derived(router.route.screen === 'reader');
 </script>
 
@@ -51,7 +54,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()}><Reader bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} /></PushedScreen>
+      <PushedScreen onback={() => router.back()} background={readerCanvas}><Reader bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
     {/if}
   </div>
 {/if}

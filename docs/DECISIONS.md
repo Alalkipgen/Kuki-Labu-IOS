@@ -371,3 +371,7 @@ cites a decision only after naming the feature.
 - **Reader typography (W-76, 2026-12-22).** Verse and chorus sizes, spacing and compact title
   sizing use Android's reader scale and the stored text and line-height settings. Lyric size is
   independent of the app text scale, as on Android.
+
+- **Reader page tints (W-77, 2026-12-23).** The stored Android reader-background choice supplies
+  its page and ink colours, including the Night tint and its accessible contrast. The theme remains
+  the default when no tint is selected.

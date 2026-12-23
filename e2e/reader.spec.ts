@@ -134,6 +134,27 @@ test('reader applies Android text size and line spacing settings', async ({ page
   await expect.poll(() => verse.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))).toBeCloseTo(46.8, 0);
 });
 
+test('reader applies the saved Android page tint and ink', async ({ page }) => {
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('kuki-user');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('settings', 'readwrite');
+      tx.objectStore('settings').put(5, 'reader_background');
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+  }));
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  await expect(page.locator('article.page')).toHaveCSS('color', 'rgb(248, 250, 252)');
+  await expect(page.locator('.screen')).toHaveCSS('background-color', 'rgb(15, 23, 42)');
+  await expect(page.getByRole('button', { name: strings.reader_back })).toHaveCSS('color', 'rgb(248, 250, 252)');
+});
+
 test('a route change shows the latest requested entry', async ({ page }) => {
   const { rows } = await fixtureData();
   const songs = new Map(rows.songs.map((song) => [song.id, song]));
