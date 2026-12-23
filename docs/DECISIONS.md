@@ -587,3 +587,9 @@ cites a decision only after naming the feature.
 - **Share-card gate (W-122, 2026-12-23).** Phase 5's "Lyric card repeat marks and pre-rendered
   sharing" check was a placeholder that fails any `lyricCard` file. It is now a gate-owned
   WebKit spec (`tools/audit-share-card.spec.mjs`), run like the search and reader screen gates.
+
+- **Lyric card renderer (W-120, 2026-12-23).** `src/ui/share/` draws Android's
+  `LyricCardLayout` numbers, colours and fit loop on a plain canvas. The font stack
+  starts with Inter and falls back to the system font until fonts ship; canvas letter
+  spacing is skipped before Safari 18. Android at the pin exports no `card-layout.json`,
+  so its JVM layout tests are ported to Vitest instead of vector parity.
