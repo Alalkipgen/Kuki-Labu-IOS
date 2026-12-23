@@ -495,3 +495,8 @@ cites a decision only after naming the feature.
   records its book and number locally; each atomic write retains the newest 100.
   Saved groups them using local calendar-day boundaries. Clear can be undone
   without replacing newer views; missing corpus entries stay removable.
+
+
+- **Setlist editor (W-105, 2026-12-23).** Named setlists and their ordered book-number
+  entries are saved locally. Reordering uses Android’s shared order rules; deleting a
+  setlist removes its entries in the same transaction. Run and sharing remain separate.

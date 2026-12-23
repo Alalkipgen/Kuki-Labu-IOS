@@ -4,6 +4,7 @@ import 'virtual:kl-themes.css';
 import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
+import { readSetlists, createSetlist, renameSetlist, deleteSetlist, addSetlistEntry, removeSetlistEntry, moveSetlistEntry } from './data/setlists.ts';
 import { readHistory, recordHistory, clearHistory, restoreHistory, removeHistory } from './data/history.ts';
 import { addFavourite, addToCollection, createCollection, deleteCollection, readSaved, removeFavourite, removeFromCollection, renameCollection, undoSaved } from './data/favourites.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
@@ -22,6 +23,7 @@ import { app } from './state/app.svelte.ts';
 import { corpus } from './state/corpus.svelte.ts';
 import { router } from './state/router.svelte.ts';
 import { saved } from './state/saved.svelte.ts';
+import { setlists } from './state/setlists.svelte.ts';
 import { historyState } from './state/history.svelte.ts';
 import { recentSearches } from './state/recentSearches.svelte.ts';
 import { readerTypography } from './models/readingTypography.ts';
@@ -104,6 +106,12 @@ app.copyLink = () => copyText(app.link);
 router.start();
 mount(App, { target: document.getElementById('app')!, props: { readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
+void userDb().then((db) => setlists.connect({
+  read: () => readSetlists(db), create: (name) => createSetlist(db, name, Date.now(), crypto.randomUUID()),
+  rename: (id, name) => renameSetlist(db, id, name), remove: (id) => deleteSetlist(db, id),
+  add: (id, key) => addSetlistEntry(db, id, key), removeEntry: (id, key) => removeSetlistEntry(db, id, key),
+  move: (id, from, to) => moveSetlistEntry(db, id, from, to),
+})).catch(() => setlists.unavailable());
 void userDb().then((db) => historyState.connect({ read: () => readHistory(db), record: (key) => recordHistory(db, key, Date.now()),
   clear: () => clearHistory(db), restore: (rows) => restoreHistory(db, rows), remove: (key) => removeHistory(db, key),
 })).catch(() => historyState.unavailable());

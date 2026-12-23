@@ -6,8 +6,9 @@
   import { formatString, strings } from '../../strings.gen.ts';
   import HymnRow from '../components/HymnRow.svelte';
   import History from './History.svelte';
+  import Setlists from './Setlists.svelte';
 
-  let showHistory = $state(false);
+  let showHistory = $state(false), showSetlists = $state(false);
   let selected = $state<number | null>(null), name = $state(''), adding = $state(false), taken = $state(false);
   const collection = $derived(saved.rows.collections.find((item) => item.id === selected) ?? null);
   const keys = $derived(selected === null ? saved.rows.favourites : saved.rows.items.filter((item) => item.collectionId === selected));
@@ -32,7 +33,9 @@
   }
 </script>
 
-{#if showHistory}
+{#if showSetlists}
+  <Setlists onback={() => { showSetlists = false; }} />
+{:else if showHistory}
   <History onback={() => { showHistory = false; }} />
 {:else}
 <div class="saved">
@@ -80,7 +83,7 @@
       </li>
     {/each}
   </ul>
-  <h2>{strings.setlists_title}</h2>
+  <button type="button" onclick={() => { showSetlists = true; }}>{strings.setlists_title}</button>
   <button type="button" onclick={() => { showHistory = true; }}>{strings.history_title}</button>
 </div>
 {/if}

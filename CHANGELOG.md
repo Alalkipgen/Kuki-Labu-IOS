@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Saved: create and edit ordered setlists on this device.
 - Saved: browse recent hymns by day and clear or restore reading history.
 - Saved: favourite hymns, manage collections, and undo removals.
 - Settings: choose default auto-scroll timing, reader layout, and page background locally.
