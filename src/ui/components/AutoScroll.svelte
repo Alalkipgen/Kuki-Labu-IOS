@@ -6,11 +6,11 @@
   import type { AutoScrollSettings } from '../../models/autoScroll.ts';
   import { formatString, strings } from '../../strings.gen.ts';
 
-  let { scroll, key, hidden, lineHeight, load, save, previous, next, previousLabel, nextLabel, onprevious, onnext, onenterfocus }: {
+  let { scroll, key, hidden, lineHeight, load, save, previous, next, previousLabel, nextLabel, onprevious, onnext, onenterfocus, favourite, favouriteBusy, favouriteFailed, onfavourite, canUndo, onundo }: {
     scroll: HTMLElement; key: string; hidden: boolean; lineHeight: number;
     load: (key: string) => Promise<AutoScrollSettings>; save: (key: string, duration: number | null) => Promise<void>;
     previous: number | null; next: number | null; previousLabel: string; nextLabel: string;
-    onprevious: () => void; onnext: () => void; onenterfocus: () => void;
+    onprevious: () => void; onnext: () => void; onenterfocus: () => void; favourite: boolean; favouriteBusy: boolean; favouriteFailed: boolean; onfavourite: () => void; canUndo: boolean; onundo: () => void;
   } = $props();
   let settings = $state<AutoScrollSettings | null>(null);
   let active = $state(false), running = $state(false), seconds = $state(0), progress = $state(0), saving = $state(false), failed = $state(false);
@@ -75,11 +75,14 @@
 
 <div class="autoscroll" {hidden}>
   {#if failed}<p role="alert">{strings.web_settings_save_failed}</p>{/if}
+  {#if favouriteFailed}<p role="alert">{strings.web_saved_failed}</p>{/if}
   <div class="navigation">
     <button type="button" aria-label={previousLabel} disabled={previous === null} onclick={onprevious}><span aria-hidden="true">‹</span></button>
+    <button type="button" aria-label={favourite ? strings.reader_fav_remove : strings.reader_fav_add} aria-pressed={favourite} disabled={favouriteBusy} onclick={onfavourite}><span aria-hidden="true">{favourite ? '♥' : '♡'}</span></button>
     <button type="button" aria-label={strings.reader_focus_enter} onclick={onenterfocus}><span aria-hidden="true">⛶</span></button>
     <button type="button" aria-label={nextLabel} disabled={next === null} onclick={onnext}><span aria-hidden="true">›</span></button>
   </div>
+  {#if canUndo}<div class="undo"><span>{strings.favourites_removed}</span><button type="button" onclick={onundo}>{strings.undo}</button></div>{/if}
   {#if settings}
     <div class="status" aria-live="polite">{statusText()}</div>
     <div class="controls">
@@ -96,6 +99,7 @@
 <style>
   .autoscroll { position: fixed; z-index: 3; bottom: calc(env(safe-area-inset-bottom) + 8px); left: 50%; transform: translateX(-50%); max-width: calc(100% - env(safe-area-inset-left) - env(safe-area-inset-right) - 16px); padding: 4px 8px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--kl-card-bg); color: var(--kl-on-surface); }
   .autoscroll[hidden] { display: none; }
+  .undo { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 12px; }
   .status { text-align: center; font-size: 12px; }
   .controls, .navigation { display: flex; justify-content: space-between; }
   .navigation button { font-size: 24px; }

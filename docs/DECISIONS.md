@@ -482,3 +482,10 @@ cites a decision only after naming the feature.
   delay, reader layout, and page tint are stored locally with Android's existing
   backup keys and defaults. Layout writes retain the other known variant choices.
   Hymn updates remain separate network-gated work.
+
+
+- **Favourites and collections (W-103, 2026-12-23).** Favourite and collection
+  mutations use atomic user-database transactions. Collection members are also
+  favourites; removals and collection deletion retain an undo snapshot, including
+  the original favourite times and collection sync ID. Missing corpus entries stay
+  visible and removable rather than disappearing from Saved.

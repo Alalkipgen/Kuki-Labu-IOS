@@ -11,8 +11,7 @@
   import type { EntryKey, HymnEntry } from '../models/hymn.ts';
   import { app } from '../state/app.svelte.ts';
   import { router } from '../state/router.svelte.ts';
-  import { TABS, type Tab } from '../state/routes.ts';
-  import { strings } from '../strings.gen.ts';
+  import { TABS } from '../state/routes.ts';
   import PushedScreen from './components/PushedScreen.svelte';
   import TabBar from './components/TabBar.svelte';
   import UpdatePrompt from './components/UpdatePrompt.svelte';
@@ -22,6 +21,7 @@
   import Search from './screens/Search.svelte';
   import Reader from './screens/Reader.svelte';
   import Settings from './screens/Settings.svelte';
+  import Saved from './screens/Saved.svelte';
 
   let { readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
@@ -29,9 +29,7 @@
     saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
 
   // Tabs whose screens are not built yet show their title.
-  const titles: Record<Exclude<Tab, 'library' | 'search' | 'settings'>, string> = {
-    saved: strings.tab_saved,
-  };
+
   let readerCanvas = $state<ReaderCanvas | null>(null);
   let readerFocus = $state(false);
   let readerScroll = $state<HTMLElement>();
@@ -58,7 +56,7 @@
             {:else if tab === 'settings'}
               <Settings {readLocalSettings} {saveLocalSetting} {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
             {:else}
-              <div class="title"><h1>{titles[tab]}</h1></div>
+              <Saved />
             {/if}
           </main>
         {/each}
@@ -106,14 +104,6 @@
   .tab.active {
     visibility: visible;
     opacity: 1;
-  }
-  .title {
-    padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) 16px
-      calc(env(safe-area-inset-left) + 16px);
-  }
-  h1 {
-    margin: 0;
-    font-size: 28px;
   }
   @media (prefers-reduced-motion: no-preference) {
     .tab {
