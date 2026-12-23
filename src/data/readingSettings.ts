@@ -26,10 +26,11 @@ export async function readReaderTypography(db: IDBDatabase): Promise<ReaderTypog
   return readerTypography(requests.step.result, requests.custom.result, requests.spacing.result);
 }
 
-// The remaining layouts are added separately; the centered variant is opt-in from Android settings.
-export async function readReaderCentered(db: IDBDatabase): Promise<boolean> {
+// Decode the Android layout name; individual layout rendering arrives in focused slices.
+export async function readReaderLayout(db: IDBDatabase): Promise<string> {
   const value = (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('ui_variant_overrides'))).result;
-  return parseOverrides(typeof value === 'string' ? value : null).readerLayout === 'CENTERED';
+  const layout = parseOverrides(typeof value === 'string' ? value : null).readerLayout;
+  return typeof layout === 'string' ? layout : 'CARDED';
 }
 
 export async function readReaderBackground(db: IDBDatabase): Promise<ReaderBackground | null> {

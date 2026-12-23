@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
-import { readAutoScroll, writeSongDuration, readKeepScreenOn, readReaderBackground, readReaderCentered, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
+import { readAutoScroll, writeSongDuration, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
 
 describe('reader chorus setting', () => {
   it('defaults to full and reads an explicit boolean from user storage', async () => {
@@ -51,14 +51,16 @@ it('stores synthetic per-song auto-scroll duration and resets to the global valu
 });
 
 
-it('reads the centered reader layout from Android variant overrides', async () => {
+it('reads the reader layout from Android variant overrides', async () => {
   const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
-  expect(await readReaderCentered(db)).toBe(false);
+  expect(await readReaderLayout(db)).toBe('CARDED');
   await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put('{"readerLayout":"CENTERED"}', 'ui_variant_overrides'));
-  expect(await readReaderCentered(db)).toBe(true);
+  expect(await readReaderLayout(db)).toBe('CENTERED');
+  await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put('{"readerLayout":"MINIMAL_ZEN"}', 'ui_variant_overrides'));
+  expect(await readReaderLayout(db)).toBe('MINIMAL_ZEN');
   for (const value of ['{"readerLayout":"CARDED"}', '{"readerLayout":"FUTURE"}', 'invalid']) {
     await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(value, 'ui_variant_overrides'));
-    expect(await readReaderCentered(db)).toBe(false);
+    expect(await readReaderLayout(db)).toBe('CARDED');
   }
   db.close();
 });

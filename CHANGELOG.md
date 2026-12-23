@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: Minimal Zen shows a small verse number above each stanza.
 - Reader: a saved centered layout aligns the heading, verses and chorus.
 - Reader: auto-scroll with per-hymn timing, start delay, and touch pause.
 - Reader: enter and exit focus mode with a button or double tap.
