@@ -14,6 +14,7 @@
   import { router } from '../../state/router.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import LyricLine from '../components/LyricLine.svelte';
+  import Icon from '../components/Icon.svelte';
   import AutoScroll from '../components/AutoScroll.svelte';
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
@@ -116,6 +117,17 @@
         <section class="chorus" aria-label={strings.reader_chorus}>
           {#if index > 0 && !fullChorus && !expanded.includes(index)}
             <button type="button" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>{strings.reader_chorus_folded}</button>
+          {:else if layout !== 'CARDED'}
+            <div class="chorus-card">
+              <span class="chorus-mark"><Icon name="repeat" /></span>
+              <div class="chorus-content">
+                <div class={['chorus-header', { foldable: index > 0 && !fullChorus }]}>
+                  <span class="chorus-label">{strings.reader_chorus}</span>
+                  {#if index > 0 && !fullChorus}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}>{strings.reader_chorus_fold}</button>{/if}
+                </div>
+                {#each view.chorus as line}<LyricLine {line} />{/each}
+              </div>
+            </div>
           {:else}
             <div class="chorus-label">{strings.reader_chorus}</div>
             {#each view.chorus as line}<LyricLine {line} />{/each}
@@ -172,7 +184,15 @@
   .first { display: flex; gap: .5em; }
   .verse-number { color: var(--kl-accent); font-weight: bold; }
   .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--reader-chorus, var(--kl-chorus-bg)); }
-  .variant .chorus { border: var(--reader-chorus-frame-width, var(--kl-card-border-width)) solid var(--reader-chorus-frame, var(--kl-chorus-border)); border-radius: var(--kl-radius-card); }
+  .variant .chorus { margin-left: -6px; margin-right: -6px; padding: 10px 12px 14px 0; border: var(--reader-chorus-frame-width, var(--kl-card-border-width)) solid var(--reader-chorus-frame, var(--kl-chorus-border)); border-radius: var(--kl-radius-card); }
+  .chorus-card { display: flex; }
+  .chorus-mark { flex: 0 0 42px; box-sizing: border-box; display: flex; align-items: center; height: 28px; padding-left: 16px; color: var(--kl-accent); }
+  .chorus-mark :global(svg) { width: 20px; height: 20px; }
+  .chorus-content { flex: 1; min-width: 0; }
+  .chorus-header { display: flex; align-items: center; min-height: 28px; margin-bottom: 2px; }
+  .centered .chorus-header:not(.foldable) { justify-content: center; }
+  .chorus-header button { margin-left: auto; }
+  .variant .chorus-label { font-size: 12px; line-height: 14px; letter-spacing: 1.2px; text-transform: uppercase; }
   .chorus-label { color: var(--kl-accent); font-size: .675em; font-weight: bold; }
   .neighbours { display: flex; justify-content: space-between; }
   .neighbours button { position: relative; z-index: 2; min-width: 48px; font-size: 28px; }

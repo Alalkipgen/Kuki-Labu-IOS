@@ -808,3 +808,41 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
   });
 }
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`non-default chorus card uses an accessible repeat mark and fold controls at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const { rows } = await fixtureData();
+    const songs = new Map(rows.songs.map((song) => [song.id, song]));
+    const entry = rows.entries.find((item) => {
+      const song = songs.get(item.songId);
+      return song?.chorus?.length && song.verses.length > 1 && song.chorusAfterEachVerse;
+    });
+    expect(entry).toBeTruthy();
+    await installFixture(page);
+    await setFullChorus(page, false);
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put('{"readerLayout":"BOOK_PAGE"}', 'ui_variant_overrides');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.goto(`/reader/${entry!.bookId}/${entry!.number}`);
+    const chorus = page.locator('section.chorus').first();
+    await expect(chorus.locator('.chorus-mark')).toHaveCSS('width', '42px');
+    await expect(chorus.locator('.chorus-mark svg')).toHaveCSS('width', '20px');
+    await expect(chorus.locator('.chorus-mark svg')).toHaveAttribute('aria-hidden', 'true');
+    await expect(chorus.locator('.chorus-label')).toHaveText(strings.reader_chorus);
+    await expect(chorus.locator('.chorus-label')).toHaveCSS('text-transform', 'uppercase');
+    await page.getByRole('button', { name: strings.reader_chorus_show }).first().click();
+    const fold = page.getByRole('button', { name: strings.reader_chorus_fold }).first();
+    await expect(fold).toBeVisible(); await fold.click();
+    await expect(page.getByRole('button', { name: strings.reader_chorus_show }).first()).toBeVisible();
+    await page.getByRole('button', { name: strings.reader_focus_enter }).click();
+    await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
+  });
+}
