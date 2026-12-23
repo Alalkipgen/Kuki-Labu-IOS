@@ -19,7 +19,7 @@
     "search:fixture": "node tools/check-search-golden.mjs",
     "fixture:build": "node tools/fixture-pack.mjs",
     "backup:android-smoke": "node tools/backup-android-smoke.mjs",
-    "backup:roundtrip": "node tools/backup-roundtrip.mjs",
+    "backup:roundtrip": "node tools/backup-roundtrip.mjs && node tests/backup-storage-roundtrip.mjs",
     "e2e": "npm run build && playwright test"
   },
   "type": "module",

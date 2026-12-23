@@ -5,11 +5,59 @@
   import { acceptsTextSizeInput, lineSpacing, parseTextSize } from '../../domain/readingFormat.ts';
   import type { ReaderTypography } from '../../models/readingTypography.ts';
   import type { ReaderVisibility, ReaderVisibilityKey } from '../../models/readerVisibility.ts';
-  import { formatString, strings } from '../../strings.gen.ts';
+  import { formatPlural, formatString, strings } from '../../strings.gen.ts';
+  import type { Decoded } from '../../domain/backup.ts';
+  import type { BackupContents, RestoreCounts } from '../../models/backup.ts';
+  import Sheet from '../components/Sheet.svelte';
 
-  let { readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
+  let { prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
     readVisibility: () => Promise<ReaderVisibility>; saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
+  let prepared = $state<string | null>(null), incoming = $state.raw<BackupContents | null>(null);
+  let backupBusy = $state(false), backupMessage = $state(''), backupError = $state(false);
+  function describe(counts: RestoreCounts): string {
+    return [counts.favourites && formatPlural('backup_favourites', counts.favourites), counts.collections && formatPlural('backup_collections', counts.collections),
+      counts.history && formatPlural('backup_history', counts.history), counts.setlists && formatPlural('backup_setlists', counts.setlists),
+      counts.chords && formatPlural('backup_chords', counts.chords)].filter(Boolean).join(', ');
+  }
+  function countsOf(value: BackupContents): RestoreCounts {
+    return { favourites: value.favourites.length, collections: value.collections.length, history: value.history.length,
+      setlists: value.setlists.length, chords: value.chords.length, settings: value.settings.size };
+  }
+  const held = (value: BackupContents) => [describe(countsOf(value)), value.settings.size ? strings.backup_holds_settings : ''].filter(Boolean).join(', ');
+  const restored = (value: string) => formatString('backup_restored', value);
+  const restoreBody = (value: BackupContents) => formatString(value.settings.size ? 'backup_restore_body_settings' : 'backup_restore_body', held(value));
+  async function prepare(): Promise<void> {
+    if (backupBusy) return; backupBusy = true; backupMessage = ''; backupError = false;
+    try { prepared = await prepareBackup(); } catch { backupMessage = strings.backup_save_failed; backupError = true; }
+    finally { backupBusy = false; }
+  }
+  async function save(): Promise<void> {
+    if (prepared === null || backupBusy) return; backupBusy = true;
+    try { const saved = await saveBackup(prepared); prepared = null; if (saved) backupMessage = strings.backup_saved; }
+    catch { backupMessage = strings.backup_save_failed; backupError = true; } finally { backupBusy = false; }
+  }
+  async function choose(file: File): Promise<void> {
+    if (backupBusy) return; backupBusy = true; backupMessage = ''; backupError = false;
+    try {
+      const result = await inspectBackup(file);
+      if (result.kind === 'ok') incoming = result.contents;
+      else { backupError = true; backupMessage = result.kind === 'tooLarge' ? strings.backup_too_large : result.kind === 'tooNew' ? strings.backup_too_new : result.kind === 'unreadable' ? strings.backup_unreadable : strings.backup_not_a_backup; }
+    } catch { backupError = true; backupMessage = strings.backup_unreadable; } finally { backupBusy = false; }
+  }
+  async function restore(): Promise<void> {
+    if (!incoming || backupBusy) return; backupBusy = true;
+    let counts: RestoreCounts;
+    try { counts = await applyBackup(incoming); }
+    catch { backupMessage = strings.backup_restore_failed; backupError = true; backupBusy = false; return; }
+    incoming = null; const summary = describe(counts);
+    backupMessage = summary ? restored(summary) : counts.settings ? strings.backup_restored_settings : strings.backup_restored_nothing;
+    backupError = false;
+    try {
+      local = await readLocalSettings(); const typography = await readTypography(); size = typography.size; spacing = spacings.indexOf(typography.lineHeight);
+      visibility = await readVisibility();
+    } catch { failed = true; } finally { backupBusy = false; }
+  }
   const layouts = [strings.web_layout_carded, strings.web_layout_book_page, strings.web_layout_centered, strings.web_layout_spotify_full, strings.web_layout_apple_glow, strings.web_layout_split_cards, strings.web_layout_minimal_zen, strings.web_layout_editorial_drop, strings.web_layout_stage_pro, strings.web_layout_manuscript];
   const backgrounds = [strings.background_auto, strings.background_sky, strings.background_lavender, strings.background_cream, strings.background_mint, strings.background_night];
   let local = $state<ReaderLocalSettings>({ duration: 150, delay: 0, background: 0, layout: 'CARDED' });
@@ -114,6 +162,11 @@
     </select>
   </section>
   <section>
+    <button type="button" disabled={backupBusy} onclick={prepare}>{strings.settings_backup_save}</button>
+    <label class="backup-file">{strings.settings_backup_restore}<input type="file" accept=".json,.txt,application/json,text/plain" disabled={backupBusy} onchange={(event) => { const file = event.currentTarget.files?.item(0); event.currentTarget.value = ''; if (file) void choose(file); }} /></label>
+    {#if backupMessage}<p role={backupError ? 'alert' : 'status'}>{backupMessage}</p>{/if}
+  </section>
+  <section>
     <h2>{strings.settings_show_hide}</h2>
     <h3>{strings.settings_show_hide_lyrics_page}</h3>
     {#each switches as item (item.key)}
@@ -125,6 +178,18 @@
   </section>
 </div>
 
+{#if prepared !== null}
+  <Sheet title={strings.settings_backup_save} closeLabel={strings.settings_close} onclose={() => { prepared = null; }}>
+    <button type="button" disabled={backupBusy} onclick={save}>{strings.settings_backup_save}</button>
+  </Sheet>
+{/if}
+{#if incoming}
+  <Sheet title={strings.backup_restore_title} closeLabel={strings.settings_close} onclose={() => { incoming = null; }}>
+    <p>{restoreBody(incoming)}</p>
+    <button type="button" disabled={backupBusy} onclick={restore}>{strings.backup_restore_action}</button>
+  </Sheet>
+{/if}
+
 <style>
   .settings { padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 16px); }
   h1 { margin: 0 0 20px; font-size: 28px; }
@@ -132,6 +197,8 @@
   section { padding: 16px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--kl-card-bg); }
   section + section { margin-top: 16px; }
   h3 { color: var(--kl-on-surface-variant); font-size: 14px; }
+  .backup-file { display: block; min-height: 44px; font: inherit; color: var(--kl-accent); }
+  .backup-file input { display: block; font: inherit; font-size: 16px; min-height: 44px; max-width: 100%; }
   .switch { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
   .switch input { width: 24px; height: 24px; accent-color: var(--kl-accent); }
   select { touch-action: manipulation; display: block; box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; font-size: 16px; }

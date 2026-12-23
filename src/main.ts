@@ -4,6 +4,9 @@ import 'virtual:kl-themes.css';
 import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
+import { exportBackup, restoreBackup } from './data/backupIO.ts';
+import { MAX_TEXT_CHARS, parse as parseBackup } from './domain/backup.ts';
+import type { BackupContents } from './models/backup.ts';
 import { readSetlists, createSetlist, renameSetlist, deleteSetlist, addSetlistEntry, removeSetlistEntry, moveSetlistEntry, importSetlist } from './data/setlists.ts';
 import { readHistory, recordHistory, clearHistory, restoreHistory, removeHistory } from './data/history.ts';
 import { addFavourite, addToCollection, createCollection, deleteCollection, readSaved, removeFavourite, removeFromCollection, renameCollection, undoSaved } from './data/favourites.ts';
@@ -14,7 +17,7 @@ import { loadCorpus, loadEntry } from './data/importer.ts';
 import type { EntryKey } from './models/hymn.ts';
 import type { ReaderLocalKey } from './models/readerLocalSettings.ts';
 import type { ReaderVisibilityKey } from './models/readerVisibility.ts';
-import { shareSetlist } from './platform/files.ts';
+import { readFileText, shareFile, shareSetlist } from './platform/files.ts';
 import { copyText } from './platform/clipboard.ts';
 import { detectBrowser, detectDisplayMode, supportsHomeScreenWakeLock } from './platform/env.ts';
 import { keepScreenAwake } from './platform/wakeLock.ts';
@@ -74,6 +77,19 @@ const loadAutoScroll = async (key: string) => readAutoScroll(await userDb(), key
 const saveAutoDuration = async (key: string, value: number | null) => writeSongDuration(await userDb(), key, value);
 const saveTextSize = async (size: number) => writeReaderTextSize(await userDb(), size);
 const saveLineSpacing = async (step: number) => writeReaderLineSpacing(await userDb(), step);
+const prepareBackup = async () => exportBackup(await userDb(), Date.now());
+const saveBackup = (text: string) => shareFile(text, `Kuki Labu backup ${new Date().toISOString().slice(0, 10)}.json`);
+const inspectBackup = async (file: File) => {
+  if (file.size > MAX_TEXT_CHARS * 4) return { kind: 'tooLarge' as const };
+  try { return parseBackup(await readFileText(file)); } catch { return { kind: 'unreadable' as const }; }
+};
+const applyBackup = async (contents: BackupContents) => {
+  const db = await userDb();
+  const result = await restoreBackup(db, contents, Date.now(), () => crypto.randomUUID());
+  await Promise.all([saved.refresh(), historyState.refresh(), setlists.refresh()]);
+  recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items));
+  return result;
+};
 const readEntry = async (key: EntryKey) => loadEntry(await hymnsDb(), key);
 
 async function boot(): Promise<void> {
@@ -105,7 +121,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
+mount(App, { target: document.getElementById('app')!, props: { prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
 void userDb().then((db) => setlists.connect({
   read: () => readSetlists(db), create: (name) => createSetlist(db, name, Date.now(), crypto.randomUUID()),
