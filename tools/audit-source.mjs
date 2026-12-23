@@ -5,12 +5,13 @@ import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { parse as parseSvelte } from 'svelte/compiler';
+import { HYMN_NETWORK_SOURCE } from './hymn-network-contract.mjs';
 
 const sourceExtensions = /\.(?:[cm]?[jt]sx?|svelte)$/i;
 const domainGlobals = /\b(?:window|document|navigator|globalThis|indexedDB|fetch|XMLHttpRequest|WebSocket|EventSource|Svelte|localStorage|sessionStorage|eval|Function)\b/;
 // Only these files may call fetch or build a Request; other network APIs and absolute URLs are
 // forbidden everywhere. tools/sw-contract.mjs checks what the worker does with them.
-export const networkFiles = Object.freeze(['src/sw.ts']);
+export const networkFiles = Object.freeze(['src/sw.ts', 'src/data/hymnUpdates.ts']);
 // The one module that may read the user agent, to tell Safari from in-app browsers.
 export const userAgentFiles = Object.freeze(['src/platform/env.ts']);
 const fetching = /\bfetch\b|\bnew\s+Request\s*\(/;
@@ -74,6 +75,7 @@ export function inspectSource(path, text) {
   if (/\{@html\b|\binnerHTML\b/.test(text)) add('unsafe HTML');
   if (domain && /NFD/.test(text)) add('domain Unicode decomposition');
   if (domain && domainGlobals.test(text)) add('domain globals');
+  if (path === 'src/data/hymnUpdates.ts' && text !== HYMN_NETWORK_SOURCE) add('hymn transport differs from reviewed contract');
   if (network.test(text) || (!networkFiles.includes(path) && fetching.test(text)) ||
       /["'`]\s*(?:https?:|wss?:)\/\//i.test(withoutApprovedAboutLinks(path, text))) add('network not yet permitted');
   if (/\buserAgentData\b/.test(text) || (!userAgentFiles.includes(path) && /\buserAgent\b/.test(text))) {

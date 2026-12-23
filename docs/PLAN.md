@@ -256,7 +256,8 @@ fixtures. The corresponding real-iPhone round trip remains a Phase 6 pre-launch 
 6. All 20 styles × 9 themes, with the contrast test.
 7. UI style studio.
 8. `style-customizer` screens (23 option sets). **Cut line:** may move to v1.1; the settings
-   already exist from Phase 1.
+   already exist from Phase 1. Under the 125 KiB ceiling (W-114) it moves to v1.1 when
+   less than 8 KiB of headroom remains or it would not fit.
 9. Fonts on demand (`tools/build-fonts.py`, font cache).
 10. Icon packs.
 
@@ -300,7 +301,7 @@ Drive sync is out of scope for v1 (W-17); no Phase 5 sync spike is required.
 
 | Item | Budget | Measured now |
 |---|---|---|
-| All static JS/CSS chunks, including the service worker | ≤ 100 KiB gzip | (new) |
+| All static JS/CSS chunks, including the service worker | ≤ 125 KiB (128,000 B) gzip, v1.0 hard ceiling (W-114) | 87,895 B (before About and Hymn Updates) |
 | Default font (Inter, 4 weights) | ≤ 100 KB | about 96 KB |
 | Sealed pack | warn above 1 MB | about 201 KB (769 KB JSON) |
 | First install total | ≤ 0.5 MB | about 0.36 MB (≈ 3 s at 1 Mbps) |

@@ -49,11 +49,11 @@ unrelated name and rendered later can pass, so review still matters.
 Phase 1 requires domain fixture search and the Android backup round trip. Phase 2 introduces
 network isolation; Phase 3 introduces production search and UI boundaries and text checks.
 
-The app-shell checks (W-59): only `src/sw.ts` may fetch and only `src/platform/env.ts` may read the
+The original app-shell checks (W-59, before W-113): only `src/sw.ts` may fetch and only `src/platform/env.ts` may read the
 user agent. Once the worker exists, or at phase 2, its suite and `tools/sw-contract.mjs` on the
 built `dist/sw.js` must pass (shell precached, `/pack/*` never cached, other origins untouched),
-`tools/check-budgets.mjs` must pass on `dist/` (all static JS/CSS chunks, including the service worker, total at most 100 KiB gzip; the default font remains at most 100 KiB), and `e2e/offline-reload.spec.ts` must run in WebKit
-and go offline. `data/hymnUpdates.ts` stays failing until download verification exists.
+`tools/check-budgets.mjs` must pass on `dist/` (all static JS/CSS chunks, including the service worker, total at most 125 KiB (128,000 B) gzip; the default font remains at most 100 KiB), and `e2e/offline-reload.spec.ts` must run in WebKit
+and go offline. `data/hymnUpdates.ts` stays failing until its W-113 verification exists.
 The source audit permits only two exact HTTPS destinations as literal `href` values on anchors in
 `src/ui/screens/About.svelte`: `https://github.com/Alalkipgen/Kuki-Labu` and
 `https://alalkipgen.github.io/Kuki-Labu/privacy.html`. Other URLs, dynamic href expressions,
@@ -108,3 +108,13 @@ hymn with repeat marks:
 - A line in a repeated group has `data-group-part` (`START`, `MIDDLE`, `END` or `ALONE`) and a
   visible `[data-repeat-bar]` that is `aria-hidden="true"`.
 
+
+## Hymn update network gate (W-113)
+
+The exception for `src/data/hymnUpdates.ts` is limited to the exact reviewed transport in
+`tools/hymn-network-contract.mjs`; any byte change fails the source audit. It permits only
+validated same-origin `/pack/` names, GET requests without credentials, redirects or caches,
+production-origin enforcement, and bounded streaming reads. The gate-owned contract tests
+exercise invalid paths, origins, redirects, statuses and size limits. When the transport exists,
+the phase audit also requires its enabled feature test and contract suite. This is network
+isolation only: manifest signature and pack verification remain mandatory in the importer.
