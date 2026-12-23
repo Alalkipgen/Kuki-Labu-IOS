@@ -56,3 +56,14 @@ export async function moveSetlistEntry(db: IDBDatabase, id: number, from: number
     };
   });
 }
+export async function importSetlist(db: IDBDatabase, name: string, keys: EntryKey[], now: number, syncId: string): Promise<number> {
+  const box = { id: 0 };
+  await transact(db, ['setlists', 'setlistItems'], 'readwrite', (tx) => {
+    const add = tx.objectStore('setlists').add({ name, createdAt: now, syncId }), items = tx.objectStore('setlistItems');
+    add.onsuccess = () => {
+      box.id = Number(add.result);
+      keys.forEach((key, position) => items.add({ setlistId: box.id, bookId: key.bookId, number: key.number, position }));
+    };
+  });
+  return box.id;
+}

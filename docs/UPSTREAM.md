@@ -239,7 +239,7 @@ The pinned Android backup vectors drive the codec tests. The Android–web–And
 ### Setlist share vectors
 
 The pinned `setlist-share.json` runs against `src/domain/setlistShare.ts`, including byte-exact
-encoding, cleanup and invalid-input cases. Import and share UI are not built yet.
+encoding, cleanup and invalid-input cases. Saved imports and exports use this codec.
 
 
 ### ChordPro vectors

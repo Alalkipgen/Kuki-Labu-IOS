@@ -45,4 +45,7 @@
     <string name="web_setlist_move_up">Move %1$s up</string>
     <string name="web_setlist_move_down">Move %1$s down</string>
     <string name="web_setlist_remove">Remove %1$s</string>
+    <string name="web_setlist_file">Choose a setlist file</string>
+    <string name="web_setlist_too_large">This setlist is too large to import.</string>
+    <string name="web_setlist_share_failed">Couldn\'t share this setlist.</string>
 </resources>

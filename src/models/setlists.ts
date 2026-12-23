@@ -10,4 +10,6 @@ export interface SetlistsAdapter {
   add(id: number, key: EntryKey): Promise<void>;
   removeEntry(id: number, key: EntryKey): Promise<void>;
   move(id: number, from: number, to: number): Promise<void>;
+  importList(name: string, keys: EntryKey[]): Promise<number>;
+  share(text: string): Promise<void>;
 }

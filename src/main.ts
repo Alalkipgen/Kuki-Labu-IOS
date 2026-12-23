@@ -4,7 +4,7 @@ import 'virtual:kl-themes.css';
 import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
-import { readSetlists, createSetlist, renameSetlist, deleteSetlist, addSetlistEntry, removeSetlistEntry, moveSetlistEntry } from './data/setlists.ts';
+import { readSetlists, createSetlist, renameSetlist, deleteSetlist, addSetlistEntry, removeSetlistEntry, moveSetlistEntry, importSetlist } from './data/setlists.ts';
 import { readHistory, recordHistory, clearHistory, restoreHistory, removeHistory } from './data/history.ts';
 import { addFavourite, addToCollection, createCollection, deleteCollection, readSaved, removeFavourite, removeFromCollection, renameCollection, undoSaved } from './data/favourites.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
@@ -14,6 +14,7 @@ import { loadCorpus, loadEntry } from './data/importer.ts';
 import type { EntryKey } from './models/hymn.ts';
 import type { ReaderLocalKey } from './models/readerLocalSettings.ts';
 import type { ReaderVisibilityKey } from './models/readerVisibility.ts';
+import { shareSetlist } from './platform/files.ts';
 import { copyText } from './platform/clipboard.ts';
 import { detectBrowser, detectDisplayMode, supportsHomeScreenWakeLock } from './platform/env.ts';
 import { keepScreenAwake } from './platform/wakeLock.ts';
@@ -111,6 +112,7 @@ void userDb().then((db) => setlists.connect({
   rename: (id, name) => renameSetlist(db, id, name), remove: (id) => deleteSetlist(db, id),
   add: (id, key) => addSetlistEntry(db, id, key), removeEntry: (id, key) => removeSetlistEntry(db, id, key),
   move: (id, from, to) => moveSetlistEntry(db, id, from, to),
+  importList: (name, keys) => importSetlist(db, name, keys, Date.now(), crypto.randomUUID()), share: shareSetlist,
 })).catch(() => setlists.unavailable());
 void userDb().then((db) => historyState.connect({ read: () => readHistory(db), record: (key) => recordHistory(db, key, Date.now()),
   clear: () => clearHistory(db), restore: (rows) => restoreHistory(db, rows), remove: (key) => removeHistory(db, key),

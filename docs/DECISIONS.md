@@ -505,3 +505,8 @@ cites a decision only after naming the feature.
 - **Setlist run (W-106, 2026-12-23).** The reader follows the stored ordered
   book-number sequence. Optional auto-advance holds at the end using Android’s
   timing math; a page touch pauses the hold and the next hymn resumes scrolling.
+
+
+- **Setlist share and import (W-107, 2026-12-23).** Shared JSON uses the Android
+  vector-checked codec. File or pasted imports are bounded and saved atomically;
+  missing entries remain in the list and are reported. Sharing uses files or a download.

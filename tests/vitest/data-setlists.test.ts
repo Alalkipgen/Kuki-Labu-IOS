@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { expect, it } from 'vitest';
 import { openDatabase, userSchema } from '../../src/data/db.ts';
-import { addSetlistEntry, createSetlist, deleteSetlist, moveSetlistEntry, readSetlists, removeSetlistEntry, renameSetlist } from '../../src/data/setlists.ts';
+import { addSetlistEntry, createSetlist, deleteSetlist, moveSetlistEntry, importSetlist, readSetlists, removeSetlistEntry, renameSetlist } from '../../src/data/setlists.ts';
 
 it('persists and orders setlists by composite key and deletes their rows atomically', async () => {
   const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
@@ -26,4 +26,16 @@ it('persists and orders setlists by composite key and deletes their rows atomica
   await deleteSetlist(db, id); rows = await readSetlists(db);
   expect(rows.lists.map((row) => row.id)).toEqual([other]);
   expect(rows.items).toEqual([{ setlistId: other, ...a, position: 0 }]); db.close();
+});
+
+
+it('imports a synthetic setlist in one transaction and preserves entry order', async () => {
+  const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
+  const keys = [{ bookId: 'synthetic', number: 2 }, { bookId: 'missing', number: 7 }];
+  const id = await importSetlist(db, 'Synthetic import', keys, 20, 'import-id');
+  const rows = await readSetlists(db);
+  expect(rows.lists).toEqual([{ id, name: 'Synthetic import', createdAt: 20, syncId: 'import-id' }]);
+  expect(rows.items).toEqual(keys.map((key, position) => ({ setlistId: id, ...key, position })));
+  await expect(importSetlist(db, 'Duplicate', keys, 21, 'import-id')).rejects.toBeDefined();
+  expect(await readSetlists(db)).toEqual(rows); db.close();
 });
