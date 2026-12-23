@@ -61,7 +61,7 @@ mode. It looks and behaves like the Android app, and a backup file moves favouri
 chords and settings between the two.
 
 **In v1:** library, number-jump, reader (all looks and settings), repeat marks, search, favourites
-with collections, history, setlists with run mode, chords (view, transpose, editor, `.cho` files),
+with collections, history, setlists with run mode, chords (view, editor, `.cho` files),
 sol-fa, share text, share card, auto-scroll, keep-awake (iOS 18.4+), backup and restore, backup
 reminder, hymn updates by hand, install guide, About and Licences.
 
@@ -248,16 +248,15 @@ fixtures. The corresponding real-iPhone round trip remains a Phase 6 pre-launch 
 
 ### Phase 5: polish and parity (2 weeks, 10 PRs)
 
-1. `chords` view and transpose.
+1. `chords` view. Transpose is not in v1.0 (W-124).
 2. `chords` editor and palette.
 3. `chords` files (`.cho` import and export).
 4. `share-card` renderer (Inter, Android's fit loop, `card-layout.json`).
 5. `share-card` sheet: render before the tap, fallbacks.
 6. All 20 styles × 9 themes, with the contrast test.
 7. UI style studio.
-8. `style-customizer` screens (23 option sets). **Cut line:** may move to v1.1; the settings
-   already exist from Phase 1. Under the 125 KiB ceiling (W-114) it moves to v1.1 when
-   less than 8 KiB of headroom remains or it would not fit.
+8. `style-customizer` screens (23 option sets). **Moved to v1.1** (W-125); the settings
+   already exist from Phase 1.
 9. Fonts on demand (`tools/build-fonts.py`, font cache).
 10. Icon packs.
 

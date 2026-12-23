@@ -120,7 +120,7 @@ chip (`SolfaLine`, "Doh is B♭ · …"), text size and spacing (`ReadingFormat`
     with a **0.75 em** bold label and the accent colour at **14 %** as its fill, fully rounded;
   - the **group bar** is **3 px** wide, **5 px** from the text, the accent at **55 %**, inset by
     **15 %** of the line height at the top of a group's first line and the bottom of its last.
-- **Chords:** ChordPro over the words, transpose, the chord palette of the key, the reader's own
+- **Chords:** ChordPro over the words, the chord palette of the key, the reader's own
   chords (editor, `.cho` files), the "out of date" confirmation (Android D-201).
 - **Auto-scroll:** Android's `AutoScrollMath` (30–600 s, per-hymn times, delay, setlist advance).
   The loop uses `requestAnimationFrame` with time deltas and accumulates fractional pixels, so slow
@@ -211,7 +211,7 @@ Use these names in code, comments, commits, PRs, issues, reports and docs, **bef
 | favourites | Starred hymns, in collections, on the Saved tab |
 | history | The last 100 hymns opened |
 | setlists | Named, ordered lists for a service; run mode walks through them |
-| chords | ChordPro over the words, transpose, palette, the reader's own chords |
+| chords | ChordPro over the words, palette, the reader's own chords |
 | auto-scroll | The reader scrolls itself, timed per hymn |
 | keep-awake | The screen stays on in the reader |
 | share-card | Verses shared as an image (lyric card) or as text |
