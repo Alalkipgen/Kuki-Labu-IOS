@@ -3,6 +3,7 @@
   import type { ReaderBackground } from '../../models/readerBackground.ts';
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
+  import { neighbours } from '../../state/library.ts';
   import { readerTypography, type ReaderTypography } from '../../models/readingTypography.ts';
   import { reading } from '../../state/reading.ts';
   import { router } from '../../state/router.svelte.ts';
@@ -24,9 +25,12 @@
   let typography = $state(readerTypography(null, null, null));
   const view = $derived(entry && reading(entry));
   const book = $derived(corpus.books.find((item) => item.id === bookId));
+  const adjacent = $derived(neighbours(corpus.summaries, bookId, number));
   const verseLabel = (n: number) => formatString('reader_verse', n);
   const loadError = () => formatString('reader_load_failed', `${bookId} ${number}`);
   const numberLabel = () => formatString('reader_number_go_to', number);
+  const prevLabel = () => adjacent[0] === null ? strings.reader_prev : formatString('reader_prev_number', adjacent[0]);
+  const nextLabel = () => adjacent[1] === null ? strings.reader_next : formatString('reader_next_number', adjacent[1]);
   function open(nextBook: string, nextNumber: number): void {
     pad = false;
     router.open(`/reader/${nextBook}/${nextNumber}`);
@@ -74,6 +78,12 @@
         </section>
       {/if}
     {/each}
+    <nav class="neighbours">
+      <button type="button" disabled={adjacent[0] === null} aria-label={prevLabel()}
+        onclick={() => adjacent[0] !== null && router.replace(`/reader/${bookId}/${adjacent[0]}`)}><span aria-hidden="true">‹</span></button>
+      <button type="button" disabled={adjacent[1] === null} aria-label={nextLabel()}
+        onclick={() => adjacent[1] !== null && router.replace(`/reader/${bookId}/${adjacent[1]}`)}><span aria-hidden="true">›</span></button>
+    </nav>
   </article>
   {#if pad}
     <Sheet title={strings.jump_number_title} closeLabel={strings.jump_close} onclose={() => (pad = false)}>
@@ -95,6 +105,9 @@
   .verse-number { color: var(--kl-accent); font-weight: bold; }
   .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--reader-chorus, var(--kl-chorus-bg)); }
   .chorus-label { color: var(--kl-accent); font-size: .675em; font-weight: bold; }
+  .neighbours { display: flex; justify-content: space-between; }
+  .neighbours button { min-width: 48px; font-size: 28px; }
+  .neighbours button:disabled { opacity: .38; }
   button { min-height: 44px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
   .notice { margin: 20px; color: var(--kl-on-surface-variant); }
 </style>

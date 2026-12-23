@@ -375,3 +375,7 @@ cites a decision only after naming the feature.
 - **Reader page tints (W-77, 2026-12-23).** The stored Android reader-background choice supplies
   its page and ink colours, including the Night tint and its accessible contrast. The theme remains
   the default when no tint is selected.
+
+- **Reader neighbouring hymns (W-78, 2026-12-23).** Accessible previous and next controls move
+  through existing numbers in the current book, skipping gaps. They replace the reader history
+  entry so Back returns to the originating tab. Swipe and the floating dock remain separate work.

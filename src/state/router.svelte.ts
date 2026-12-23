@@ -22,6 +22,11 @@ class Router {
     this.#show();
   }
 
+  replace(path: string): void {
+    history.replaceState(history.state, '', path);
+    this.#show();
+  }
+
   back(): void {
     // Only step back through entries this app pushed; a deep link has none.
     if (history.state?.kl) history.back();

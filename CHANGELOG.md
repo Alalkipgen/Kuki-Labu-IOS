@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: move to the previous or next existing number in the same book.
 - Reader: saved page tints and Night use their Android page and text colors.
 - Reader: open a hymn from Library or Search; its verses, chorus and repeat marks are shown.
 - Search: find by number or words, filter by book, and keep recent searches on this device.
