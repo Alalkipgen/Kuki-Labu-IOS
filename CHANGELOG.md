@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: prepare contrast-aware colors for layout verse badges.
 - Reader: Apple Glow uses its theme-aware gradient.
 - Reader: Split Cards and Apple Glow place verses on card surfaces.
 - Reader: Manuscript separates verses with a subtle accent rule.

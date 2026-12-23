@@ -1,0 +1,24 @@
+// ReaderPageColors.kt: an accent tint on its backdrop, with a 4.5:1 ink fallback.
+type Rgb = [number, number, number];
+function rgb(hex: string): Rgb {
+  if (!/^#(?:[0-9a-f]{6}|ff[0-9a-f]{6})$/i.test(hex)) throw new RangeError('Expected an opaque RGB color');
+  const value = hex.slice(-6);
+  return [0, 2, 4].map((i) => parseInt(value.slice(i, i + 2), 16)) as Rgb;
+}
+function luminance(color: Rgb): number {
+  const linear = color.map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return linear[0]! * 0.2126 + linear[1]! * 0.7152 + linear[2]! * 0.0722;
+}
+function hex(color: Rgb): string {
+  return `#${color.map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+}
+export function readerBadgeColors(backdrop: string, accent: string, text: string, onDark: boolean): { fill: string; ink: string } {
+  const base = rgb(backdrop), ink = rgb(accent), fallback = rgb(text), alpha = onDark ? 0.2 : 0.12;
+  const fill = base.map((c, i) => Math.round(c * (1 - alpha) + ink[i]! * alpha)) as Rgb;
+  const a = luminance(ink), b = luminance(fill);
+  const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  return { fill: hex(fill), ink: hex(contrast >= 4.5 ? ink : fallback) };
+}
