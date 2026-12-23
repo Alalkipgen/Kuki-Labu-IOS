@@ -201,3 +201,27 @@ test('adjacent buttons follow book number order and Back returns to the tab', as
   await page.getByRole('button', { name: strings.reader_back }).click();
   await expect(page).toHaveURL('/');
 });
+
+test('reader holds and releases the supported wake lock', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'userAgent', { configurable: true, get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_4 like Mac OS X)' });
+    const state = { requested: 0, released: 0 };
+    Object.assign(window, { wakeTest: state });
+    Object.defineProperty(Navigator.prototype, 'wakeLock', { configurable: true, get: () => ({
+      request: async () => {
+        state.requested++;
+        const lock = new EventTarget() as EventTarget & { released: boolean; release: () => Promise<void> };
+        lock.released = false;
+        lock.release = async () => { lock.released = true; state.released++; lock.dispatchEvent(new Event('release')); };
+        return lock;
+      },
+    }) });
+  });
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { wakeTest: { requested: number } }).wakeTest.requested)).toBe(1);
+  await page.getByRole('button', { name: strings.reader_back }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { wakeTest: { released: number } }).wakeTest.released)).toBe(1);
+});

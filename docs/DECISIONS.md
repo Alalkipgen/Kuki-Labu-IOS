@@ -379,3 +379,7 @@ cites a decision only after naming the feature.
 - **Reader neighbouring hymns (W-78, 2026-12-23).** Accessible previous and next controls move
   through existing numbers in the current book, skipping gaps. They replace the reader history
   entry so Back returns to the originating tab. Swipe and the floating dock remain separate work.
+
+- **Reader wake lock (W-79, 2026-12-23).** On supported iOS Home Screen apps, the reader honors
+  the saved keep-screen-on setting, releases its screen lock on exit and reacquires it on return.
+  Version-ambiguous desktop-style iPad user agents fail closed pending device verification.

@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: keep the screen awake on supported iOS Home Screen apps.
 - Reader: move to the previous or next existing number in the same book.
 - Reader: saved page tints and Night use their Android page and text colors.
 - Reader: open a hymn from Library or Search; its verses, chorus and repeat marks are shown.

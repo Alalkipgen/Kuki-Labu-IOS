@@ -1,6 +1,6 @@
 // Environment detection (docs/DESIGN.md §8). User agents are shortened real shapes.
 import { describe, expect, it } from 'vitest';
-import { detectBrowser, detectDisplayMode, type EnvSource } from '../../src/platform/env.ts';
+import { detectBrowser, detectDisplayMode, supportsHomeScreenWakeLock, type EnvSource } from '../../src/platform/env.ts';
 
 const WEBKIT = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
 const SAFARI = `${WEBKIT} Version/17.0 Mobile/15E148 Safari/604.1`;
@@ -54,5 +54,20 @@ describe('browser detection for the install steps', () => {
     ['safari', ''],
   ] as const)('recognizes %s', (browser, userAgent) => {
     expect(detectBrowser(source(userAgent))).toBe(browser);
+  });
+});
+
+
+describe('Home Screen wake lock support', () => {
+  it('requires a supported iOS version, Home Screen mode and API', () => {
+    const at = (version: string, standalone = true, api: unknown = {}): EnvSource => ({
+      navigator: { standalone, wakeLock: api, userAgent: `Mozilla/5.0 (iPhone; CPU iPhone OS ${version} like Mac OS X)` },
+    });
+    expect(supportsHomeScreenWakeLock(at('18_3'))).toBe(false);
+    expect(supportsHomeScreenWakeLock(at('18_4'))).toBe(true);
+    expect(supportsHomeScreenWakeLock(at('19_0'))).toBe(true);
+    expect(supportsHomeScreenWakeLock(at('18_4', false))).toBe(false);
+    expect(supportsHomeScreenWakeLock(at('18_4', true, null))).toBe(false);
+    expect(supportsHomeScreenWakeLock({ navigator: { standalone: true, wakeLock: {}, userAgent: 'unknown' } })).toBe(false);
   });
 });

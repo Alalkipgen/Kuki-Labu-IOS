@@ -3,7 +3,7 @@
 export type DisplayMode = 'homeScreen' | 'inApp' | 'browser';
 
 export interface EnvSource {
-  navigator?: { userAgent?: string; standalone?: boolean };
+  navigator?: { userAgent?: string; standalone?: boolean; wakeLock?: unknown };
   matchMedia?: (query: string) => { matches: boolean };
 }
 
@@ -32,4 +32,12 @@ export function detectBrowser(source: EnvSource = globalThis as EnvSource): Brow
   if (/\bCriOS\//.test(userAgent)) return 'chrome';
   if (/\bEdgiOS\//.test(userAgent)) return 'edge';
   return /\bFxiOS\//.test(userAgent) ? 'firefox' : 'safari';
+}
+
+// Screen Wake Lock in Home Screen apps is reliable only from iOS 18.4 onward.
+// Fail closed when the iOS version is not reported (including iPad desktop-style user agents).
+export function supportsHomeScreenWakeLock(source: EnvSource = globalThis as EnvSource): boolean {
+  if (detectDisplayMode(source) !== 'homeScreen' || !source.navigator?.wakeLock) return false;
+  const match = /\bCPU (?:iPhone )?OS (\d+)_(\d+)/.exec(source.navigator.userAgent ?? '');
+  return !!match && (Number(match[1]) > 18 || (Number(match[1]) === 18 && Number(match[2]) >= 4));
 }

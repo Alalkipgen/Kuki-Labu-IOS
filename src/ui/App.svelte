@@ -18,9 +18,9 @@
   import Search from './screens/Search.svelte';
   import Reader from './screens/Reader.svelte';
 
-  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
-    readBackground: () => Promise<ReaderBackground | null> } = $props();
+    readBackground: () => Promise<ReaderBackground | null>; startKeepAwake: () => () => void } = $props();
 
   // Tabs whose screens are not built yet show their title.
   const titles: Record<Exclude<Tab, 'library' | 'search'>, string> = {
@@ -54,7 +54,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()} background={readerCanvas}><Reader bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
+      <PushedScreen onback={() => router.back()} background={readerCanvas}><Reader bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} {startKeepAwake} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
     {/if}
   </div>
 {/if}
