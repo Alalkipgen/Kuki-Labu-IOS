@@ -1,6 +1,7 @@
 // Reader settings: read the Android chorus preference from the separate user database.
 import { clampDelaySec, clampDurationSec, parsePerSongDurations, serializePerSongDurations } from '../domain/autoScrollMath.ts';
 import type { AutoScrollSettings } from '../models/autoScroll.ts';
+import { parseOverrides } from '../domain/uiVariants.ts';
 import { DEFAULT_SETTINGS } from '../models/settings.ts';
 import { readerBackground, type ReaderBackground } from '../models/readerBackground.ts';
 import { readerTypography, type ReaderTypography } from '../models/readingTypography.ts';
@@ -23,6 +24,12 @@ export async function readReaderTypography(db: IDBDatabase): Promise<ReaderTypog
     return { step: store.get('reader_text_step'), custom: store.get('reader_custom_text_size_sp'), spacing: store.get('reader_line_height_step') };
   });
   return readerTypography(requests.step.result, requests.custom.result, requests.spacing.result);
+}
+
+// The remaining layouts are added separately; the centered variant is opt-in from Android settings.
+export async function readReaderCentered(db: IDBDatabase): Promise<boolean> {
+  const value = (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('ui_variant_overrides'))).result;
+  return parseOverrides(typeof value === 'string' ? value : null).readerLayout === 'CENTERED';
 }
 
 export async function readReaderBackground(db: IDBDatabase): Promise<ReaderBackground | null> {

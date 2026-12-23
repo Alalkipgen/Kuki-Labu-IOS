@@ -404,3 +404,6 @@ cites a decision only after naming the feature.
   jumps follow Android; countdown frames use the same capped elapsed time as scrolling. Reader
   navigation remains above the floating controls, with safe-area clearance at the page end.
   Setlist auto-advance awaits the setlist run feature.
+
+- **Reader centered layout (W-85, 2026-12-23).** A stored CENTERED variant centers the header,
+  verses and chorus. Centered badges and the remaining layouts are separate work.
