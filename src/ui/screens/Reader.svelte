@@ -306,7 +306,7 @@
       <div class="ask">
         {#if chords}<button type="button" onclick={shareChords}>{strings.reader_share_chords}</button>{/if}
         <!-- Any file, as on Android: a .cho picker filter greys files out on iOS. -->
-        <label class="import">{strings.reader_import_chords}<input type="file" onchange={(event) => void importChords(event.currentTarget)} /></label>
+        <label class="pick-file">{strings.reader_import_chords}<input type="file" onchange={(event) => void importChords(event.currentTarget)} /></label>
       </div>
     </Sheet>
   {/if}
@@ -362,9 +362,9 @@
   .centered .chord-actions { justify-content: center; }
   .ask { display: flex; flex-direction: column; gap: 8px; }
   .more { min-width: 44px; font-size: 22px; }
-  .import { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--kl-accent); cursor: pointer; }
-  .import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .import:focus-within { outline: 2px solid var(--kl-accent); border-radius: 8px; }
+  .pick-file { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--kl-accent); cursor: pointer; }
+  .pick-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .pick-file:focus-within { outline: 2px solid var(--kl-accent); border-radius: 8px; }
   .ask .danger { color: var(--kl-error); }
   .chord-chip { min-width: 44px; padding: 0 14px; border: 1px solid var(--kl-badge-border); border-radius: 999px; font-size: 14px; font-weight: 600; }
   .chord-chip[aria-pressed="true"] { background: var(--kl-badge-bg); color: var(--kl-badge-text); }
