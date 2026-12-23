@@ -2,6 +2,7 @@
 import { DEFAULT_SETTINGS } from '../models/settings.ts';
 import { readerBackground, type ReaderBackground } from '../models/readerBackground.ts';
 import { readerTypography, type ReaderTypography } from '../models/readingTypography.ts';
+import type { ReaderVisibility, ReaderVisibilityKey } from '../models/readerVisibility.ts';
 import { transact } from './db.ts';
 
 export async function readRepeatChorusFull(db: IDBDatabase): Promise<boolean> {
@@ -40,4 +41,15 @@ export async function writeReaderTextSize(db: IDBDatabase, size: number): Promis
 export async function writeReaderLineSpacing(db: IDBDatabase, step: number): Promise<void> {
   const value = Math.max(0, Math.min(2, Math.round(step)));
   await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(value, 'reader_line_height_step'));
+}
+
+export async function readReaderVisibility(db: IDBDatabase): Promise<ReaderVisibility> {
+  const [show_solfa, repeat_chorus_full, keep_screen_on] = await Promise.all([
+    readShowSolfa(db), readRepeatChorusFull(db), readKeepScreenOn(db),
+  ]);
+  return { show_solfa, repeat_chorus_full, keep_screen_on };
+}
+
+export async function writeReaderVisibility(db: IDBDatabase, key: ReaderVisibilityKey, value: boolean): Promise<void> {
+  await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(value, key));
 }

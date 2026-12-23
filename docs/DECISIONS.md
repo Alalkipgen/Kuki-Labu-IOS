@@ -387,3 +387,7 @@ cites a decision only after naming the feature.
 - **Reader text settings (W-80, 2026-12-23).** Text size (10–40 sp) and the three Android line
   spacing steps save locally and apply the next time the reader opens. The rest of Settings remains
   separate work.
+
+- **Reader visibility settings (W-81, 2026-12-23).** Show sol-fa and full chorus save locally;
+  keep-screen-on is shown only on supported Home Screen devices. Other visibility controls await
+  their corresponding screens or reader features.
