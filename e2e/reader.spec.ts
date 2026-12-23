@@ -185,3 +185,19 @@ test('the reader number opens the existing keypad', async ({ page }) => {
   await expect(page).toHaveURL(`/reader/${next!.bookId}/${next!.number}`);
   await expect(page.locator('article').getByRole('heading', { level: 1 })).toHaveText(display(songs.get(next!.songId)!.title));
 });
+
+test('adjacent buttons follow book number order and Back returns to the tab', async ({ page }) => {
+  const { rows } = await fixtureData();
+  const first = rows.entries.find((item) => rows.entries.some((other) => other.bookId === item.bookId && other.number > item.number));
+  expect(first).toBeTruthy();
+  const next = rows.entries.filter((item) => item.bookId === first!.bookId && item.number > first!.number).sort((a, b) => a.number - b.number)[0];
+  await installFixture(page);
+  await page.goto('/');
+  await page.evaluate((path) => { history.pushState({ kl: true }, '', path); dispatchEvent(new PopStateEvent('popstate')); }, `/reader/${first!.bookId}/${first!.number}`);
+  await page.getByRole('button', { name: formatString('reader_next_number', next!.number) }).click();
+  await expect(page).toHaveURL(`/reader/${next!.bookId}/${next!.number}`);
+  await page.getByRole('button', { name: formatString('reader_prev_number', first!.number) }).click();
+  await expect(page).toHaveURL(`/reader/${first!.bookId}/${first!.number}`);
+  await page.getByRole('button', { name: strings.reader_back }).click();
+  await expect(page).toHaveURL('/');
+});

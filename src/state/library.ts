@@ -36,3 +36,10 @@ export function hymnOfDay(summaries: readonly HymnSummary[], now: Date): HymnRow
   const found = key && summaries.find((item) => item.bookId === key.bookId && item.number === key.number);
   return found ? toRow(found) : null;
 }
+
+// Adjacent entries use number order within the same book, skipping missing numbers.
+export function neighbours(summaries: readonly HymnSummary[], bookId: string, number: number): [number | null, number | null] {
+  const numbers = summaries.filter((item) => item.bookId === bookId).map((item) => item.number).sort((a, b) => a - b);
+  const index = numbers.indexOf(number);
+  return index < 0 ? [null, null] : [numbers[index - 1] ?? null, numbers[index + 1] ?? null];
+}
