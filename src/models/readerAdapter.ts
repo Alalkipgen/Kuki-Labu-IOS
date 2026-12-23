@@ -12,6 +12,7 @@ export interface ReaderAdapter {
   saveShowChords: (value: boolean) => Promise<void>;
   saveChords: (key: EntryKey, sheet: string | null) => Promise<void>;
   shareChords: (text: string, name: string) => Promise<boolean>;
+  readChordFile: (file: File) => Promise<string | null>;
   readTypography: () => Promise<ReaderTypography>;
   readBackground: () => Promise<ReaderBackground | null>;
   readLayout: () => Promise<string>;

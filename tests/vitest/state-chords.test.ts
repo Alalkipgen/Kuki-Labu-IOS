@@ -7,7 +7,7 @@ import { parse as parseRepeats } from '../../src/domain/repeatMarks.ts';
 import { parse } from '../../src/domain/chordPro.ts';
 import { write } from '../../src/domain/chordSheet.ts';
 import type { HymnText } from '../../src/models/hymn.ts';
-import { chordWords, draftChord, editorStart, readerChords } from '../../src/state/chords.ts';
+import { chordWords, draftChord, editorStart, importedSheet, readerChords } from '../../src/state/chords.ts';
 
 const text = (extra: Partial<HymnText> = {}): HymnText => ({
   id: 'x', workTitle: 'x', tune: null, meter: null, scripture: null, topics: [], writer: null, composer: null,
@@ -71,5 +71,12 @@ describe('reader chords', () => {
     expect((await transact(db, 'userChords', 'readonly', (tx) => tx.objectStore('userChords').get(['b', 2]))).result).toEqual({ ...key, chordPro: own, updatedAt: 5 });
     await saveUserChords(db, key, null, 6);
     expect(await readUserChords(db, key)).toBeNull();
+  });
+
+  it('imports only a fitting chord file with chords', () => {
+    expect(importedSheet('{key: D}\n{sov}\n[D]one two\n{eov}\n', text())).toContain('[D]one two');
+    expect(importedSheet('{sov}\none two\n{eov}\n', text())).toBeNull();
+    expect(importedSheet('{sov}\n[D]other words\n{eov}\n', text())).toBeNull();
+    expect(importedSheet('not a chord file', text())).toBeNull();
   });
 });
