@@ -9,6 +9,7 @@
   import type { Decoded } from '../../domain/backup.ts';
   import type { BackupContents, RestoreCounts } from '../../models/backup.ts';
   import Sheet from '../components/Sheet.svelte';
+  import { backupReminder } from '../../state/backupReminder.svelte.ts';
 
   let { prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
@@ -162,6 +163,11 @@
     </select>
   </section>
   <section>
+    {#if backupReminder.due}<p>{strings.web_backup_reminder_body}</p>{/if}
+    <label class="switch"><span>{strings.web_backup_reminder_enabled}</span><input type="checkbox" checked={backupReminder.enabled} disabled={!backupReminder.ready || backupReminder.busy} onchange={(event) => {
+      const next = event.currentTarget.checked; event.currentTarget.checked = backupReminder.enabled; void backupReminder.setEnabled(next);
+    }} /></label>
+    {#if backupReminder.failed}<p role="alert">{strings.web_settings_save_failed}</p>{/if}
     <button type="button" disabled={backupBusy} onclick={prepare}>{strings.settings_backup_save}</button>
     <label class="backup-file">{strings.settings_backup_restore}<input type="file" accept=".json,.txt,application/json,text/plain" disabled={backupBusy} onchange={(event) => { const file = event.currentTarget.files?.item(0); event.currentTarget.value = ''; if (file) void choose(file); }} /></label>
     {#if backupMessage}<p role={backupError ? 'alert' : 'status'}>{backupMessage}</p>{/if}

@@ -3,6 +3,8 @@
   import { display } from '../../domain/titleCase.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
   import { saved } from '../../state/saved.svelte.ts';
+  import { backupReminder } from '../../state/backupReminder.svelte.ts';
+  import { router } from '../../state/router.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import HymnRow from '../components/HymnRow.svelte';
   import History from './History.svelte';
@@ -43,6 +45,12 @@
 {:else}
 <div class="saved">
   <h1>{strings.saved_title}</h1>
+  {#if backupReminder.due}
+    <section class="reminder" aria-label={strings.web_backup_reminder_title}>
+      <h2>{strings.web_backup_reminder_title}</h2><p>{strings.web_backup_reminder_body}</p>
+      <button type="button" onclick={() => router.openTab('settings')}>{strings.settings_backup_save}</button>
+    </section>
+  {/if}
   {#if saved.failed}<p role="alert">{strings.web_saved_failed}</p>{/if}
   <h2>{strings.favourites_title}</h2>
   <p>{strings.collections_hint}</p>
@@ -95,6 +103,7 @@
   .saved { height: 100%; box-sizing: border-box; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 16px); }
   h1 { margin: 0 0 20px; font-size: 28px; } h2 { font-size: 18px; }
   .collections, .collection-actions, form, .undo, li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .reminder { padding: 12px; border: 1px solid var(--kl-card-border); border-radius: var(--kl-radius-badge); background: var(--kl-card-bg); }
   .collections button[aria-pressed='true'] { background: var(--kl-pill-active-bg); color: var(--kl-pill-active-text); }
   form { margin: 12px 0; } input { min-height: 44px; min-width: 0; max-width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; }
   button { min-height: 44px; min-width: 44px; border: 0; border-radius: var(--kl-radius-badge); color: var(--kl-accent); background: transparent; font: inherit; touch-action: manipulation; }
