@@ -122,7 +122,7 @@
 {/if}
 
 <style>
-  .page { color: var(--kl-on-surface); padding: 12px calc(env(safe-area-inset-right) + 20px) 100px calc(env(safe-area-inset-left) + 20px); }
+  .page { color: var(--kl-on-surface); padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 128px) calc(env(safe-area-inset-left) + 20px); }
   .heading { margin-bottom: 28px; }
   .meta { display: flex; align-items: center; gap: 8px; color: var(--kl-on-surface-variant); }
   .number { min-width: 44px; min-height: 44px; padding: 2px 9px; border: 1px solid var(--kl-badge-border); border-radius: var(--kl-radius-badge); background: var(--kl-badge-bg); color: var(--kl-badge-text); }
@@ -135,7 +135,7 @@
   .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--reader-chorus, var(--kl-chorus-bg)); }
   .chorus-label { color: var(--kl-accent); font-size: .675em; font-weight: bold; }
   .neighbours { display: flex; justify-content: space-between; }
-  .neighbours button { min-width: 48px; font-size: 28px; }
+  .neighbours button { position: relative; z-index: 2; min-width: 48px; font-size: 28px; }
   .neighbours button:disabled { opacity: .38; }
   button { min-height: 44px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
   .focus-exit { position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px); width: 44px; border-radius: 50%; background: var(--kl-icon-button-bg); color: var(--kl-icon-button-tint); opacity: .8; transition: opacity 300ms; }

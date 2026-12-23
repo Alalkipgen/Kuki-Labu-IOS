@@ -401,4 +401,6 @@ cites a decision only after naming the feature.
   not just the initial route. The 100 KiB default-font cap is unchanged.
 
 - **Reader auto-scroll (W-84, 2026-12-23).** Local per-hymn timing, delay and reduced-motion
-  jumps follow Android; setlist auto-advance awaits the setlist run feature.
+  jumps follow Android; countdown frames use the same capped elapsed time as scrolling. Reader
+  navigation remains above the floating controls, with safe-area clearance at the page end.
+  Setlist auto-advance awaits the setlist run feature.

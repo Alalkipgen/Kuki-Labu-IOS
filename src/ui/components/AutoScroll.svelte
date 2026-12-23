@@ -52,7 +52,7 @@
     const tick = (now: number) => {
       if (last) {
         const elapsed = Math.min(100, Math.max(0, now - last));
-        if (wait > 0) { wait = Math.max(0, wait - (now - last)); seconds = Math.ceil(wait / 1000); }
+        if (wait > 0) { wait = Math.max(0, wait - elapsed); seconds = Math.ceil(wait / 1000); }
         else {
           const total = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
           if (scroll.scrollTop >= total - 1) { progress = 1; stop(); return; }
@@ -85,7 +85,7 @@
 </div>
 
 <style>
-  .autoscroll { position: fixed; bottom: calc(env(safe-area-inset-bottom) + 8px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--kl-card-bg); color: var(--kl-on-surface); }
+  .autoscroll { position: fixed; z-index: 1; bottom: calc(env(safe-area-inset-bottom) + 8px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--kl-card-bg); color: var(--kl-on-surface); }
   .autoscroll[hidden] { display: none; }
   .status { text-align: center; font-size: 12px; }
   .controls { display: flex; }
