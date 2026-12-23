@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest';
+import { readerBadgeColors } from '../../src/models/readerBadge.ts';
+
+describe('reader verse badge colors', () => {
+  it.each([
+    ['#FFE7F0FE', '#FF1D4ED8', '#FF0F172A', false, '#CFDDF9', '#1D4ED8'],
+    ['#FAF3E3', '#9A3412', '#2B2118', false, '#EEDCCA', '#9A3412'],
+    ['#070B12', '#FDE047', '#F8FAFC', true, '#38361D', '#FDE047'],
+    ['#E0F2FE', '#0B50DA', '#0F172A', false, '#C6DFFA', '#0B50DA'],
+    ['#0F172A', '#7EA6FF', '#F8FAFC', true, '#253455', '#7EA6FF'],
+    ['#FFFFFF', '#EEEEEE', '#000000', false, '#FDFDFD', '#000000'],
+  ])('composites and checks contrast for %s', (backdrop, accent, text, dark, fill, ink) => {
+    expect(readerBadgeColors(backdrop, accent, text, dark)).toEqual({ fill, ink });
+  });
+  it('rejects translucent or malformed inputs', () => {
+    expect(() => readerBadgeColors('#80FFFFFF', '#000000', '#000000', false)).toThrow(RangeError);
+    expect(() => readerBadgeColors('white', '#000000', '#000000', false)).toThrow(RangeError);
+  });
+});

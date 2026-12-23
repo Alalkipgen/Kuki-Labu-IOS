@@ -438,3 +438,7 @@ cites a decision only after naming the feature.
 - **Apple Glow page (W-93, 2026-12-23).** The Apple Glow canvas uses Android's style
   primary and purple gradient stops with light/dark alphas over the style canvas. An
   explicit reader tint takes precedence. Other layout-specific details remain separate work.
+
+- **Reader badge contrast model (W-94, 2026-12-23).** The reader's badge color helper
+  mirrors Android's accent-over-page tint and 4.5:1 ink fallback. Wiring the badge into
+  the remaining layouts is separate work.
