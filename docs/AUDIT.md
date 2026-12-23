@@ -108,6 +108,17 @@ hymn with repeat marks:
 - A line in a repeated group has `data-group-part` (`START`, `MIDDLE`, `END` or `ALONE`) and a
   visible `[data-repeat-bar]` that is `aria-hidden="true"`.
 
+Share card (`tools/audit-share-card.spec.mjs`, W-122), once a `lyricCard` file exists (or at
+phase 5), on a fixture hymn with inline and group marks:
+
+- The reader's "More options" button opens a dialog with a "Lyric card" button, which opens a
+  dialog of that name with one button per verse ("Verse n") and "Chorus" (`aria-pressed`), and
+  "Share image", disabled until the picture is ready.
+- Each card is drawn with `fillText` and encoded with `canvas.toBlob`. Every line of a marked
+  verse is drawn with `×n` in place of its marks, in order; `{`, `}` and `(n)` are never drawn.
+- "Share image" calls `navigator.share` with one PNG file synchronously in the tap's handler,
+  and draws nothing after the tap, so iOS keeps the user activation.
+
 
 ## Hymn update network gate (W-113)
 
