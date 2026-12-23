@@ -21,7 +21,7 @@ import { storageEstimate } from './platform/storageEstimate.ts';
 import type { EntryKey } from './models/hymn.ts';
 import type { ReaderLocalKey } from './models/readerLocalSettings.ts';
 import type { ReaderVisibilityKey } from './models/readerVisibility.ts';
-import { readUserChords } from './data/userChords.ts';
+import { readUserChords, saveUserChords } from './data/userChords.ts';
 import { readFileText, shareFile, shareSetlist } from './platform/files.ts';
 import { copyText } from './platform/clipboard.ts';
 import { detectBrowser, detectDisplayMode, supportsHomeScreenWakeLock } from './platform/env.ts';
@@ -58,6 +58,8 @@ const readChords = async (key: EntryKey) => {
     return { show, sheet };
   } catch { return { show: DEFAULT_SETTINGS.show_chords, sheet: null }; }
 };
+const saveChords = async (key: EntryKey, sheet: string | null) => saveUserChords(await userDb(), key, sheet, Date.now());
+const shareChords = (text: string, name: string) => shareFile(text, name, 'text/plain');
 const readTypography = async () => {
   try { return await readReaderTypography(await userDb()); }
   catch { return readerTypography(null, null, null); }
@@ -148,7 +150,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
+mount(App, { target: document.getElementById('app')!, props: { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
 void userDb().then((db) => setlists.connect({
   read: () => readSetlists(db), create: (name) => createSetlist(db, name, Date.now(), crypto.randomUUID()),

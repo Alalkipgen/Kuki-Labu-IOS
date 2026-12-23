@@ -1,6 +1,7 @@
 // Chords: the reader's own where they fit the words, else the book's, each only when every line matches (W-117).
 import { forHymn, isKey, words, type Hymn, type Line } from '../domain/chordPro.ts';
-import { hasChords, read } from '../domain/chordSheet.ts';
+import { blank, hasChords, keyFromSolfa, read } from '../domain/chordSheet.ts';
+import { tonic, withBass, withEnding } from '../domain/chordPalette.ts';
 import { trimKotlin } from '../domain/normalize.ts';
 import type { HymnText } from '../models/hymn.ts';
 
@@ -24,4 +25,23 @@ export function chordWords(line: Line, marks: { hasMarks: boolean; opensGroup: b
     const pieces = word.map((piece) => ({ chord: piece.chord, text: inGroup ? piece.text.replace(/[{}]/g, '') : piece.text }));
     return { times: null, after: '', chord: null, pieces: pieces.filter((piece) => piece.text || piece.chord !== null) };
   });
+}
+
+// The editor starts from the reader's own chords, else the book's, else none; the key from the first that knows it.
+export function editorStart(text: HymnText, ownSheet: string | null): { chords: Hymn; key: string | null } {
+  const own = ownSheet === null ? null : read(ownSheet, text.verses, text.chorus);
+  const chords = own?.chords ?? forHymn(text.verses, text.chords, text.chorus, text.chorusChords) ?? blank(text.verses, text.chorus);
+  const key = (own && hasChords(own.chords) ? own.key : null) ?? (text.key !== null && isKey(text.key) ? text.key : null) ?? keyFromSolfa(text.solfa);
+  return { chords, key };
+}
+
+/** The twelve major keys, then the twelve minor ones from A minor (Android CHORD_KEYS). */
+export const CHORD_KEYS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B', 'Am', 'Bbm', 'Bm', 'Cm', 'C#m', 'Dm', 'Ebm', 'Em', 'Fm', 'F#m', 'Gm', 'G#m'];
+
+/** The chord the palette would write: none, the picked chord with its ending and bass, else the key's I chord. */
+export function draftChord(draft: { none: boolean; base: string | null; ending: string | null; bass: string | null; key: string | null }): string | null {
+  if (draft.none) return null;
+  if (draft.base === null) return draft.key === null ? null : tonic(draft.key);
+  const ended = draft.ending === null ? draft.base : withEnding(draft.base, draft.ending) ?? draft.base;
+  return draft.bass === null ? ended : withBass(ended, draft.bass);
 }
