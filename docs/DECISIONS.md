@@ -395,3 +395,7 @@ cites a decision only after naming the feature.
 - **Reader focus mode (W-82, 2026-12-23).** A button or double tap hides reader chrome;
   a persistent Exit button dims after three seconds and wakes on touch. Page swipe and the full
   reader dock remain separate work.
+
+- **Static bundle budget (W-83, 2026-12-23).** The owner raises the combined gzip cap from
+  60 KiB to 80 KiB (81,920 bytes). It counts every static JS/CSS chunk and the service worker,
+  not just the initial route. The 100 KiB default-font cap is unchanged.
