@@ -21,6 +21,12 @@ describe('reader layout background', () => {
       canvas: '#FAF3E3', text: '#2B2118', accent: '#9A3412', meta: '#6B5A47', chorus: '#F3E7CE',
     });
   });
+  it('uses theme colors for Apple Glow unless a tint is selected', () => {
+    expect(readerLayoutBackground('APPLE_GLOW', null)).toEqual({
+      canvas: 'linear-gradient(var(--kl-apple-glow-top), transparent, var(--kl-apple-glow-bottom)), var(--kl-page-base)',
+    });
+    expect(readerLayoutBackground('APPLE_GLOW', readerBackground(1))).toBe(readerBackground(1));
+  });
   it('keeps an explicitly selected reader tint on layout palettes', () => {
     const tint = readerBackground(1)!;
     expect(readerLayoutBackground('SPOTIFY_FULL', tint)).toBe(tint);

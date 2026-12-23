@@ -653,3 +653,63 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
   });
 }
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`Apple Glow derives light and dark gradient stops and honors a reader tint at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const { rows } = await fixtureData();
+    const songs = new Map(rows.songs.map((song) => [song.id, song]));
+    const entry = rows.entries.find((item) => songs.get(item.songId)?.verses.length);
+    expect(entry).toBeTruthy();
+    await installFixture(page);
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put('{"readerLayout":"APPLE_GLOW"}', 'ui_variant_overrides');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.goto(`/reader/${entry!.bookId}/${entry!.number}`);
+    const verse = page.locator('section.verse').first();
+    await expect(verse).toHaveCSS('padding-top', '11px');
+    await expect(verse).toHaveCSS('padding-left', '14px');
+    await expect(page.locator('.screen')).toHaveCSS('background-image', /linear-gradient/);
+    const glow = async (name: string) => page.locator('.screen').evaluate((el, property) => {
+      const probe = document.createElement('span');
+      probe.style.color = getComputedStyle(el).getPropertyValue(property).trim();
+      el.append(probe);
+      const channels = getComputedStyle(probe).color.match(/[\d.]+/g)!.map(Number);
+      probe.remove();
+      return channels;
+    }, name);
+    const checkGlow = async (rgb: number[], topAlpha: number, bottomAlpha: number) => {
+      const top = await glow('--kl-apple-glow-top'), bottom = await glow('--kl-apple-glow-bottom');
+      expect(top.slice(0, 3)).toEqual(rgb); expect(top[3]).toBeCloseTo(topAlpha, 2);
+      expect(bottom.slice(0, 3)).toEqual([168, 85, 247]); expect(bottom[3]).toBeCloseTo(bottomAlpha, 2);
+    };
+    await page.evaluate(() => { document.documentElement.dataset.style = 'LIQUID_GLASS'; });
+    await checkGlow([29, 78, 216], 0.14, 0.1);
+    await page.evaluate(() => { document.documentElement.dataset.style = 'LINEAR_DARK'; });
+    await checkGlow([129, 140, 248], 0.22, 0.18);
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put(1, 'reader_background');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.reload();
+    await expect(page.locator('.screen')).toHaveCSS('background-color', 'rgb(224, 242, 254)');
+    await expect(page.locator('article.page')).toHaveCSS('color', 'rgb(15, 23, 42)');
+    await expect(verse).toHaveCSS('background-color', 'rgb(211, 229, 241)');
+    await expect(page.locator('.screen')).toHaveCSS('background-image', 'none');
+    await page.getByRole('button', { name: strings.reader_focus_enter }).click();
+    await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
+  });
+}

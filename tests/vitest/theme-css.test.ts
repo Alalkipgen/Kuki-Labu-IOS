@@ -22,6 +22,16 @@ describe('theme CSS', () => {
     expect(themeCss()).not.toMatch(/color-mix|#[0-9a-f]{8}\b|undefined|NaN/i);
   });
 
+  it('derives Apple Glow stops from each Android style', () => {
+    UI_STYLES.forEach((style, i) => {
+      const spec = styleTokens[style].spec, rule = rules[i + 1]!;
+      const rgb = [3, 5, 7].map((n) => parseInt(spec.colors.primary.slice(n, n + 2), 16)).join(', ');
+      expect(rule).toContain(`--kl-page-base:${cssColor(spec.canvasBg)};`);
+      expect(rule).toContain(`--kl-apple-glow-top:rgba(${rgb}, ${spec.isDark ? 0.22 : 0.14});`);
+      expect(rule).toContain(`--kl-apple-glow-bottom:rgba(168, 85, 247, ${spec.isDark ? 0.18 : 0.1});`);
+    });
+  });
+
   it('is chosen by the inline boot script, which reads the mirrored look keys', () => {
     for (const key of Object.values(LOOK_STORAGE_KEYS)) expect(indexHtml).toContain(`localStorage.getItem('${key}')`);
     expect(indexHtml).toContain("root.dataset.style = style || 'LIQUID_GLASS'");

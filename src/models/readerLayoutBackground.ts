@@ -1,5 +1,5 @@
 // ReaderScreen.kt: layout page colors; an explicit reader tint takes precedence.
-import type { ReaderBackground } from './readerBackground.ts';
+import type { ReaderBackground, ReaderCanvas } from './readerBackground.ts';
 
 const spotify: ReaderBackground = {
   canvas: 'linear-gradient(#1E3A8A, #172554, #0F172A)',
@@ -14,6 +14,7 @@ const manuscript: ReaderBackground = {
   canvas: '#FAF3E3', text: '#2B2118', accent: '#9A3412',
   meta: '#6B5A47', chorus: '#F3E7CE',
 };
-export function readerLayoutBackground(layout: string, tint: ReaderBackground | null): ReaderBackground | null {
-  return tint ?? (layout === 'SPOTIFY_FULL' ? spotify : layout === 'STAGE_PRO' ? stage : layout === 'MANUSCRIPT' ? manuscript : null);
+export function readerLayoutBackground(layout: string, tint: ReaderBackground | null): ReaderCanvas | null {
+  return tint ?? (layout === 'SPOTIFY_FULL' ? spotify : layout === 'STAGE_PRO' ? stage : layout === 'MANUSCRIPT' ? manuscript : layout === 'APPLE_GLOW'
+    ? { canvas: 'linear-gradient(var(--kl-apple-glow-top), transparent, var(--kl-apple-glow-bottom)), var(--kl-page-base)' } : null);
 }

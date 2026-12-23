@@ -3,7 +3,7 @@
   // A browser tab shows the install guide and an in-app browser the "Open in Safari" screen
   // (docs/DESIGN.md §8). Screens arrive item by item (docs/PLAN.md Phase 3).
   import type { AutoScrollSettings } from '../models/autoScroll.ts';
-  import type { ReaderBackground } from '../models/readerBackground.ts';
+  import type { ReaderBackground, ReaderCanvas } from '../models/readerBackground.ts';
   import type { ReaderTypography } from '../models/readingTypography.ts';
   import type { ReaderVisibility, ReaderVisibilityKey } from '../models/readerVisibility.ts';
   import type { EntryKey, HymnEntry } from '../models/hymn.ts';
@@ -30,7 +30,7 @@
   const titles: Record<Exclude<Tab, 'library' | 'search' | 'settings'>, string> = {
     saved: strings.tab_saved,
   };
-  let readerCanvas = $state<ReaderBackground | null>(null);
+  let readerCanvas = $state<ReaderCanvas | null>(null);
   let readerFocus = $state(false);
   let readerScroll = $state<HTMLElement>();
   const covered = $derived(router.route.screen === 'reader');

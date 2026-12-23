@@ -60,6 +60,9 @@ function declarations(style: UiStyle): string {
   const spec = styleTokens[style].spec;
   return [
     `color-scheme:${spec.isDark ? 'dark' : 'light'}`,
+    `--kl-page-base:${cssColor(spec.canvasBg)}`,
+    `--kl-apple-glow-top:rgba(${[3, 5, 7].map((i) => parseInt(spec.colors.primary.slice(i, i + 2), 16)).join(', ')}, ${spec.isDark ? 0.22 : 0.14})`,
+    `--kl-apple-glow-bottom:rgba(168, 85, 247, ${spec.isDark ? 0.18 : 0.1})`,
     ...Object.entries(colours).map(([name, value]) => {
       const colour = value(spec);
       return `--kl-${name}:${colour === null ? 'transparent' : cssColor(colour)}`;
