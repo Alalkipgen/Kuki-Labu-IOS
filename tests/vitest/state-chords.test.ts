@@ -1,0 +1,50 @@
+import { IDBFactory } from 'fake-indexeddb';
+import { describe, expect, it } from 'vitest';
+import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
+import { readReaderVisibility, readShowChords, writeReaderVisibility } from '../../src/data/readingSettings.ts';
+import { readUserChords } from '../../src/data/userChords.ts';
+import { parse as parseRepeats } from '../../src/domain/repeatMarks.ts';
+import { parse } from '../../src/domain/chordPro.ts';
+import { write } from '../../src/domain/chordSheet.ts';
+import type { HymnText } from '../../src/models/hymn.ts';
+import { chordWords, readerChords } from '../../src/state/chords.ts';
+
+const text = (extra: Partial<HymnText> = {}): HymnText => ({
+  id: 'x', workTitle: 'x', tune: null, meter: null, scripture: null, topics: [], writer: null, composer: null,
+  title: 'x', firstLine: 'one two', verses: [['one two']], chorus: null, chorusAfterEachVerse: false, solfa: null,
+  source: 's', proofread: 0, status: 'ok', key: 'F', chords: [['[F]one two']], chorusChords: null, ...extra,
+});
+
+describe('reader chords', () => {
+  const own = write('G', { verses: [[parse('one [G]two')!]], chorus: null });
+
+  it('prefers own chords that fit, else the book chords', () => {
+    expect(readerChords(text(), null)).toMatchObject({ key: 'F', hymn: { verses: [[{ marks: [{ index: 0, chord: 'F' }] }]] } });
+    expect(readerChords(text(), own)).toMatchObject({ key: 'G', hymn: { verses: [[{ marks: [{ index: 4, chord: 'G' }] }]] } });
+    expect(readerChords(text({ verses: [['one three']], chords: [['[F]one three']] }), own)).toMatchObject({ key: 'F' });
+  });
+
+  it('hides chords that do not match and keeps only a valid book key', () => {
+    expect(readerChords(text({ chords: null }), null)).toBeNull();
+    expect(readerChords(text({ chords: [['[F]other words']] }), null)).toBeNull();
+    expect(readerChords(text({ key: 'F major' }), null)?.key).toBeNull();
+  });
+
+  it('turns a repeat mark into a badge and drops group braces', () => {
+    const line = parse('{[F]one (2), [C]two} (2)')!;
+    const words = chordWords(line, parseRepeats(line.text));
+    expect(words.map((word) => word.times ?? word.pieces.map((piece) => piece.text).join(''))).toEqual(['one ', 2, 'two ', 2]);
+    expect(words[1]).toMatchObject({ after: ', ', chord: null });
+    expect(words[0].pieces[0]).toEqual({ chord: 'F', text: 'one ' });
+  });
+
+  it('reads own chords and the show switch from user storage', async () => {
+    const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
+    expect(await readShowChords(db)).toBe(true);
+    expect(await readUserChords(db, { bookId: 'b', number: 1 })).toBeNull();
+    await transact(db, 'userChords', 'readwrite', (tx) => tx.objectStore('userChords').put({ bookId: 'b', number: 1, chordPro: own, updatedAt: 1 }));
+    expect(await readUserChords(db, { bookId: 'b', number: 1 })).toBe(own);
+    await writeReaderVisibility(db, 'show_chords', false);
+    expect((await readReaderVisibility(db)).show_chords).toBe(false);
+  });
+});

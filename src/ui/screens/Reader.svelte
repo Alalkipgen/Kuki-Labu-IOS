@@ -18,6 +18,8 @@
   import { saved } from '../../state/saved.svelte.ts';
   import { historyState } from '../../state/history.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
+  import { readerChords } from '../../state/chords.ts';
+  import { display as chordName } from '../../domain/chordPalette.ts';
   import LyricLine from '../components/LyricLine.svelte';
   import Icon from '../components/Icon.svelte';
   import AutoScroll from '../components/AutoScroll.svelte';
@@ -58,8 +60,19 @@
   let badgePage = $state<{ fill: string; ink: string } | null>(null);
   let fullChorus = $state(true);
   let showSolfa = $state(true);
+  let chordSource = $state.raw<{ show: boolean; sheet: string | null }>({ show: true, sheet: null });
+  let chordBusy = $state(false);
   let typography = $state(readerTypography(null, null, null));
   const view = $derived(entry && reading(entry));
+  const chords = $derived(entry && readerChords(entry.text, chordSource.sheet));
+  const shownChords = $derived(chordSource.show ? chords?.hymn : undefined);
+  const chordLabel = () => chords?.key ? formatString('reader_chip_chords_key', chordName(chords.key)) : strings.reader_chip_chords;
+  async function toggleChords(): Promise<void> {
+    if (chordBusy) return;
+    chordBusy = true;
+    const show = !chordSource.show;
+    try { await adapter.saveShowChords(show); chordSource = { ...chordSource, show }; } catch { /* Keep the stored choice shown. */ } finally { chordBusy = false; }
+  }
   const book = $derived(corpus.books.find((item) => item.id === bookId));
   const ordinary = $derived(neighbours(corpus.summaries, bookId, number));
   const list = $derived(setlists.rows.lists.find((item) => item.id === setlistId));
@@ -83,14 +96,16 @@
   let gesture: ReaderSwipe | null = null, pointerId = -1;
   let swipeOffset = $state(0);
   let previewEntry = $state.raw<HymnEntry | null>(null);
+  let previewSheet = $state.raw<string | null>(null);
+  const previewChords = $derived(chordSource.show && previewEntry ? readerChords(previewEntry.text, previewSheet)?.hymn : undefined);
   const previewKey = $derived(swipeOffset < 0 ? next : swipeOffset > 0 ? prev : null);
   const preview = $derived(previewEntry && reading(previewEntry));
   $effect(() => {
     const candidate = previewKey;
     let live = true;
     previewEntry = null;
-    if (candidate !== null) void adapter.readEntry(candidate).then((value) => {
-      if (live) previewEntry = value;
+    if (candidate !== null) void Promise.all([adapter.readEntry(candidate), adapter.readChords(candidate)]).then(([value, own]) => {
+      if (live) { previewSheet = own.sheet; previewEntry = value; }
     }).catch(() => {});
     return () => { live = false; };
   });
@@ -132,9 +147,9 @@
     const key = { bookId, number };
     let active = true;
     status = 'loading'; entry = null; expanded = [];
-    void Promise.all([adapter.readEntry(key), adapter.readFullChorus(), adapter.readSolfaSetting(), adapter.readTypography(), adapter.readBackground(), adapter.readLayout()]).then(([value, full, solfa, format, background, storedLayout]) => {
+    void Promise.all([adapter.readEntry(key), adapter.readFullChorus(), adapter.readSolfaSetting(), adapter.readTypography(), adapter.readBackground(), adapter.readLayout(), adapter.readChords(key)]).then(([value, full, solfa, format, background, storedLayout, own]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); adapter.onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed'; if (value) historyState.record(key);
+      fullChorus = full; showSolfa = solfa; chordSource = own; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); adapter.onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed'; if (value) historyState.record(key);
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; adapter.onBackground(null); };
   });
@@ -153,21 +168,23 @@
       <h1>{view.title}</h1>
       {#if list && run.current}<p>{runLabel()}</p><button type="button" class="run-exit" onclick={() => router.back()}>{strings.reader_setlist_exit}</button>{/if}
       {#if view.meta}<p class="details">{view.meta}</p>{/if}
+      {#if chords}<button type="button" class="chord-chip" aria-pressed={chordSource.show} disabled={chordBusy} onclick={toggleChords}>{chordLabel()}</button>{/if}
     </header>
     {#each view.verses as verse, index}
       <section class="verse" aria-label={verseLabel(index + 1)}>
         {#if editorial}
           <div class="editorial-verse"><span aria-hidden="true" class="editorial-number">{index + 1}</span>
-            <div class="editorial-lines">{#each verse as line}<LyricLine {line} hang={!centered} />{/each}</div>
+            <div class="editorial-lines">{#each verse as line, lineIndex}<LyricLine {line} hang={!centered} chords={shownChords?.verses[index]?.[lineIndex]} last={lineIndex === verse.length - 1} />{/each}</div>
           </div>
         {:else if badged}
           <div class="badge-line"><span class="reader-badge" aria-hidden="true"><span>{index + 1}</span></span></div>
-          {#each verse as line}<LyricLine {line} hang={!centered} />{/each}
+          {#each verse as line, lineIndex}<LyricLine {line} hang={!centered} chords={shownChords?.verses[index]?.[lineIndex]} last={lineIndex === verse.length - 1} />{/each}
         {:else}
           {#if minimal}<span aria-hidden="true" class="minimal-number">{index + 1}.</span>{/if}
           {#each verse as line, lineIndex}
-            {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class="verse-number">{index + 1}.</span><LyricLine {line} hang={false} /></div>
-            {:else}<LyricLine {line} hang={!centered} />{/if}
+            {@const lineChords = shownChords?.verses[index]?.[lineIndex]}
+            {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class={['verse-number', { 'over-chords': lineChords?.marks.length }]}>{index + 1}.</span><LyricLine {line} hang={false} chords={lineChords} last={verse.length === 1} /></div>
+            {:else}<LyricLine {line} hang={!centered} chords={lineChords} last={lineIndex === verse.length - 1} />{/if}
           {/each}
         {/if}
         {#if manuscript}<div class="manuscript-divider" aria-hidden="true"></div>{/if}
@@ -192,12 +209,12 @@
                   <span class="chorus-label">{strings.reader_chorus}</span>
                   {#if index > 0 && !fullChorus}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}><span class="fold-icon"><Icon name="arrowUp" /></span></button>{/if}
                 </div>
-                {#each view.chorus as line}<LyricLine {line} hang={!centered} />{/each}
+                {#each view.chorus as line, lineIndex}<LyricLine {line} hang={!centered} chords={shownChords?.chorus?.[lineIndex]} last={lineIndex === view.chorus.length - 1} />{/each}
               </div>
             </div>
           {:else}
             <div class="chorus-label">{strings.reader_chorus}</div>
-            {#each view.chorus as line}<LyricLine {line} hang={!centered} />{/each}
+            {#each view.chorus as line, lineIndex}<LyricLine {line} hang={!centered} chords={shownChords?.chorus?.[lineIndex]} last={lineIndex === view.chorus.length - 1} />{/each}
             {#if index > 0 && !fullChorus}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}>{strings.reader_chorus_fold}</button>{/if}
           {/if}
         </section>
@@ -208,9 +225,9 @@
         <div class="meta">{previewEntry.number}<span>{corpus.books.find((item) => item.id === previewEntry?.bookId)?.title}</span></div>
         <h1>{preview.title}</h1>
         {#each preview.verses as verse, index}
-          <section class="verse">{#each verse as line}<LyricLine {line} hang={!centered} />{/each}</section>
+          <section class="verse">{#each verse as line, lineIndex}<LyricLine {line} hang={!centered} chords={previewChords?.verses[index]?.[lineIndex]} last={lineIndex === verse.length - 1} />{/each}</section>
           {#if preview.chorus && (index === 0 || previewEntry.text.chorusAfterEachVerse)}
-            <section class="chorus"><div class="chorus-label">{strings.reader_chorus}</div>{#each preview.chorus as line}<LyricLine {line} hang={!centered} />{/each}</section>
+            <section class="chorus"><div class="chorus-label">{strings.reader_chorus}</div>{#each preview.chorus as line, lineIndex}<LyricLine {line} hang={!centered} chords={previewChords?.chorus?.[lineIndex]} last={lineIndex === preview.chorus.length - 1} />{/each}</section>
           {/if}
         {/each}
       </div>
@@ -255,6 +272,10 @@
   .verse, .chorus { margin: 0 4px calc(var(--reader-size) * 1.15); font-size: var(--reader-size); line-height: var(--reader-line); overflow-wrap: anywhere; }
   .first { display: flex; gap: .5em; }
   .verse-number { color: var(--kl-accent); font-weight: bold; }
+  .verse-number.over-chords { padding-top: .708em; line-height: 1.25; }
+  .first :global(.chorded) { flex: 1; min-width: 0; }
+  .chord-chip { display: inline-block; margin-top: 8px; min-width: 44px; padding: 0 14px; border: 1px solid var(--kl-badge-border); border-radius: 999px; font-size: 14px; font-weight: 600; }
+  .chord-chip[aria-pressed="true"] { background: var(--kl-badge-bg); color: var(--kl-badge-text); }
   .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--reader-chorus, var(--kl-chorus-bg)); }
   .variant .chorus { margin-left: -6px; margin-right: -6px; padding: 10px 12px 14px 0; border: var(--reader-chorus-frame-width, var(--kl-card-border-width)) solid var(--reader-chorus-frame, var(--kl-chorus-border)); border-radius: var(--kl-radius-card); }
   .chorus-card { display: flex; }

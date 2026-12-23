@@ -564,3 +564,11 @@ cites a decision only after naming the feature.
   selected bytes through the atomic importer. After an import the app reloads the hymns in
   memory and measures storage again, so screens update without a page reload. There is no
   production trust configuration: release keys and deployment remain separately blocked.
+
+- **Chords view (W-117, 2026-12-23).** The reader's own chords (`userChords`) show
+  when they fit the words, else the book's; a line without marks keeps plain spacing
+  and a mismatch shows no chords. Layout follows Android (chord 0.72×, bold accent,
+  whole words wrap, repeat marks as ×n). The "Chords · key" chip sits under the title
+  because this reader has no reading sheet; it and Settings → Show chords write
+  `show_chords`. Android does not transpose (Android D-152), so transpose controls are
+  not built; `docs/PLAN.md` item 1 names them and needs an owner decision.
