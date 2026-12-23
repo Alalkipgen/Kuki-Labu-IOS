@@ -5,6 +5,8 @@ import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
 import { exportBackup, restoreBackup } from './data/backupIO.ts';
+import { markBackupSaved, observeBackup, setReminderEnabled } from './data/backupReminder.ts';
+import { backupReminder } from './state/backupReminder.svelte.ts';
 import { MAX_TEXT_CHARS, parse as parseBackup } from './domain/backup.ts';
 import type { BackupContents } from './models/backup.ts';
 import { readSetlists, createSetlist, renameSetlist, deleteSetlist, addSetlistEntry, removeSetlistEntry, moveSetlistEntry, importSetlist } from './data/setlists.ts';
@@ -78,7 +80,14 @@ const saveAutoDuration = async (key: string, value: number | null) => writeSongD
 const saveTextSize = async (size: number) => writeReaderTextSize(await userDb(), size);
 const saveLineSpacing = async (step: number) => writeReaderLineSpacing(await userDb(), step);
 const prepareBackup = async () => exportBackup(await userDb(), Date.now());
-const saveBackup = (text: string) => shareFile(text, `Kuki Labu backup ${new Date().toISOString().slice(0, 10)}.json`);
+const saveBackup = async (text: string) => {
+  const saved = await shareFile(text, `Kuki Labu backup ${new Date().toISOString().slice(0, 10)}.json`);
+  if (saved) {
+    try { await markBackupSaved(await userDb(), text, Date.now()); await backupReminder.refresh(); }
+    catch { backupReminder.unavailable(); }
+  }
+  return saved;
+};
 const inspectBackup = async (file: File) => {
   if (file.size > MAX_TEXT_CHARS * 4) return { kind: 'tooLarge' as const };
   try { return parseBackup(await readFileText(file)); } catch { return { kind: 'unreadable' as const }; }
@@ -140,4 +149,8 @@ void userDb().then((db) => saved.connect({
   removeFrom: (id, key) => removeFromCollection(db, id, key), undo: (value) => undoSaved(db, value, Date.now()),
 })).catch(() => saved.unavailable());
 void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
+void userDb().then((db) => {
+  backupReminder.connect({ observe: () => observeBackup(db, Date.now()), enable: (value) => setReminderEnabled(db, value, Date.now()) });
+  setInterval(() => { void backupReminder.refresh(); }, 60_000);
+}).catch(() => {});
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));

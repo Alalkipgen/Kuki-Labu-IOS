@@ -527,3 +527,10 @@ cites a decision only after naming the feature.
   settings-merge rules in one user-database transaction. Unsafe 64-bit timestamps
   are rejected without changes rather than rounded. Synthetic Android → IndexedDB
   → Android tests exercise every backup row section and all backed-up settings.
+
+- **Local backup reminder (W-111, 2026-12-23).** Saved and Settings show a quiet
+  reminder after 30 days with changes. Local metadata stores a fingerprint of the
+  last successfully shared or downloaded snapshot, not a second copy of its data;
+  a cancelled share does not count as a backup. Changes made while sharing remain
+  outstanding. The preference is local to this device. The Hymn data sheet storage
+  line remains deferred until its network-isolation gate is reviewed.

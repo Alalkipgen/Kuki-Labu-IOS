@@ -48,4 +48,7 @@
     <string name="web_setlist_file">Choose a setlist file</string>
     <string name="web_setlist_too_large">This setlist is too large to import.</string>
     <string name="web_setlist_share_failed">Couldn\'t share this setlist.</string>
+    <string name="web_backup_reminder_title">Back up your changes</string>
+    <string name="web_backup_reminder_body">Save a backup to protect your saved data.</string>
+    <string name="web_backup_reminder_enabled">Remind me to back up</string>
 </resources>
