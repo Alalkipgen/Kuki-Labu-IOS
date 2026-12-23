@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HymnEntry } from '../../src/models/hymn.ts';
 import { reading } from '../../src/state/reading.ts';
+import { readerTypography } from '../../src/models/readingTypography.ts';
 
 const entry = (chorus: string[] | null): HymnEntry => ({ bookId: 'synthetic', number: 2,
   text: { id: 'x', workTitle: '', tune: null, meter: null, scripture: null, topics: [], writer: null,
@@ -23,4 +24,14 @@ describe('reader presentation', () => {
     expect(reading(source).solfa).toBeNull();
   });
   it('retains an absent chorus', () => expect(reading(entry(null)).chorus).toBeNull());
+});
+
+describe('reader typography', () => {
+  it('uses Android sizes, spacing steps and clamped custom sizes', () => {
+    expect(readerTypography(null, null, null)).toEqual({ size: 16, lineHeight: 1.5 });
+    expect(readerTypography(2, null, 0)).toEqual({ size: 22, lineHeight: 1.3 });
+    expect(readerTypography(99, 50, 99)).toEqual({ size: 40, lineHeight: 1.8 });
+    expect(readerTypography(-4, 5, -2)).toEqual({ size: 10, lineHeight: 1.3 });
+    expect(readerTypography('2', 12.5, '2')).toEqual({ size: 16, lineHeight: 1.5 });
+  });
 });

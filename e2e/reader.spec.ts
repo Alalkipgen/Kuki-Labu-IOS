@@ -109,6 +109,31 @@ test('reader header formats synthetic metadata and honors the solfa setting', as
   await expect(page.getByText(`${formatString('reader_tune', 'ZUB')} · 8.8 · X 1`)).toBeVisible();
 });
 
+test('reader applies Android text size and line spacing settings', async ({ page }) => {
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  const verse = page.locator('section.verse').first();
+  await expect(verse).toHaveCSS('font-size', '16px');
+  await expect(verse).toHaveCSS('line-height', '24px');
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('kuki-user');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const db = request.result;
+      const tx = db.transaction('settings', 'readwrite');
+      const settings = tx.objectStore('settings');
+      settings.put(3, 'reader_text_step'); settings.put(2, 'reader_line_height_step');
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+  }));
+  await page.reload();
+  await expect(verse).toHaveCSS('font-size', '26px');
+  await expect.poll(() => verse.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))).toBeCloseTo(46.8, 0);
+});
+
 test('a route change shows the latest requested entry', async ({ page }) => {
   const { rows } = await fixtureData();
   const songs = new Map(rows.songs.map((song) => [song.id, song]));
