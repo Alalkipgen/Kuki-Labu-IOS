@@ -421,3 +421,7 @@ cites a decision only after naming the feature.
 - **Stage Pro palette and alignment (W-89, 2026-12-23).** Stage Pro uses Android's dark
   page, light bold lyrics, yellow accent and centered content; an explicit reader tint wins.
   Other layout-specific verse badges and chorus framing remain separate work.
+
+- **Manuscript palette (W-90, 2026-12-23).** Manuscript uses Android's paper, lyric,
+  accent, metadata and chorus colors; an explicit reader tint wins. Verse dividers and
+  other layout-specific details remain separate work.

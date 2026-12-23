@@ -16,9 +16,15 @@ describe('reader layout background', () => {
       meta: 'rgba(203, 213, 225, 0.8)', chorus: '#111827',
     });
   });
-  it('keeps an explicitly selected reader tint on dark layouts', () => {
+  it('uses the Manuscript page colors', () => {
+    expect(readerLayoutBackground('MANUSCRIPT', null)).toEqual({
+      canvas: '#FAF3E3', text: '#2B2118', accent: '#9A3412', meta: '#6B5A47', chorus: '#F3E7CE',
+    });
+  });
+  it('keeps an explicitly selected reader tint on layout palettes', () => {
     const tint = readerBackground(1)!;
     expect(readerLayoutBackground('SPOTIFY_FULL', tint)).toBe(tint);
     expect(readerLayoutBackground('STAGE_PRO', tint)).toBe(tint);
+    expect(readerLayoutBackground('MANUSCRIPT', tint)).toBe(tint);
   });
 });

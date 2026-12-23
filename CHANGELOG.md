@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: Manuscript uses its paper and ink colors.
 - Reader: Stage Pro centers bold lyrics on its dark page.
 - Reader: Spotify Full uses its blue gradient and bold, light lyrics.
 - Reader: Editorial Drop places a large verse number beside each stanza.
