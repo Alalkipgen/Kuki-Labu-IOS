@@ -410,3 +410,6 @@ cites a decision only after naming the feature.
 
 - **Minimal Zen numbering (W-86, 2026-12-23).** MINIMAL_ZEN places a small muted verse
   number above each stanza; the rest of this layout and other variants remain separate work.
+
+- **Editorial Drop numbering (W-87, 2026-12-23).** EDITORIAL_DROP places the large verse
+  numeral beside the stanza. Its other styling and the remaining layouts are separate work.
