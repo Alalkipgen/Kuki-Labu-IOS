@@ -43,6 +43,7 @@
   const centered = $derived(layout === 'CENTERED' || layout === 'STAGE_PRO');
   const emphasis = $derived(layout === 'SPOTIFY_FULL' || layout === 'STAGE_PRO');
   const minimal = $derived(layout === 'MINIMAL_ZEN');
+  const manuscript = $derived(layout === 'MANUSCRIPT');
   const editorial = $derived(layout === 'EDITORIAL_DROP');
   let fullChorus = $state(true);
   let showSolfa = $state(true);
@@ -100,6 +101,7 @@
             {:else}<LyricLine {line} />{/if}
           {/each}
         {/if}
+        {#if manuscript}<div class="manuscript-divider" aria-hidden="true"></div>{/if}
       </section>
       {#if view.chorus && (index === 0 || entry.text.chorusAfterEachVerse)}
         <section class="chorus" aria-label={strings.reader_chorus}>
@@ -140,6 +142,7 @@
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }
   .emphasis .verse, .emphasis .chorus { font-weight: 700; }
+  .manuscript-divider { height: .6px; margin-top: 8px; background: var(--kl-accent); opacity: .22; }
   .editorial-verse { display: flex; align-items: flex-start; }
   .editorial-number { flex: 0 0 34px; font-size: 30px; line-height: 32px; font-weight: 900; color: var(--kl-accent); }
   .editorial-lines { min-width: 0; flex: 1; }
