@@ -99,16 +99,16 @@
       <section class="verse" aria-label={verseLabel(index + 1)}>
         {#if editorial}
           <div class="editorial-verse"><span aria-hidden="true" class="editorial-number">{index + 1}</span>
-            <div class="editorial-lines">{#each verse as line}<LyricLine {line} />{/each}</div>
+            <div class="editorial-lines">{#each verse as line}<LyricLine {line} hang={!centered} />{/each}</div>
           </div>
         {:else if badged}
           <div class="badge-line"><span class="reader-badge" aria-hidden="true"><span>{index + 1}</span></span></div>
-          {#each verse as line}<LyricLine {line} />{/each}
+          {#each verse as line}<LyricLine {line} hang={!centered} />{/each}
         {:else}
           {#if minimal}<span aria-hidden="true" class="minimal-number">{index + 1}.</span>{/if}
           {#each verse as line, lineIndex}
             {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class="verse-number">{index + 1}.</span><LyricLine {line} hang={false} /></div>
-            {:else}<LyricLine {line} />{/if}
+            {:else}<LyricLine {line} hang={!centered} />{/if}
           {/each}
         {/if}
         {#if manuscript}<div class="manuscript-divider" aria-hidden="true"></div>{/if}
@@ -133,12 +133,12 @@
                   <span class="chorus-label">{strings.reader_chorus}</span>
                   {#if index > 0 && !fullChorus}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}><span class="fold-icon"><Icon name="arrowUp" /></span></button>{/if}
                 </div>
-                {#each view.chorus as line}<LyricLine {line} />{/each}
+                {#each view.chorus as line}<LyricLine {line} hang={!centered} />{/each}
               </div>
             </div>
           {:else}
             <div class="chorus-label">{strings.reader_chorus}</div>
-            {#each view.chorus as line}<LyricLine {line} />{/each}
+            {#each view.chorus as line}<LyricLine {line} hang={!centered} />{/each}
             {#if index > 0 && !fullChorus}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}>{strings.reader_chorus_fold}</button>{/if}
           {/if}
         </section>
@@ -167,7 +167,6 @@
 
 <style>
   .page { color: var(--kl-on-surface); padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 128px) calc(env(safe-area-inset-left) + 20px); }
-  .centered { --reader-hang: 0em; }
   .centered .heading, .centered .verse, .centered .chorus { text-align: center; }
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }

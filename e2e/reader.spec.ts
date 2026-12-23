@@ -853,6 +853,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
   test(`wrapped lyric continuations indent except in centered layouts at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize(viewport);
     const { rows } = await fixtureData();
     const entry = rows.entries[0];
@@ -865,7 +866,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
         const tx = open.result.transaction('songs', 'readwrite');
         const store = tx.objectStore('songs');
         const get = store.get(songId);
-        get.onsuccess = () => store.put({ ...get.result, verses: [['Synthetic first', longLine]], chorus: [longLine] });
+        get.onsuccess = () => store.put({ ...get.result, verses: [['Synthetic first', longLine, 'Synthetic repeat (3)']], chorus: [longLine] });
         tx.oncomplete = () => { open.result.close(); resolve(); };
         tx.onabort = () => reject(tx.error);
       };
@@ -904,9 +905,19 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     expect(metrics.padding).toBeCloseTo(metrics.size * 0.6, 0);
     expect(metrics.indent).toBeCloseTo(-metrics.size * 0.6, 0);
     expect(metrics.starts[1].left - metrics.starts[0].left).toBeCloseTo(metrics.size * 0.6, 0);
+    const pill = page.locator('section.verse [data-repeat]').first();
+    await expect(pill).toBeVisible();
+    const pillMetrics = await pill.evaluate((el) => {
+      const outer = el.getBoundingClientRect();
+      const inner = el.querySelector('span')!.getBoundingClientRect();
+      return { indent: parseFloat(getComputedStyle(el).textIndent), offset: (inner.left + inner.right - outer.left - outer.right) / 2 };
+    });
+    expect(pillMetrics.indent).toBe(0);
+    expect(Math.abs(pillMetrics.offset)).toBeLessThan(1);
     await setLayout('CENTERED');
     await page.reload();
     await expect(line).toHaveText(longLine);
+    await expect(line).not.toHaveClass(/\bhang\b/);
     const centered = await line.evaluate((el) => ({ indent: parseFloat(getComputedStyle(el).textIndent), padding: parseFloat(getComputedStyle(el).paddingLeft) }));
     expect(centered).toEqual({ indent: 0, padding: 0 });
     await page.getByRole('button', { name: strings.reader_focus_enter }).click();
