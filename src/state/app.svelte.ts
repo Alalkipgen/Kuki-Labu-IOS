@@ -8,6 +8,7 @@ class AppState {
   // The address to open in Safari, and how to copy it.
   link = $state('');
   copyLink: () => Promise<boolean> = async () => false;
+  openBook: (id: string) => void = () => {};
   updateReady = $state(false);
   #apply: () => void = () => {};
 

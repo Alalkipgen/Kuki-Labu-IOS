@@ -3,6 +3,7 @@
   // order keeps its own place (Android D-41).
   import { tick } from 'svelte';
   import { corpus } from '../../state/corpus.svelte.ts';
+  import { app } from '../../state/app.svelte.ts';
   import { bookRows, hymnOfDay } from '../../state/library.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import BookBar from '../components/BookBar.svelte';
@@ -31,6 +32,8 @@
     await tick();
     if (list) list.scrollTop = places.get(`${nextBook}:${nextAlpha}`) ?? 0;
   }
+
+  app.openBook = (id) => { void show(id, false); router.openTab('library'); };
 
   function open(book: string, number: number): void {
     pad = false;

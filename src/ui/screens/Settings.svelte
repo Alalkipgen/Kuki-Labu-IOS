@@ -9,11 +9,13 @@
   import type { Decoded } from '../../domain/backup.ts';
   import type { BackupContents, RestoreCounts } from '../../models/backup.ts';
   import Sheet from '../components/Sheet.svelte';
+  import About from './About.svelte';
   import { backupReminder } from '../../state/backupReminder.svelte.ts';
 
   let { prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
     readVisibility: () => Promise<ReaderVisibility>; saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
+  let about = $state(false);
   let prepared = $state<string | null>(null), incoming = $state.raw<BackupContents | null>(null);
   let backupBusy = $state(false), backupMessage = $state(''), backupError = $state(false);
   function describe(counts: RestoreCounts): string {
@@ -182,8 +184,10 @@
         }} /></label>
     {/each}
   </section>
+  <section><button type="button" onclick={() => { about = true; }}>{strings.settings_about}</button></section>
 </div>
 
+{#if about}<About onclose={() => { about = false; }} />{/if}
 {#if prepared !== null}
   <Sheet title={strings.settings_backup_save} closeLabel={strings.settings_close} onclose={() => { prepared = null; }}>
     <button type="button" disabled={backupBusy} onclick={save}>{strings.settings_backup_save}</button>

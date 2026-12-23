@@ -552,3 +552,8 @@ cites a decision only after naming the feature.
   phase gate requires both the transport contract tests and its feature tests.
   Signature, pack and atomic-import checks remain mandatory and unchanged; keys
   and production deployment remain blocked pending separate owner approval.
+
+- **About and licences (W-115, 2026-12-23).** About shows the pinned Android
+  version and installed book credits, and opens the selected book in Library.
+  The two reviewed links open in a separate tab with `noopener noreferrer`. Apache,
+  OFL and the bundled web libraries' MIT texts are included locally for offline reading.

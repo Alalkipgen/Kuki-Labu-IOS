@@ -51,4 +51,7 @@
     <string name="web_backup_reminder_title">Back up your changes</string>
     <string name="web_backup_reminder_body">Save a backup to protect your saved data.</string>
     <string name="web_backup_reminder_enabled">Remind me to back up</string>
+    <string name="web_about_android_version">Matches Android %1$s</string>
+    <string name="web_licence_svelte">Svelte</string>
+    <string name="web_licence_fflate">fflate</string>
 </resources>
