@@ -515,3 +515,9 @@ cites a decision only after naming the feature.
   all-chunks JS/CSS gzip cap, including the service worker, from 80 KiB to 100 KiB
   (102,400 bytes); the default font cap remains 100 KiB. The #124 build measured
   81,320 bytes and the incomplete backup work measured 82,387 bytes.
+
+- **Phase 3–4 audit fixes (W-109, 2026-12-23).** Native share cancellation is
+  not a failure. Reader auto-advance does not leak into ordinary navigation, iOS
+  edge swipes are reserved, and pointer-capture failures are tolerated. Saved undo
+  identifies its original collection, setlist banners clear on navigation, and
+  Settings respects the bottom safe area.

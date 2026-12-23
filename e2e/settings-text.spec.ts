@@ -51,3 +51,15 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.getByText(formatString('reader_autoscroll_starting', 5))).toBeVisible();
   });
 }
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`settings retains safe-area bottom spacing at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await installFixture(page); await page.goto('/settings');
+    const padding = await page.locator('.settings').evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom));
+    expect(padding).toBeGreaterThanOrEqual(88);
+    const safeAreaRule = await page.evaluate(() => Array.from(document.styleSheets).some((sheet) =>
+      Array.from(sheet.cssRules).some((rule) => rule instanceof CSSStyleRule && rule.selectorText.includes('.settings') && rule.style.cssText.includes('safe-area-inset-bottom'))));
+    expect(safeAreaRule).toBe(true);
+  });
+}

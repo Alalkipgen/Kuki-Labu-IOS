@@ -28,6 +28,13 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await page.getByRole('button', { name: formatString('chords_add_to', 'Synthetic group') }).click();
     await expect(page.getByRole('button', { name: formatString('collection_remove_entry', 'Synthetic group') })).toBeVisible();
     await page.getByRole('button', { name: formatString('collection_remove_entry', 'Synthetic group') }).click();
+    await page.getByRole('button', { name: strings.collections_all, exact: true }).click();
+    await expect(page.locator('.saved .undo')).toContainText(formatString('collection_removed_entry', 'Synthetic group'));
+    // A collection undo must not reserve the Reader's favourite-undo padding.
+    await page.locator('.saved li a').first().click();
+    await expect(page.locator('article.page')).toHaveCSS('--reader-bottom', '190px');
+    await page.goBack();
+    await page.getByRole('button', { name: 'Synthetic group', exact: true }).click();
     await page.locator('.saved .undo').getByRole('button', { name: strings.undo }).click();
     await expect(page.getByRole('button', { name: formatString('collection_remove_entry', 'Synthetic group') })).toBeVisible();
     await name.fill('Synthetic renamed'); await page.getByRole('button', { name: strings.collection_rename }).click();

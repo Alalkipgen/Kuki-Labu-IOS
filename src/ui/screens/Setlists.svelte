@@ -29,12 +29,12 @@
     } else message = result.kind === 'tooLarge' ? strings.web_setlist_too_large : result.kind === 'failed' ? strings.web_saved_failed : strings.setlist_import_failed;
   }
   async function share(): Promise<void> { if (selected !== null && !await setlists.share(selected)) { error = true; message = strings.web_setlist_share_failed; } }
-  async function create(): Promise<void> { const id = await setlists.create(name); if (id != null) { selected = id; name = ''; } }
+  async function create(): Promise<void> { const id = await setlists.create(name); if (id != null) { selected = id; name = ''; message = ''; error = false; } }
   async function rename(): Promise<void> { if (selected !== null) { await setlists.rename(selected, name); name = ''; } }
   async function remove(): Promise<void> { if (selected !== null) { await setlists.remove(selected); if (!setlists.failed) { selected = null; confirming = false; } } }
 </script>
 <div class="setlists">
-  <header><button type="button" onclick={() => { if (selected === null) onback(); else { selected = null; picking = false; confirming = false; } }}>{strings.settings_back}</button><h1>{list?.name ?? strings.setlists_title}</h1></header>
+  <header><button type="button" onclick={() => { if (selected === null) onback(); else { selected = null; picking = false; confirming = false; message = ''; error = false; } }}>{strings.settings_back}</button><h1>{list?.name ?? strings.setlists_title}</h1></header>
   {#if setlists.failed}<p role="alert">{strings.web_saved_failed}</p>{/if}
   {#if message}<p role={error ? "alert" : "status"}>{message}</p>{/if}
   <form onsubmit={(event) => { event.preventDefault(); if (selected === null) void create(); else void rename(); }}>
@@ -77,7 +77,7 @@
       <input id="setlist-file" type="file" accept=".json,.txt,application/json,text/plain" onchange={async (event) => { const file = event.currentTarget.files?.item(0); if (file) await showImport(await setlists.importFile(file)); event.currentTarget.value = ''; }} />
     {/if}
     {#if setlists.ready && !setlists.rows.lists.length}<h2>{strings.setlists_empty_title}</h2><p>{strings.web_setlists_empty}</p>{/if}
-    <ul>{#each setlists.rows.lists as item (item.id)}<li><button type="button" onclick={() => { selected = item.id; name = ''; }}>{item.name}</button></li>{/each}</ul>
+    <ul>{#each setlists.rows.lists as item (item.id)}<li><button type="button" onclick={() => { selected = item.id; name = ''; message = ''; error = false; }}>{item.name}</button></li>{/each}</ul>
   {/if}
 </div>
 <style>
