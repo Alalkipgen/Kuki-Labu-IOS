@@ -510,3 +510,8 @@ cites a decision only after naming the feature.
 - **Setlist share and import (W-107, 2026-12-23).** Shared JSON uses the Android
   vector-checked codec. File or pasted imports are bounded and saved atomically;
   missing entries remain in the list and are reported. Sharing uses files or a download.
+
+- **Static bundle budget (W-108, 2026-12-23).** The owner raises the combined
+  all-chunks JS/CSS gzip cap, including the service worker, from 80 KiB to 100 KiB
+  (102,400 bytes); the default font cap remains 100 KiB. The #124 build measured
+  81,320 bytes and the incomplete backup work measured 82,387 bytes.

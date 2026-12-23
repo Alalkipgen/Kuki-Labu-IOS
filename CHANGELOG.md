@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Build: raise the all-chunks static bundle gzip budget to 100 KiB.
 - Saved: share setlists and import them from files or pasted text.
 - Saved: run a setlist with navigation and optional auto-advance.
 - Saved: create and edit ordered setlists on this device.
