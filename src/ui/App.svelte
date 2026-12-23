@@ -5,6 +5,7 @@
   import type { AutoScrollSettings } from '../models/autoScroll.ts';
   import type { ReaderBackground, ReaderCanvas } from '../models/readerBackground.ts';
   import type { ReaderTypography } from '../models/readingTypography.ts';
+  import type { ReaderAdapter } from '../models/readerAdapter.ts';
   import type { ReaderVisibility, ReaderVisibilityKey } from '../models/readerVisibility.ts';
   import type { EntryKey, HymnEntry } from '../models/hymn.ts';
   import { app } from '../state/app.svelte.ts';
@@ -33,6 +34,9 @@
   let readerCanvas = $state<ReaderCanvas | null>(null);
   let readerFocus = $state(false);
   let readerScroll = $state<HTMLElement>();
+  const readerAdapter: ReaderAdapter = $derived({ readEntry, readFullChorus, readSolfaSetting, readTypography,
+    readBackground, readLayout, startKeepAwake, loadAutoScroll, saveAutoDuration,
+    onBackground: (value) => { readerCanvas = value; } });
   const covered = $derived(router.route.screen === 'reader');
 </script>
 
@@ -61,7 +65,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} {loadAutoScroll} {saveAutoDuration} bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} {readLayout} {startKeepAwake} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
+      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} adapter={readerAdapter} bookId={router.route.bookId} number={router.route.number} /></PushedScreen>
     {/if}
   </div>
 {/if}

@@ -1,15 +1,16 @@
 <script lang="ts">
   // Reader: load full text only on demand; discard late results when the route changes.
-  import type { AutoScrollSettings } from '../../models/autoScroll.ts';
   import { songKey } from '../../domain/autoScrollMath.ts';
   import { onDestroy } from 'svelte';
-  import { readerTintCardFill, type ReaderBackground, type ReaderCanvas } from '../../models/readerBackground.ts';
+  import { readerTintCardFill } from '../../models/readerBackground.ts';
+  import type { ReaderAdapter } from '../../models/readerAdapter.ts';
+  import { startSwipe, moveSwipe, endSwipe, type ReaderSwipe } from '../../state/readerSwipe.ts';
   import { readerBadgeForPage, readerSplitBadgeForTint } from '../../models/readerBadge.ts';
   import { readerChorusFrame, readerLayoutBackground } from '../../models/readerLayoutBackground.ts';
-  import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
+  import type { HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
   import { neighbours } from '../../state/library.ts';
-  import { readerTypography, type ReaderTypography } from '../../models/readingTypography.ts';
+  import { readerTypography } from '../../models/readingTypography.ts';
   import { foldedChorusPreview, reading } from '../../state/reading.ts';
   import { router } from '../../state/router.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
@@ -19,10 +20,9 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, onBackground, startKeepAwake, focus = $bindable(false), readerScroll, loadAutoScroll, saveAutoDuration }: { readerScroll?: HTMLElement; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; focus?: boolean; bookId: string; number: number;
-    readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
-    readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
-    readBackground: () => Promise<ReaderBackground | null>; readLayout: () => Promise<string>; onBackground: (value: ReaderCanvas | null) => void; startKeepAwake: () => () => void } = $props();
+  let { bookId, number, adapter, focus = $bindable(false), readerScroll }: {
+    bookId: string; number: number; adapter: ReaderAdapter; focus?: boolean; readerScroll?: HTMLElement;
+  } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);
@@ -68,17 +68,62 @@
     router.open(`/reader/${nextBook}/${nextNumber}`);
   }
 
-  $effect(() => startKeepAwake());
+  let gesture: ReaderSwipe | null = null, pointerId = -1;
+  let swipeOffset = $state(0);
+  let previewEntry = $state.raw<HymnEntry | null>(null);
+  const previewNumber = $derived(swipeOffset < 0 ? adjacent[1] : swipeOffset > 0 ? adjacent[0] : null);
+  const preview = $derived(previewEntry && reading(previewEntry));
+  $effect(() => {
+    const candidate = previewNumber, book = bookId;
+    let live = true;
+    previewEntry = null;
+    if (candidate !== null) void adapter.readEntry({ bookId: book, number: candidate }).then((value) => {
+      if (live) previewEntry = value;
+    }).catch(() => {});
+    return () => { live = false; };
+  });
+  function go(direction: number): void {
+    const target = direction < 0 ? adjacent[0] : adjacent[1];
+    if (target === null) return;
+    if (readerScroll) readerScroll.scrollTop = 0;
+    router.replace(`/reader/${bookId}/${target}`);
+  }
+  function pointerDown(event: PointerEvent): void {
+    if (focus) focusWake++;
+    if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Element) || event.target.closest('button, a, input, select, textarea, dialog')) return;
+    pointerId = event.pointerId;
+    gesture = startSwipe(event.clientX, event.clientY, event.timeStamp);
+  }
+  function pointerMove(event: PointerEvent): void {
+    if (!gesture || event.pointerId !== pointerId) return;
+    const width = readerScroll?.clientWidth ?? (event.currentTarget as HTMLElement).clientWidth;
+    const wasPending = gesture.axis === 'pending';
+    gesture = moveSwipe(gesture, event.clientX, event.clientY, event.timeStamp, width, adjacent[0] !== null, adjacent[1] !== null);
+    if (gesture.axis === 'horizontal') {
+      if (wasPending) (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+      if (event.cancelable) event.preventDefault();
+      swipeOffset = gesture.offset;
+    }
+  }
+  function pointerEnd(event: PointerEvent, cancelled = false): void {
+    if (!gesture || event.pointerId !== pointerId) return;
+    const width = readerScroll?.clientWidth ?? (event.currentTarget as HTMLElement).clientWidth;
+    const result = cancelled ? 0 : endSwipe(gesture, event.timeStamp, width, adjacent[0] !== null, adjacent[1] !== null);
+    gesture = null; pointerId = -1; swipeOffset = 0;
+    if (result) go(result);
+  }
+
+  $effect(() => adapter.startKeepAwake());
 
   $effect(() => {
     const key = { bookId, number };
     let active = true;
     status = 'loading'; entry = null; expanded = [];
-    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground(), readLayout()]).then(([value, full, solfa, format, background, storedLayout]) => {
+    void Promise.all([adapter.readEntry(key), adapter.readFullChorus(), adapter.readSolfaSetting(), adapter.readTypography(), adapter.readBackground(), adapter.readLayout()]).then(([value, full, solfa, format, background, storedLayout]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); adapter.onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
-    return () => { active = false; onBackground(null); };
+    return () => { active = false; adapter.onBackground(null); };
   });
 </script>
 
@@ -89,7 +134,7 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class={['page', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={pointerDown} onpointermove={pointerMove} onpointerup={(event) => pointerEnd(event)} onpointercancel={(event) => pointerEnd(event, true)} ondblclick={toggleFocus} style:transform={swipeOffset ? `translateX(${swipeOffset}px)` : undefined} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
@@ -144,17 +189,22 @@
         </section>
       {/if}
     {/each}
-    {#if !focus}<nav class="neighbours">
-      <button type="button" disabled={adjacent[0] === null} aria-label={prevLabel()}
-        onclick={() => adjacent[0] !== null && router.replace(`/reader/${bookId}/${adjacent[0]}`)}><span aria-hidden="true">‹</span></button>
-      <button type="button" disabled={adjacent[1] === null} aria-label={nextLabel()}
-        onclick={() => adjacent[1] !== null && router.replace(`/reader/${bookId}/${adjacent[1]}`)}><span aria-hidden="true">›</span></button>
-      <button type="button" aria-label={strings.reader_focus_enter} onclick={() => { focus = true; }}>⛶</button>
-    </nav>{/if}
+    {#if previewEntry && preview}
+      <div class={['swipe-preview', { previous: swipeOffset > 0 }]} aria-hidden="true">
+        <div class="meta">{previewEntry.number}{#if book}<span>{book.title}</span>{/if}</div>
+        <h1>{preview.title}</h1>
+        {#each preview.verses as verse, index}
+          <section class="verse">{#each verse as line}<LyricLine {line} hang={!centered} />{/each}</section>
+          {#if preview.chorus && (index === 0 || previewEntry.text.chorusAfterEachVerse)}
+            <section class="chorus"><div class="chorus-label">{strings.reader_chorus}</div>{#each preview.chorus as line}<LyricLine {line} hang={!centered} />{/each}</section>
+          {/if}
+        {/each}
+      </div>
+    {/if}
   </article>
   {#if readerScroll}
     {#key songKey(bookId, number)}
-      <AutoScroll scroll={readerScroll} key={songKey(bookId, number)} hidden={focus} lineHeight={typography.size * typography.lineHeight} load={loadAutoScroll} save={saveAutoDuration} />
+      <AutoScroll scroll={readerScroll} key={songKey(bookId, number)} hidden={focus} lineHeight={typography.size * typography.lineHeight} load={adapter.loadAutoScroll} save={adapter.saveAutoDuration} previous={adjacent[0]} next={adjacent[1]} previousLabel={prevLabel()} nextLabel={nextLabel()} onprevious={() => go(-1)} onnext={() => go(1)} onenterfocus={() => { focus = true; }} />
     {/key}
   {/if}
   {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}>✕</button>{/if}
@@ -166,7 +216,7 @@
 {/if}
 
 <style>
-  .page { color: var(--kl-on-surface); padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 128px) calc(env(safe-area-inset-left) + 20px); }
+  .page { color: var(--kl-on-surface); position: relative; touch-action: pan-y; padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 190px) calc(env(safe-area-inset-left) + 20px); }
   .centered .heading, .centered .verse, .centered .chorus { text-align: center; }
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }
@@ -204,16 +254,16 @@
   .fold-icon::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--kl-accent); opacity: .1; }
   .fold-icon :global(svg) { position: relative; width: 22px; height: 22px; opacity: .75; }
   .variant .chorus.folded { box-sizing: border-box; min-height: 48px; padding: 6px 0; }
-  .folded-preview { display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0; text-align: start; }
+  .folded-preview { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0; text-align: start; }
   .preview-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kl-on-surface-variant); font-size: 15.5px; }
   .preview-text b { color: var(--kl-accent); }
   .preview-arrow { flex: 0 0 auto; display: flex; padding: 0 14px; color: var(--kl-on-surface-variant); }
   .preview-arrow :global(svg) { width: 22px; height: 22px; }
   .variant .chorus-label { font-size: 12px; line-height: 14px; letter-spacing: 1.2px; text-transform: uppercase; }
   .chorus-label { color: var(--kl-accent); font-size: .675em; font-weight: bold; }
-  .neighbours { display: flex; justify-content: space-between; }
-  .neighbours button { position: relative; z-index: 2; min-width: 48px; font-size: 28px; }
-  .neighbours button:disabled { opacity: .38; }
+  .swipe-preview { position: absolute; top: 0; left: calc(100% + 16px); box-sizing: border-box; width: 100%; min-height: 100%; padding: 12px 20px; background: var(--kl-bg); }
+  .swipe-preview.previous { left: auto; right: calc(100% + 16px); }
+  .swipe-preview h1 { margin-bottom: 28px; }
   button { min-height: 44px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
   .focus-exit { position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px); width: 44px; border-radius: 50%; background: var(--kl-icon-button-bg); color: var(--kl-icon-button-tint); opacity: .8; transition: opacity 300ms; }
   .focus-exit.dim { opacity: .4; }

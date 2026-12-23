@@ -469,3 +469,10 @@ cites a decision only after naming the feature.
 - **Reader wrapped lines (W-100, 2026-12-23).** Wrapped lyric lines use Android’s
   0.6em continuation indent; centered layouts omit it. The default inline-number
   first line remains separate work, as do the other reader-layout details.
+
+
+- **Reader swipe and dock (W-101, 2026-12-23).** Pointer intent preserves vertical
+  scrolling while Android's page-swipe thresholds choose adjacent hymns, with a
+  neighbouring preview and explicit navigation buttons. Reader navigation, focus
+  and auto-scroll share one safe-area-aware dock; bottom padding keeps lyrics clear.
+  Reader services are passed through a typed adapter.

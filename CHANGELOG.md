@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: swipe between hymns and use a unified floating navigation and auto-scroll dock.
 - Reader: indent wrapped lyric continuations in non-centered layouts.
 - Reader: folded choruses preview the first line without repeat marks.
 - Reader: non-default choruses show the repeat symbol and aligned label.

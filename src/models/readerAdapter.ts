@@ -1,0 +1,18 @@
+// The composition root supplies reader dependencies without crossing the UI/data boundary.
+import type { AutoScrollSettings } from './autoScroll.ts';
+import type { EntryKey, HymnEntry } from './hymn.ts';
+import type { ReaderBackground, ReaderCanvas } from './readerBackground.ts';
+import type { ReaderTypography } from './readingTypography.ts';
+
+export interface ReaderAdapter {
+  readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  readFullChorus: () => Promise<boolean>;
+  readSolfaSetting: () => Promise<boolean>;
+  readTypography: () => Promise<ReaderTypography>;
+  readBackground: () => Promise<ReaderBackground | null>;
+  readLayout: () => Promise<string>;
+  onBackground: (value: ReaderCanvas | null) => void;
+  startKeepAwake: () => () => void;
+  loadAutoScroll: (key: string) => Promise<AutoScrollSettings>;
+  saveAutoDuration: (key: string, value: number | null) => Promise<void>;
+}
