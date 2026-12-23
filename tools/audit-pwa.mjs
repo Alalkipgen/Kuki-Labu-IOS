@@ -71,6 +71,13 @@ export const phaseTwoShellGates = Object.freeze({
   environment: Object.freeze([{ source: 'src/platform/env.ts', test: 'tests/vitest/platform-env.test.ts' }]),
   serviceWorker: Object.freeze([{ source: 'src/sw.ts', test: 'tests/vitest/sw.test.ts' }]),
 });
+export const hymnTransportSpec = 'tests/audit-hymn-network.test.mjs';
+export function hymnTransportProblem(read) {
+  const spec = read(hymnTransportSpec);
+  if (spec === null) return `missing ${hymnTransportSpec}`;
+  if (disabledTest(spec)) return `disabled or focused cases in ${hymnTransportSpec}`;
+  return null;
+}
 export const offlineSpec = 'e2e/offline-reload.spec.ts';
 export function offlineProblem(read, scripts) {
   const spec = read(offlineSpec);
@@ -210,8 +217,13 @@ function audit(phase, skipWebkit = false) {
     () => cmd('node', ['tools/sw-contract.mjs', 'dist/sw.js']));
   // Hymn downloads get their own isolation proof before hymnUpdates.ts may exist.
   const isolation = 'Same-origin-only network isolation';
-  if (existsSync(join(root, 'src/data/hymnUpdates.ts'))) result(isolation, false, 'hymn download verification not implemented');
-  else if (worker === null) console.log(`not applicable yet: ${isolation}`);
+  if (existsSync(join(root, 'src/data/hymnUpdates.ts'))) {
+    const transport = dataGate('Hymn transport verification', [{ source: 'src/data/hymnUpdates.ts', test: 'tests/vitest/data-hymn-updates.test.ts' }], true);
+    const spec = hymnTransportProblem((path) => existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null);
+    const contract = !spec && cmd('node', ['--test', hymnTransportSpec]);
+    result(isolation, worker && sourceIssues.length === 0 && transport === true && contract,
+      spec ?? 'exact reviewed transport, required tests and built worker');
+  } else if (worker === null) console.log(`not applicable yet: ${isolation}`);
   else result(isolation, worker && sourceIssues.length === 0,
     worker ? 'fetch confined to audited files; built worker stays same-origin' : 'service-worker checks did not pass');
   const budgetName = 'Build and size budgets';

@@ -545,3 +545,10 @@ cites a decision only after naming the feature.
   source-code and privacy-policy URLs only as exact literal anchor hrefs in the About
   screen. Fetch remains confined to the worker and all other network API bans remain
   unchanged. The links are navigation, not permission for data downloads.
+
+- **Hymn update network isolation (W-113, 2026-12-23).** A single byte-exact
+  reviewed transport may request bounded same-origin pack resources, with no
+  credentials, redirects or cache and with the production origin enforced. The
+  phase gate requires both the transport contract tests and its feature tests.
+  Signature, pack and atomic-import checks remain mandatory and unchanged; keys
+  and production deployment remain blocked pending separate owner approval.
