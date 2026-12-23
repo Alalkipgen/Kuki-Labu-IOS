@@ -13,6 +13,11 @@
   import HymnUpdates from '../components/HymnUpdates.svelte';
   import type { HymnUpdateAdapter } from '../../models/hymnUpdateAdapter.ts';
   import { backupReminder } from '../../state/backupReminder.svelte.ts';
+  import { look } from '../../state/look.svelte.ts';
+  import { router } from '../../state/router.svelte.ts';
+  import { STUDIO_PATH } from '../../state/routes.ts';
+  import { styleName } from '../../models/uiStyles.ts';
+  import { styleLabel } from '../components/styleLabels.ts';
 
   let { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
@@ -90,6 +95,8 @@
   const customLabel = () => formatString('settings_custom_size_label', 10, 40);
   const spacingLabel = (step: number) => formatString('settings_line_spacing_value', lineSpacing(spacings[step]!));
   $effect(() => {
+    // Picking a style can reset the reader layout, so read the settings again.
+    void look.style;
     let active = true;
     void readLocalSettings().then((value) => { if (active) { local = value; localLoading = false; } }).catch(() => { if (active) failed = true; });
     void readTypography().then((value) => { if (active) { size = value.size; spacing = spacings.indexOf(value.lineHeight); loading = false; } });
@@ -116,6 +123,10 @@
 
 <div class="settings">
   <h1>{strings.settings_title}</h1>
+  <section>
+    <h2>{strings.settings_group_appearance}</h2>
+    <button type="button" class="row" onclick={() => router.open(STUDIO_PATH)}><span>{strings.settings_theme}</span><span>{styleLabel(styleName(look.style))}</span></button>
+  </section>
   <section>
     <h2>{strings.settings_text_spacing}</h2>
     {#if failed}<p role="alert">{strings.web_settings_save_failed}</p>{/if}
@@ -230,6 +241,8 @@
   button { touch-action: manipulation; min-width: 44px; min-height: 44px; border: 0; border-radius: var(--kl-radius-badge); background: transparent; color: var(--kl-accent); font: inherit; }
   button[aria-pressed='true'] { background: var(--kl-pill-active-bg); color: var(--kl-pill-active-text); }
   button:disabled { opacity: .45; }
+  .row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 0; text-align: start; color: var(--kl-on-surface); }
+  .row span + span { color: var(--kl-on-surface-variant); }
   fieldset { border: 0; padding: 12px 0 0; margin: 0; }
   p { color: var(--kl-on-surface); }
 </style>

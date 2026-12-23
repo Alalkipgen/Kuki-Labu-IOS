@@ -89,5 +89,6 @@ function declarations(style: UiStyle): string {
 // The plain :root rule is Android's default style, for a missing or unknown stored name.
 export function themeCss(): string {
   return [`:root{${declarations('LIQUID_GLASS')}}`,
-    ...UI_STYLES.map((style) => `:root[data-style="${style}"]{${declarations(style)}}`)].join('\n');
+    // data-preview draws the same style on one element: a card on the Theme screen.
+    ...UI_STYLES.map((style) => `:root[data-style="${style}"],[data-preview="${style}"]{${declarations(style)}}`)].join('\n');
 }

@@ -35,7 +35,8 @@ class Router {
 
   #show(): void {
     this.route = parseRoute(location.pathname, location.search);
-    if (this.route.screen !== 'reader') this.tab = this.route.screen;
+    if (this.route.screen === 'studio') this.tab = 'settings';
+    else if (this.route.screen !== 'reader') this.tab = this.route.screen;
   }
 }
 

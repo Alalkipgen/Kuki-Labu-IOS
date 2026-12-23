@@ -3,8 +3,11 @@ export const TABS = ['library', 'search', 'saved', 'settings'] as const;
 export type Tab = (typeof TABS)[number];
 export const TAB_PATHS: Readonly<Record<Tab, string>> = { library: '/', search: '/search', saved: '/saved', settings: '/settings' };
 
+export const STUDIO_PATH = '/settings/ui-style-studio';
+
 export type Route =
   | { screen: Tab }
+  | { screen: 'studio' }
   | { screen: 'reader'; bookId: string; number: number; setlist: number | null };
 
 const READER = /^\/reader\/([a-z0-9_-]+)\/([1-9]\d{0,4})\/?$/i;
@@ -16,6 +19,7 @@ export function parseRoute(pathname: string, search = ''): Route {
     return { screen: 'reader', bookId: reader[1]!, number: Number(reader[2]),
       setlist: positive(new URLSearchParams(search).get('setlist')) };
   }
+  if (pathname === STUDIO_PATH || pathname === `${STUDIO_PATH}/`) return { screen: 'studio' };
   const tab = TABS.find((name) => name !== 'library' && (pathname === TAB_PATHS[name] || pathname.startsWith(`${TAB_PATHS[name]}/`)));
   return { screen: tab ?? 'library' };
 }

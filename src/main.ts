@@ -16,7 +16,9 @@ import { readRecentSearches, writeRecentSearches } from './data/recentSearches.t
 import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readCardChoice, writeCardChoice, readShowChords, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
-import { readLook } from './data/lookSettings.ts';
+import { pickStyle, readLook, undoPick } from './data/lookSettings.ts';
+import type { PickUndo, StyleName } from './models/uiStyles.ts';
+import { look } from './state/look.svelte.ts';
 import { applyLook } from './platform/look.ts';
 import { createHymnUpdateFlow } from './data/hymnUpdateFlow.ts';
 import { storageEstimate } from './platform/storageEstimate.ts';
@@ -162,7 +164,15 @@ async function drawStoredLook(): Promise<void> {
   const { style, theme } = await readLook(await userDb());
   applyLook(style, theme);
   applyThemeColour();
+  look.style = style;
+  look.theme = theme;
 }
+const pickLook = async (style: StyleName) => {
+  const undo = await pickStyle(await userDb(), style);
+  await drawStoredLook();
+  return undo;
+};
+const undoLook = async (undo: PickUndo) => { await undoPick(await userDb(), undo); await drawStoredLook(); };
 
 applyThemeColour();
 app.mode = mode;
@@ -170,7 +180,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
+mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
 void drawStoredLook().catch(() => {});
 void userDb().then((db) => setlists.connect({

@@ -11,7 +11,7 @@ describe('theme CSS', () => {
   it('has a default rule and one rule per Android style', () => {
     expect(rules).toHaveLength(UI_STYLES.length + 1);
     expect(rules[0]!.startsWith(':root{')).toBe(true);
-    UI_STYLES.forEach((style, i) => expect(rules[i + 1]!.startsWith(`:root[data-style="${style}"]{`)).toBe(true));
+    UI_STYLES.forEach((style, i) => expect(rules[i + 1]!.startsWith(`:root[data-style="${style}"],[data-preview="${style}"]{`)).toBe(true));
   });
 
   it('takes colours and sizes from the tokens, as rgba() without color-mix()', () => {

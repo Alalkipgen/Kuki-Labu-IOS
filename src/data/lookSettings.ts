@@ -1,11 +1,46 @@
 // Stored look: Android's `ui_style` and `theme` names, unparsed, so restores keep unknown values.
+import { hasCustomizations, keptAcrossPresets, parseOverrides, serializeOverrides } from '../domain/uiVariants.ts';
+import { styleName, type PickUndo, type StyleName } from '../models/uiStyles.ts';
 import { transact } from './db.ts';
+
+const text = (value: unknown) => typeof value === 'string' ? value : null;
 
 export async function readLook(db: IDBDatabase): Promise<{ style: string | null; theme: string | null }> {
   const requests = await transact(db, 'settings', 'readonly', (tx) => {
     const store = tx.objectStore('settings');
     return { style: store.get('ui_style'), theme: store.get('theme') };
   });
-  const text = (value: unknown) => typeof value === 'string' ? value : null;
   return { style: text(requests.style.result), theme: text(requests.theme.result) };
+}
+
+// Android's selectPresetStyle, then DYNAMIC → SYSTEM, in one transaction. A new style resets the
+// customizations that do not carry across styles; only then is there something to undo.
+export async function pickStyle(db: IDBDatabase, chosen: StyleName): Promise<PickUndo | null> {
+  let undo: PickUndo | null = null;
+  await transact(db, 'settings', 'readwrite', (tx) => {
+    const store = tx.objectStore('settings');
+    const style = store.get('ui_style'), theme = store.get('theme'), overrides = store.get('ui_variant_overrides');
+    overrides.onsuccess = () => {
+      const current = text(style.result), saved = text(overrides.result);
+      const wasDynamic = theme.result === 'DYNAMIC';
+      if (wasDynamic) store.put('SYSTEM', 'theme');
+      if (styleName(current) === chosen) return;
+      const before = parseOverrides(saved), kept = keptAcrossPresets(before);
+      if (serializeOverrides(kept) !== serializeOverrides(before)) undo = { style: current, overrides: saved, wasDynamic };
+      store.put(chosen, 'ui_style');
+      if (hasCustomizations(kept)) store.put(serializeOverrides(kept), 'ui_variant_overrides');
+      else store.delete('ui_variant_overrides');
+    };
+  });
+  return undo;
+}
+
+export async function undoPick(db: IDBDatabase, undo: PickUndo): Promise<void> {
+  await transact(db, 'settings', 'readwrite', (tx) => {
+    const store = tx.objectStore('settings');
+    for (const [key, value] of [['ui_style', undo.style], ['ui_variant_overrides', undo.overrides]] as const) {
+      if (value === null) store.delete(key); else store.put(value, key);
+    }
+    if (undo.wasDynamic) store.put('DYNAMIC', 'theme');
+  });
 }

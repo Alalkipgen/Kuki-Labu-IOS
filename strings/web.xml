@@ -61,4 +61,45 @@
     <!-- Lyric card: Safari cannot share files here, or drawing failed. -->
     <string name="web_card_hold_to_save">Touch and hold the image to save it.</string>
     <string name="web_card_failed">Couldn\'t make the image.</string>
+    <!-- Theme cards: Android's UiStyle labels and subtitles (SettingsStore.kt). -->
+    <string name="web_style_liquid_glass">Liquid Glass</string>
+    <string name="web_style_liquid_glass_subtitle">Ice-blue frosted glass</string>
+    <string name="web_style_m3_expressive">Material 3 Expressive</string>
+    <string name="web_style_m3_expressive_subtitle">Android 16 ocean teal</string>
+    <string name="web_style_linear_dark">Linear Dark</string>
+    <string name="web_style_linear_dark_subtitle">Obsidian + indigo</string>
+    <string name="web_style_nothing_swiss">Nothing Swiss</string>
+    <string name="web_style_nothing_swiss_subtitle">Mono + signal red</string>
+    <string name="web_style_bento_vibrant">Bento Vibrant</string>
+    <string name="web_style_bento_vibrant_subtitle">Coral-violet gradient</string>
+    <string name="web_style_spatial_glass">Spatial Dark Glass</string>
+    <string name="web_style_spatial_glass_subtitle">Cosmic navy + cyan</string>
+    <string name="web_style_soft_clay">Soft Tactile</string>
+    <string name="web_style_soft_clay_subtitle">Cloud pillowy 3D</string>
+    <string name="web_style_neo_brutal">Neo-Brutal Pop</string>
+    <string name="web_style_neo_brutal_subtitle">Bold borders + pop</string>
+    <string name="web_style_nordic_zen">Nordic Zen</string>
+    <string name="web_style_nordic_zen_subtitle">Warm sand + terracotta</string>
+    <string name="web_style_amoled_mint">AMOLED Cyber-Mint</string>
+    <string name="web_style_amoled_mint_subtitle">Pure black + mint</string>
+    <string name="web_style_minimal_mono">Minimalist Monochrome</string>
+    <string name="web_style_minimal_mono_subtitle">Crisp white + obsidian</string>
+    <string name="web_style_spotify_teal">Spotify Pro Teal</string>
+    <string name="web_style_spotify_teal_subtitle">Graphite + ocean teal</string>
+    <string name="web_style_ios_aura_pastel">iOS Aura Pastel</string>
+    <string name="web_style_ios_aura_pastel_subtitle">Lavender-peach soft pills</string>
+    <string name="web_style_sakura_blush">Sakura Blush Glass</string>
+    <string name="web_style_sakura_blush_subtitle">Cherry-blossom rose glass</string>
+    <string name="web_style_forest_botanical">Forest Botanical</string>
+    <string name="web_style_forest_botanical_subtitle">Deep pine + cream gold</string>
+    <string name="web_style_royal_gold_velvet">Royal Gold Velvet</string>
+    <string name="web_style_royal_gold_velvet_subtitle">Plum velvet + champagne gold</string>
+    <string name="web_style_sunset_ember">Sunset Ember Dark</string>
+    <string name="web_style_sunset_ember_subtitle">Espresso + amber aurora</string>
+    <string name="web_style_kindle_eink">Kindle E-Ink Paper</string>
+    <string name="web_style_kindle_eink_subtitle">Matte sepia book paper</string>
+    <string name="web_style_cyberpunk_synth">Cyberpunk Synthwave</string>
+    <string name="web_style_cyberpunk_synth_subtitle">Ultraviolet + neon rim</string>
+    <string name="web_style_retro_y2k">Retro Arcade Y2K</string>
+    <string name="web_style_retro_y2k_subtitle">Chrome bevel + cobalt lime</string>
 </resources>
