@@ -123,3 +123,19 @@ export async function writeLocalReaderSetting(db: IDBDatabase, key: 'duration' |
     }
   });
 }
+
+export async function readCardChoice(db: IDBDatabase): Promise<{ style: string | null; aspect: string | null }> {
+  const requests = await transact(db, 'settings', 'readonly', (tx) => {
+    const store = tx.objectStore('settings');
+    return { style: store.get('lyric_card_style'), aspect: store.get('lyric_card_aspect') };
+  });
+  const text = (value: unknown) => typeof value === 'string' ? value : null;
+  return { style: text(requests.style.result), aspect: text(requests.aspect.result) };
+}
+
+export async function writeCardChoice(db: IDBDatabase, style: string, aspect: string): Promise<void> {
+  await transact(db, 'settings', 'readwrite', (tx) => {
+    const store = tx.objectStore('settings');
+    store.put(style, 'lyric_card_style'); store.put(aspect, 'lyric_card_aspect');
+  });
+}

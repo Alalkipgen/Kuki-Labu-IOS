@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
-import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
+import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, readCardChoice, writeCardChoice, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
 
 describe('reader chorus setting', () => {
   it('defaults to full and reads an explicit boolean from user storage', async () => {
@@ -84,4 +84,16 @@ it('persists local defaults and preserves other variant overrides', async () => 
   await writeLocalReaderSetting(db, 'layout', 'INVALID');
   expect(await readReaderLayout(db)).toBe('CENTERED');
   db.close();
+});
+
+describe('lyric card choice', () => {
+  it('keeps the colour and size under Android\'s keys and ignores non-text values', async () => {
+    const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
+    expect(await readCardChoice(db)).toEqual({ style: null, aspect: null });
+    await writeCardChoice(db, 'PARCHMENT', 'STORY');
+    expect(await readCardChoice(db)).toEqual({ style: 'PARCHMENT', aspect: 'STORY' });
+    await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(3, 'lyric_card_style'));
+    expect(await readCardChoice(db)).toEqual({ style: null, aspect: 'STORY' });
+    db.close();
+  });
 });

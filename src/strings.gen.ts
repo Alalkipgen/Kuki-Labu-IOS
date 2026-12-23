@@ -513,6 +513,8 @@ export const strings = {
   "web_backup_reminder_body": "Save a backup to protect your saved data.",
   "web_backup_reminder_enabled": "Remind me to back up",
   "web_backup_reminder_title": "Back up your changes",
+  "web_card_failed": "Couldn't make the image.",
+  "web_card_hold_to_save": "Touch and hold the image to save it.",
   "web_collection_empty": "No hymns in this collection yet.",
   "web_history_remove": "Remove %1$s from history",
   "web_hymn_check": "Check for updates",

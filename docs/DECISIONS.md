@@ -593,3 +593,9 @@ cites a decision only after naming the feature.
   starts with Inter and falls back to the system font until fonts ship; canvas letter
   spacing is skipped before Safari 18. Android at the pin exports no `card-layout.json`,
   so its JVM layout tests are ported to Vitest instead of vector parity.
+
+- **Lyric card sheet (W-121, 2026-12-23).** As Android: the reader's ⋮ sheet opens a
+  "Lyric card" sheet (colour, verse or chorus, size, Share image); colour and size persist
+  under `lyric_card_style`/`lyric_card_aspect`. The PNG is drawn before the tap because
+  iOS only shares files inside a user activation, and the preview is that `<img>`, so touch
+  and hold saves it. When `navigator.canShare` rejects files, Share downloads it instead.

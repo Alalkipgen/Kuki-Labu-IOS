@@ -23,6 +23,8 @@
   import type { EntryKey } from '../../models/hymn.ts';
   import { forHymn, type Hymn } from '../../domain/chordPro.ts';
   import ChordEditor from '../components/ChordEditor.svelte';
+  import LyricCardSheet from '../share/LyricCardSheet.svelte';
+  import { sections as shareSections } from '../../domain/shareText.ts';
   import { display as chordName } from '../../domain/chordPalette.ts';
   import LyricLine from '../components/LyricLine.svelte';
   import Icon from '../components/Icon.svelte';
@@ -81,6 +83,7 @@
   let askReplace = $state(false);
   let chordNotice = $state.raw<{ text: string; alert?: boolean; undo?: () => void } | null>(null);
   let more = $state(false);
+  let card = $state(false);
   const bookChords = $derived(entry !== null && forHymn(entry.text.verses, entry.text.chords, entry.text.chorus, entry.text.chorusChords) !== null);
   function editChords(replace = false): void {
     if (!entry) return;
@@ -201,7 +204,7 @@
   $effect(() => {
     const key = { bookId, number };
     let active = true;
-    status = 'loading'; entry = null; expanded = []; editing = null; askReplace = false; chordNotice = null; more = false;
+    status = 'loading'; entry = null; expanded = []; editing = null; askReplace = false; chordNotice = null; more = false; card = false;
     void Promise.all([adapter.readEntry(key), adapter.readFullChorus(), adapter.readSolfaSetting(), adapter.readTypography(), adapter.readBackground(), adapter.readLayout(), adapter.readChords(key)]).then(([value, full, solfa, format, background, storedLayout, own]) => {
       if (!active) return;
       fullChorus = full; showSolfa = solfa; chordSource = own; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); adapter.onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed'; if (value) historyState.record(key);
@@ -304,11 +307,16 @@
   {#if more}
     <Sheet title={strings.reader_more_options} closeLabel={strings.jump_close} onclose={() => (more = false)}>
       <div class="ask">
+        <button type="button" onclick={() => { more = false; card = true; }}>{strings.reader_lyric_card}</button>
         {#if chords}<button type="button" onclick={shareChords}>{strings.reader_share_chords}</button>{/if}
         <!-- Any file, as on Android: a .cho picker filter greys files out on iOS. -->
         <label class="pick-file">{strings.reader_import_chords}<input type="file" onchange={(event) => void importChords(event.currentTarget)} /></label>
       </div>
     </Sheet>
+  {/if}
+  {#if card}
+    <LyricCardSheet number={entry.number} title={view.title} bookTitle={book?.title ?? null} solfa={view.solfa}
+      sections={shareSections(entry)} {adapter} onclose={() => (card = false)} />
   {/if}
   {#if askReplace}
     <Sheet title={strings.chords_out_of_date_title} closeLabel={strings.jump_cancel} onclose={() => (askReplace = false)}>
