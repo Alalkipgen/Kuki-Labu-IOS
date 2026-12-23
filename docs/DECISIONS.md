@@ -442,3 +442,7 @@ cites a decision only after naming the feature.
 - **Reader badge contrast model (W-94, 2026-12-23).** The reader's badge color helper
   mirrors Android's accent-over-page tint and 4.5:1 ink fallback. Wiring the badge into
   the remaining layouts is separate work.
+
+- **Reader verse badges (W-95, 2026-12-23).** BOOK_PAGE, CENTERED, SPOTIFY_FULL,
+  STAGE_PRO and MANUSCRIPT use Android's contrast-aware, theme-shaped verse badge above
+  each stanza. Split-card badges and other layout details remain separate work.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { readerBadgeColors } from '../../src/models/readerBadge.ts';
+import { readerBackground } from '../../src/models/readerBackground.ts';
+import { readerBadgeColors, readerBadgeForPage } from '../../src/models/readerBadge.ts';
 
 describe('reader verse badge colors', () => {
   it.each([
@@ -11,6 +12,12 @@ describe('reader verse badge colors', () => {
     ['#FFFFFF', '#EEEEEE', '#000000', false, '#FDFDFD', '#000000'],
   ])('composites and checks contrast for %s', (backdrop, accent, text, dark, fill, ink) => {
     expect(readerBadgeColors(backdrop, accent, text, dark)).toEqual({ fill, ink });
+  });
+  it('chooses the tint, Spotify midpoint and layout backdrops', () => {
+    expect(readerBadgeForPage('BOOK_PAGE', null)).toBeNull();
+    expect(readerBadgeForPage('MANUSCRIPT', null)).toEqual({ fill: '#EEDCCA', ink: '#9A3412' });
+    expect(readerBadgeForPage('STAGE_PRO', null)).toEqual({ fill: '#38361D', ink: '#FDE047' });
+    expect(readerBadgeForPage('CENTERED', readerBackground(1))).toEqual({ fill: '#C6DFFA', ink: '#0B50DA' });
   });
   it('rejects translucent or malformed inputs', () => {
     expect(() => readerBadgeColors('#80FFFFFF', '#000000', '#000000', false)).toThrow(RangeError);

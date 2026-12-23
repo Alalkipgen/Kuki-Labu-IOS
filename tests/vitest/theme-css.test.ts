@@ -22,6 +22,17 @@ describe('theme CSS', () => {
     expect(themeCss()).not.toMatch(/color-mix|#[0-9a-f]{8}\b|undefined|NaN/i);
   });
 
+  it('gives all styles verse badge colors and shapes', () => {
+    for (const rule of rules) {
+      expect(rule).toContain('--reader-verse-fill:');
+      expect(rule).toContain('--reader-verse-ink:');
+      expect(rule).toContain('--reader-verse-radius:');
+    }
+    expect(rules[UI_STYLES.indexOf('NOTHING_SWISS') + 1]).toContain('--reader-verse-radius:3px');
+    expect(rules[UI_STYLES.indexOf('NEO_BRUTAL') + 1]).toContain('--reader-verse-radius:5px');
+    expect(rules[UI_STYLES.indexOf('CYBERPUNK_SYNTH') + 1]).toContain('--reader-verse-clip:polygon(');
+  });
+
   it('derives Apple Glow stops from each Android style', () => {
     UI_STYLES.forEach((style, i) => {
       const spec = styleTokens[style].spec, rule = rules[i + 1]!;

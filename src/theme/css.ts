@@ -1,5 +1,6 @@
 // Theme CSS: one rule per Android style, from the generated tokens (docs/DESIGN.md §3). The build
 // serves it as virtual:kl-themes.css; <html data-style> picks a rule.
+import { readerBadgeColors } from '../models/readerBadge.ts';
 import { styleTokens } from './tokens.gen.ts';
 import { cssColor, UI_STYLES, type UiStyle } from './tokens.ts';
 
@@ -58,8 +59,19 @@ const lengths: Record<string, (spec: Spec) => number> = {
 
 function declarations(style: UiStyle): string {
   const spec = styleTokens[style].spec;
+  const badge = readerBadgeColors(spec.canvasBg, spec.colors.primary, spec.colors.onSurface, spec.isDark);
+  const cut = spec.surfaceKind === 'CYBER_CUT';
+  const radius = cut ? 0 : spec.surfaceKind === 'SWISS_GRID' ? 3 : spec.surfaceKind === 'BRUTAL' ? 5 : 9999;
   return [
     `color-scheme:${spec.isDark ? 'dark' : 'light'}`,
+    `--reader-verse-fill:${badge.fill}`,
+    `--reader-verse-ink:${badge.ink}`,
+    `--reader-verse-frame:${spec.badgeBorder ? cssColor(spec.badgeBorder) : 'transparent'}`,
+    `--reader-verse-frame-width:${spec.badgeBorder ? 1 : 0}px`,
+    `--reader-verse-radius:${radius}px`,
+    `--reader-verse-font:${spec.badgeMonospace ? 'monospace' : 'inherit'}`,
+    `--reader-verse-clip:${cut ? 'polygon(5px 0,calc(100% - 5px) 0,100% 5px,100% calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,0 calc(100% - 5px),0 5px)' : 'none'}`,
+    `--reader-verse-inner-cut:${spec.badgeBorder ? 4.414214 : 5}px`,
     `--kl-page-base:${cssColor(spec.canvasBg)}`,
     `--kl-apple-glow-top:rgba(${[3, 5, 7].map((i) => parseInt(spec.colors.primary.slice(i, i + 2), 16)).join(', ')}, ${spec.isDark ? 0.22 : 0.14})`,
     `--kl-apple-glow-bottom:rgba(168, 85, 247, ${spec.isDark ? 0.18 : 0.1})`,
