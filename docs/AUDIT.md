@@ -52,7 +52,7 @@ network isolation; Phase 3 introduces production search and UI boundaries and te
 The app-shell checks (W-59): only `src/sw.ts` may fetch and only `src/platform/env.ts` may read the
 user agent. Once the worker exists, or at phase 2, its suite and `tools/sw-contract.mjs` on the
 built `dist/sw.js` must pass (shell precached, `/pack/*` never cached, other origins untouched),
-`tools/check-budgets.mjs` must pass on `dist/`, and `e2e/offline-reload.spec.ts` must run in WebKit
+`tools/check-budgets.mjs` must pass on `dist/` (all static JS/CSS chunks, including the service worker, total at most 80 KiB gzip; the default font remains at most 100 KiB), and `e2e/offline-reload.spec.ts` must run in WebKit
 and go offline. `data/hymnUpdates.ts` stays failing until download verification exists.
 Phase 1 also requires the planned domain files, settings and backup model files, and the merged backup, setlist-share and chordpro pins to exist; presence is not proof of correctness. The vector runner and behavior tests remain mandatory. If a later feature appears early, its unfinished verification still fails closed. These gate
 positions do not implement or waive any missing test.

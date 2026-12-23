@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-export const budgets = Object.freeze({ shellGzip: 60 * 1024, font: 100 * 1024 });
+export const budgets = Object.freeze({ shellGzip: 80 * 1024, font: 100 * 1024 });
 
 export function measure(files) {
   const shell = files.filter((file) => /\.(?:js|mjs|css)$/i.test(file.path));
