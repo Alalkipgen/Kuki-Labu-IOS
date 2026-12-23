@@ -17,7 +17,10 @@
   const addLabel = () => formatString('chords_add_to', collection?.name ?? '');
   const missingLabel = (bookId: string, number: number) => formatString('reader_not_found', bookId, number);
   const removeLabel = () => formatString('collection_remove_entry', collection?.name ?? '');
-  const undoLabel = () => saved.undoValue?.kind === 'favourite' ? strings.favourites_removed : saved.undoValue?.kind === 'item' ? formatString('collection_removed_entry', collection?.name ?? '') : saved.undoValue?.kind === 'collection' ? formatString('collection_deleted', saved.undoValue.collection.name) : '';
+  const undoLabel = () => {
+    const undo = saved.undoValue;
+    return undo?.kind === 'favourite' ? strings.favourites_removed : undo?.kind === 'item' ? formatString('collection_removed_entry', saved.rows.collections.find((item) => item.id === undo.item.collectionId)?.name ?? '') : undo?.kind === 'collection' ? formatString('collection_deleted', undo.collection.name) : '';
+  };
   async function create(): Promise<void> {
     const id = await saved.create(name);
     if (id != null) { selected = id; name = ''; taken = false; }

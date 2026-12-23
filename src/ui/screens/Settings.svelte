@@ -26,10 +26,10 @@
   let typed = $state('');
   let visibility = $state<ReaderVisibility>({ show_solfa: true, repeat_chorus_full: true, keep_screen_on: true, setlist_auto_advance: false });
   let visibilityLoading = $state(true), visibilityBusy = $state(false);
-  const switches: { key: ReaderVisibilityKey; label: string }[] = [
+  const switches: { key: ReaderVisibilityKey; label: string }[] = $derived([
     ...(canKeepScreenOn ? [{ key: 'keep_screen_on' as const, label: strings.settings_keep_screen_on }] : []),
     { key: 'show_solfa', label: strings.settings_show_solfa }, { key: 'repeat_chorus_full', label: strings.settings_full_chorus },
-  ];
+  ]);
   const typedSize = $derived(parseTextSize(typed, 10, 40));
   const sizeLabel = () => formatString('settings_text_size_value', size);
   const customLabel = () => formatString('settings_custom_size_label', 10, 40);
@@ -126,7 +126,7 @@
 </div>
 
 <style>
-  .settings { padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) 88px calc(env(safe-area-inset-left) + 16px); }
+  .settings { padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 16px); }
   h1 { margin: 0 0 20px; font-size: 28px; }
   h2 { font-size: 18px; }
   section { padding: 16px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--kl-card-bg); }

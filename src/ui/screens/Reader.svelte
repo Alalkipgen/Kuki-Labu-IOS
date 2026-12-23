@@ -68,6 +68,7 @@
   const next = $derived(list && run.current ? run.next : ordinary[1] === null ? null : { bookId, number: ordinary[1] });
   const adjacent = $derived([prev?.number ?? null, next?.number ?? null]);
   let autoContinue = $state(false);
+  $effect(() => { if (setlistId === null) autoContinue = false; });
   const runLabel = () => list ? formatString('reader_setlist_position', list.name, run.position + 1, run.total) : '';
   const verseLabel = (n: number) => formatString('reader_verse', n);
   const loadError = () => formatString('reader_load_failed', `${bookId} ${number}`);
@@ -75,7 +76,7 @@
   const prevLabel = () => list ? strings.reader_prev : adjacent[0] === null ? strings.reader_prev : formatString('reader_prev_number', adjacent[0]);
   const nextLabel = () => list ? strings.reader_setlist_next : adjacent[1] === null ? strings.reader_next : formatString('reader_next_number', adjacent[1]);
   function open(nextBook: string, nextNumber: number): void {
-    pad = false;
+    pad = false; autoContinue = false;
     router.open(`/reader/${nextBook}/${nextNumber}`);
   }
 
@@ -102,7 +103,7 @@
   }
   function pointerDown(event: PointerEvent): void {
     if (focus) focusWake++;
-    if (!event.isPrimary || event.button !== 0 || !(event.target instanceof Element) || event.target.closest('button, a, input, select, textarea, dialog')) return;
+    if (event.clientX < 20 || !event.isPrimary || event.button !== 0 || !(event.target instanceof Element) || event.target.closest('button, a, input, select, textarea, dialog')) return;
     pointerId = event.pointerId;
     gesture = startSwipe(event.clientX, event.clientY, event.timeStamp);
   }
@@ -112,7 +113,7 @@
     const wasPending = gesture.axis === 'pending';
     gesture = moveSwipe(gesture, event.clientX, event.clientY, event.timeStamp, width, adjacent[0] !== null, adjacent[1] !== null);
     if (gesture.axis === 'horizontal') {
-      if (wasPending) (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+      if (wasPending) { try { (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId); } catch { /* Pointer may no longer be active. */ } }
       if (event.cancelable) event.preventDefault();
       swipeOffset = gesture.offset;
     }
@@ -146,7 +147,7 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class={['page', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={pointerDown} onpointermove={pointerMove} onpointerup={(event) => pointerEnd(event)} onpointercancel={(event) => pointerEnd(event, true)} ondblclick={toggleFocus} style:transform={swipeOffset ? `translateX(${swipeOffset}px)` : undefined} style:--reader-bottom={saved.undoValue ? '240px' : '190px'} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={pointerDown} onpointermove={pointerMove} onpointerup={(event) => pointerEnd(event)} onpointercancel={(event) => pointerEnd(event, true)} ondblclick={toggleFocus} style:transform={swipeOffset ? `translateX(${swipeOffset}px)` : undefined} style:--reader-bottom={saved.undoValue?.kind === 'favourite' ? '240px' : '190px'} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>

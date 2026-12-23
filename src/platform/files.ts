@@ -2,7 +2,9 @@
 export async function shareSetlist(text: string): Promise<void> {
   const file = new File([text], 'setlist.json', { type: 'application/json' });
   if (navigator.canShare?.({ files: [file] }) && navigator.share) {
-    await navigator.share({ files: [file] }); return;
+    try { await navigator.share({ files: [file] }); }
+    catch (error) { if (!(error instanceof DOMException && error.name === 'AbortError')) throw error; }
+    return;
   }
   const url = URL.createObjectURL(file);
   try {

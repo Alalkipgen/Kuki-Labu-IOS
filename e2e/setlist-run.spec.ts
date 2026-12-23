@@ -38,8 +38,13 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await page.getByRole('button', { name: strings.reader_autoscroll_resume_play }).click();
     await expect(page).toHaveURL(`/reader/${b.bookId}/${b.number}?setlist=10`, { timeout: 30000 });
     await expect(page.getByRole('button', { name: strings.reader_autoscroll_pause })).toBeVisible();
-    await page.getByRole('button', { name: strings.reader_autoscroll_stop }).click();
-    await page.getByRole('button', { name: strings.reader_setlist_exit }).click();
-    await expect(page).toHaveURL('/saved');
+    // Leaving an auto-advanced setlist via NumberPad must not restart scrolling.
+    await page.getByRole('button', { name: formatString('reader_number_go_to', b.number) }).click();
+    const pad = page.getByRole('group', { name: strings.jump_number_title });
+    for (const digit of String(b.number)) await pad.getByRole('button', { name: digit, exact: true }).click();
+    await pad.getByRole('button', { name: strings.jump_open }).click();
+    await expect(page).toHaveURL(`/reader/${b.bookId}/${b.number}`);
+    await expect(page.getByRole('button', { name: strings.reader_autoscroll_play })).toBeVisible();
+    await expect(page.getByRole('button', { name: strings.reader_autoscroll_pause })).toHaveCount(0);
   });
 }

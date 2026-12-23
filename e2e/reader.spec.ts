@@ -958,6 +958,22 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await page.mouse.up();
     await expect(page).toHaveURL(`/reader/${start.bookId}/${start.number}`);
     await expect(page.locator('article.page > header h1')).toHaveText(display(songs.get(start.songId)!.title));
+    // An iOS edge swipe is reserved for system navigation.
+    await page.getByRole('button', { name: formatString('reader_next_number', next.number) }).click();
+    await expect(page).toHaveURL(`/reader/${next.bookId}/${next.number}`);
+    await page.mouse.move(10, y); await page.mouse.down();
+    await page.mouse.move(box.x + box.width * .75, y, { steps: 8 }); await page.mouse.up();
+    await expect(page).toHaveURL(`/reader/${next.bookId}/${next.number}`);
+    // Pointer capture may throw if the pointer has already gone away.
+    const pageErrors: string[] = []; page.on('pageerror', (error) => pageErrors.push(error.message));
+    await page.evaluate(() => { Element.prototype.setPointerCapture = () => { throw new DOMException('inactive', 'NotFoundError'); }; });
+    const target = page.locator('article.page');
+    const pointer = { pointerId: 23, isPrimary: true, button: 0, clientY: y };
+    await target.dispatchEvent('pointerdown', { ...pointer, clientX: box.x + box.width * .2 });
+    await target.dispatchEvent('pointermove', { ...pointer, clientX: box.x + box.width * .75 });
+    await target.dispatchEvent('pointerup', { ...pointer, clientX: box.x + box.width * .75 });
+    await expect(page).toHaveURL(`/reader/${start.bookId}/${start.number}`);
+    expect(pageErrors).toEqual([]);
     // No previous entry: resistance cannot turn past the beginning.
     await page.mouse.move(box.x + box.width * .2, y);
     await page.mouse.down();
