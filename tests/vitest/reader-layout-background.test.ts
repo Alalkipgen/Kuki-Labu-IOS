@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readerBackground, readerTintCardFill } from '../../src/models/readerBackground.ts';
-import { readerLayoutBackground } from '../../src/models/readerLayoutBackground.ts';
+import { readerChorusFrame, readerLayoutBackground } from '../../src/models/readerLayoutBackground.ts';
 
 describe('reader layout background', () => {
   it('uses the Spotify page colors only for that layout', () => {
@@ -36,5 +36,11 @@ describe('reader layout background', () => {
   it('composites split-card fill from the selected tint and ink', () => {
     expect(readerTintCardFill(readerBackground(1)!)).toBe('rgb(211, 229, 241)');
     expect(readerTintCardFill(readerBackground(5)!)).toBe('rgb(29, 37, 55)');
+  });
+  it('chooses the non-default chorus frame and respects tints', () => {
+    expect(readerChorusFrame('BOOK_PAGE', null)).toBeNull();
+    expect(readerChorusFrame('STAGE_PRO', null)).toEqual({ color: 'rgba(253, 224, 71, 0.4)' });
+    expect(readerChorusFrame('MANUSCRIPT', null)).toEqual({ color: 'rgba(154, 52, 18, 0.4)' });
+    expect(readerChorusFrame('STAGE_PRO', readerBackground(1))).toEqual({ color: 'transparent', width: '0px' });
   });
 });
