@@ -19,6 +19,11 @@ export async function readShowSolfa(db: IDBDatabase): Promise<boolean> {
   return typeof value === 'boolean' ? value : DEFAULT_SETTINGS.show_solfa;
 }
 
+export async function readShowChords(db: IDBDatabase): Promise<boolean> {
+  const value = (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('show_chords'))).result;
+  return typeof value === 'boolean' ? value : DEFAULT_SETTINGS.show_chords;
+}
+
 export async function readReaderTypography(db: IDBDatabase): Promise<ReaderTypography> {
   const requests = await transact(db, 'settings', 'readonly', (tx) => {
     const store = tx.objectStore('settings');
@@ -55,11 +60,11 @@ export async function writeReaderLineSpacing(db: IDBDatabase, step: number): Pro
 }
 
 export async function readReaderVisibility(db: IDBDatabase): Promise<ReaderVisibility> {
-  const [show_solfa, repeat_chorus_full, keep_screen_on, advance] = await Promise.all([
-    readShowSolfa(db), readRepeatChorusFull(db), readKeepScreenOn(db),
+  const [show_solfa, show_chords, repeat_chorus_full, keep_screen_on, advance] = await Promise.all([
+    readShowSolfa(db), readShowChords(db), readRepeatChorusFull(db), readKeepScreenOn(db),
     transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('setlist_auto_advance')),
   ]);
-  return { show_solfa, repeat_chorus_full, keep_screen_on, setlist_auto_advance: typeof advance.result === 'boolean' ? advance.result : DEFAULT_SETTINGS.setlist_auto_advance };
+  return { show_solfa, show_chords, repeat_chorus_full, keep_screen_on, setlist_auto_advance: typeof advance.result === 'boolean' ? advance.result : DEFAULT_SETTINGS.setlist_auto_advance };
 }
 
 export async function writeReaderVisibility(db: IDBDatabase, key: ReaderVisibilityKey, value: boolean): Promise<void> {

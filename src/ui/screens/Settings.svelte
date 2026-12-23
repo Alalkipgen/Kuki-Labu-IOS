@@ -78,11 +78,12 @@
   const spacings = [1.3, 1.5, 1.8];
   let size = $state(16), spacing = $state(1), busy = $state(false), loading = $state(true), failed = $state(false);
   let typed = $state('');
-  let visibility = $state<ReaderVisibility>({ show_solfa: true, repeat_chorus_full: true, keep_screen_on: true, setlist_auto_advance: false });
+  let visibility = $state<ReaderVisibility>({ show_solfa: true, show_chords: true, repeat_chorus_full: true, keep_screen_on: true, setlist_auto_advance: false });
   let visibilityLoading = $state(true), visibilityBusy = $state(false);
   const switches: { key: ReaderVisibilityKey; label: string }[] = $derived([
     ...(canKeepScreenOn ? [{ key: 'keep_screen_on' as const, label: strings.settings_keep_screen_on }] : []),
-    { key: 'show_solfa', label: strings.settings_show_solfa }, { key: 'repeat_chorus_full', label: strings.settings_full_chorus },
+    { key: 'show_solfa', label: strings.settings_show_solfa }, { key: 'show_chords', label: strings.settings_show_chords },
+    { key: 'repeat_chorus_full', label: strings.settings_full_chorus },
   ]);
   const typedSize = $derived(parseTextSize(typed, 10, 40));
   const sizeLabel = () => formatString('settings_text_size_value', size);

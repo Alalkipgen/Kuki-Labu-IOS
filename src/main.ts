@@ -13,7 +13,7 @@ import { readSetlists, createSetlist, renameSetlist, deleteSetlist, addSetlistEn
 import { readHistory, recordHistory, clearHistory, restoreHistory, removeHistory } from './data/history.ts';
 import { addFavourite, addToCollection, createCollection, deleteCollection, readSaved, removeFavourite, removeFromCollection, renameCollection, undoSaved } from './data/favourites.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
-import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
+import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowChords, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
 import { createHymnUpdateFlow } from './data/hymnUpdateFlow.ts';
@@ -21,6 +21,7 @@ import { storageEstimate } from './platform/storageEstimate.ts';
 import type { EntryKey } from './models/hymn.ts';
 import type { ReaderLocalKey } from './models/readerLocalSettings.ts';
 import type { ReaderVisibilityKey } from './models/readerVisibility.ts';
+import { readUserChords } from './data/userChords.ts';
 import { readFileText, shareFile, shareSetlist } from './platform/files.ts';
 import { copyText } from './platform/clipboard.ts';
 import { detectBrowser, detectDisplayMode, supportsHomeScreenWakeLock } from './platform/env.ts';
@@ -49,6 +50,13 @@ const readFullChorus = async () => {
 const readSolfaSetting = async () => {
   try { return await readShowSolfa(await userDb()); }
   catch { return DEFAULT_SETTINGS.show_solfa; }
+};
+const readChords = async (key: EntryKey) => {
+  try {
+    const db = await userDb();
+    const [show, sheet] = await Promise.all([readShowChords(db), readUserChords(db, key)]);
+    return { show, sheet };
+  } catch { return { show: DEFAULT_SETTINGS.show_chords, sheet: null }; }
 };
 const readTypography = async () => {
   try { return await readReaderTypography(await userDb()); }
@@ -140,7 +148,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
+mount(App, { target: document.getElementById('app')!, props: { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
 void userDb().then((db) => setlists.connect({
   read: () => readSetlists(db), create: (name) => createSetlist(db, name, Date.now(), crypto.randomUUID()),

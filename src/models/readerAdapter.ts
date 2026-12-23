@@ -8,6 +8,8 @@ export interface ReaderAdapter {
   readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
   readFullChorus: () => Promise<boolean>;
   readSolfaSetting: () => Promise<boolean>;
+  readChords: (key: EntryKey) => Promise<{ show: boolean; sheet: string | null }>;
+  saveShowChords: (value: boolean) => Promise<void>;
   readTypography: () => Promise<ReaderTypography>;
   readBackground: () => Promise<ReaderBackground | null>;
   readLayout: () => Promise<string>;
