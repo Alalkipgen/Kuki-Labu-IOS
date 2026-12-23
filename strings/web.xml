@@ -37,4 +37,12 @@
     <string name="web_saved_failed">Couldn\'t update saved items on this device.</string>
     <string name="web_collection_empty">No hymns in this collection yet.</string>
     <string name="web_history_remove">Remove %1$s from history</string>
+    <string name="web_setlist_add_short">Add</string>
+    <string name="web_setlist_empty">Choose Add hymns to add entries to this setlist.</string>
+    <string name="web_setlists_empty">Create a setlist to collect hymns in order.</string>
+    <string name="web_setlist_pick">Add hymns</string>
+    <string name="web_setlist_add">Add %1$s</string>
+    <string name="web_setlist_move_up">Move %1$s up</string>
+    <string name="web_setlist_move_down">Move %1$s down</string>
+    <string name="web_setlist_remove">Remove %1$s</string>
 </resources>
