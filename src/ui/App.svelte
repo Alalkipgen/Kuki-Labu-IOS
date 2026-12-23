@@ -6,6 +6,7 @@
   import type { ReaderBackground, ReaderCanvas } from '../models/readerBackground.ts';
   import type { ReaderTypography } from '../models/readingTypography.ts';
   import type { ReaderAdapter } from '../models/readerAdapter.ts';
+  import type { ReaderLocalSettings, ReaderLocalKey } from '../models/readerLocalSettings.ts';
   import type { ReaderVisibility, ReaderVisibilityKey } from '../models/readerVisibility.ts';
   import type { EntryKey, HymnEntry } from '../models/hymn.ts';
   import { app } from '../state/app.svelte.ts';
@@ -22,7 +23,7 @@
   import Reader from './screens/Reader.svelte';
   import Settings from './screens/Settings.svelte';
 
-  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  let { readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
     readBackground: () => Promise<ReaderBackground | null>; readLayout: () => Promise<string>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void>; readVisibility: () => Promise<ReaderVisibility>;
     saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
@@ -55,7 +56,7 @@
             {:else if tab === 'search'}
               <Search />
             {:else if tab === 'settings'}
-              <Settings {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
+              <Settings {readLocalSettings} {saveLocalSetting} {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
             {:else}
               <div class="title"><h1>{titles[tab]}</h1></div>
             {/if}
