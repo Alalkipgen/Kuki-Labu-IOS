@@ -10,6 +10,10 @@ const stage: ReaderBackground = {
   canvas: '#070B12', text: '#F8FAFC', accent: '#FDE047',
   meta: 'rgba(203, 213, 225, 0.8)', chorus: '#111827',
 };
+const manuscript: ReaderBackground = {
+  canvas: '#FAF3E3', text: '#2B2118', accent: '#9A3412',
+  meta: '#6B5A47', chorus: '#F3E7CE',
+};
 export function readerLayoutBackground(layout: string, tint: ReaderBackground | null): ReaderBackground | null {
-  return tint ?? (layout === 'SPOTIFY_FULL' ? spotify : layout === 'STAGE_PRO' ? stage : null);
+  return tint ?? (layout === 'SPOTIFY_FULL' ? spotify : layout === 'STAGE_PRO' ? stage : layout === 'MANUSCRIPT' ? manuscript : null);
 }
