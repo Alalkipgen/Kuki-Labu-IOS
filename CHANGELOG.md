@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Settings: check for hymn updates and see storage used; downloads stay off until release trust is approved.
 - About: show source and privacy links, book credits, and offline licence texts.
 - Backup: optionally remind on this device when changed data has not been backed up for 30 days.
 - Backup: save and restore user data in the Android-compatible file format.
@@ -98,5 +99,3 @@ The version's line in About also names the Android version it matches.
 - Number jump: Android-compatible input parsing is in place; the keypad is not built yet.
 - Backup: v1 uses backup files; Google Drive sync is out of scope.
 - iOS support: minimum version set to iOS 15.4; device testing remains pending.
-
-- Add a manual Hymn updates sheet and origin storage estimate; updates remain unavailable until approved release trust is configured.

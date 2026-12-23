@@ -2,6 +2,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hymnsSchema, openDatabase, transact } from '../../src/data/db.ts';
+import { createHymnUpdateFlow } from '../../src/data/hymnUpdateFlow.ts';
 import { importUpdate, loadCorpus, loadEntry, type Download } from '../../src/data/importer.ts';
 import { search } from '../../src/domain/searchService.ts';
 
@@ -194,5 +195,31 @@ describe('refusals write nothing', () => {
     });
     await expect(importUpdate(db, await download(5), trust, 1)).rejects.toThrow();
     expect(await dump(db)).toEqual(before);
+  });
+});
+
+describe('hymn update flow with the real importer', () => {
+  it('hands the screens the committed corpus, only after an import', async () => {
+    const db = await installed(4);
+    const next = await download(5);
+    const read = async (name: string) =>
+      name === 'manifest.json' ? next.manifest : name === 'manifest.json.sig' ? next.signature : next.pack;
+    const reloads: { version: number; titles: string }[] = [];
+    const flow = createHymnUpdateFlow({ trust, appVersion: 1, db: async () => db, read,
+      installed: async () => (await load(db)).meta,
+      onImported: async () => {
+        const now = await load(db);
+        reloads.push({ version: now.meta.dataVersion, titles: now.records.map(({ index }) => index.summary.title).join() });
+      } });
+    expect((await flow.check()).kind).toBe('available');
+    expect(reloads).toEqual([]);
+    expect((await flow.install()).kind).toBe('imported');
+    expect(reloads).toHaveLength(1);
+    expect(reloads[0].version).toBe(5);
+    expect(reloads[0].titles).toContain('Dolka5');
+    expect(reloads[0].titles).not.toContain('Dolka4');
+    expect((await flow.check()).kind).toBe('upToDate');
+    expect(await flow.install()).toEqual({ kind: 'unavailable' });
+    expect(reloads).toHaveLength(1);
   });
 });

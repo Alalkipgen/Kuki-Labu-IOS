@@ -54,4 +54,8 @@
     <string name="web_about_android_version">Matches Android %1$s</string>
     <string name="web_licence_svelte">Svelte</string>
     <string name="web_licence_fflate">fflate</string>
+    <string name="web_hymn_check">Check for updates</string>
+    <string name="web_hymn_unavailable">Hymn updates are not configured for this build.</string>
+    <string name="web_storage_used">Device storage used by this app: %1$s MiB</string>
+    <string name="web_storage_unknown">Device storage usage is unavailable.</string>
 </resources>

@@ -102,14 +102,13 @@ const applyBackup = async (contents: BackupContents) => {
   return result;
 };
 // Production trust is intentionally not configured until owner approval of the separate release stage.
-const updateFlow = createHymnUpdateFlow({ trust: null, appVersion: 0, db: hymnsDb, installed: async () => {
+const hymnUpdates = createHymnUpdateFlow({ trust: null, appVersion: 0, db: hymnsDb, installed: async () => {
   const loaded = await loadCorpus(await hymnsDb());
   return { dataVersion: loaded?.meta.dataVersion ?? 0, contentHash: loaded?.meta.contentHash ?? null };
-} });
-const hymnUpdates = {
-  check: () => updateFlow.check(),
-  install: async () => { const result = await updateFlow.install(); if (result.kind === 'imported') corpus.load(result.corpus); return result; },
-};
+},
+  // Screens read the in-memory corpus: reload it from the database, or keep the committed copy.
+  onImported: async (committed) => corpus.load(await hymnsDb().then(loadCorpus).catch(() => committed)),
+});
 const readEntry = async (key: EntryKey) => loadEntry(await hymnsDb(), key);
 
 async function boot(): Promise<void> {

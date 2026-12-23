@@ -1,6 +1,7 @@
 <script lang="ts">
   import Sheet from './Sheet.svelte';
   import type { HymnUpdateAdapter } from '../../models/hymnUpdateAdapter.ts';
+  import { installHymns } from '../../state/hymnInstall.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   let { adapter, storageEstimate, onclose }: { adapter: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; onclose: () => void } = $props();
   let usage = $state<number | null>(null), phase = $state('initial'), version = $state(0), busy = $state(false);
@@ -14,7 +15,10 @@
   }
   async function install() {
     if (busy) return; busy = true;
-    try { const result = await adapter.install(); phase = result.kind; }
+    try {
+      const done = await installHymns(adapter, storageEstimate); phase = done.phase;
+      if (done.usage !== undefined) usage = done.usage;
+    }
     catch { phase = 'error'; } finally { busy = false; }
   }
 </script>
