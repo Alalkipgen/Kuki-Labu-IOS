@@ -2,6 +2,7 @@
   // The app frame: the four tabs stay mounted, so each keeps its place; the reader opens over them.
   // A browser tab shows the install guide and an in-app browser the "Open in Safari" screen
   // (docs/DESIGN.md §8). Screens arrive item by item (docs/PLAN.md Phase 3).
+  import type { HymnUpdateAdapter } from '../models/hymnUpdateAdapter.ts';
   import type { AutoScrollSettings } from '../models/autoScroll.ts';
   import type { ReaderBackground, ReaderCanvas } from '../models/readerBackground.ts';
   import type { ReaderTypography } from '../models/readingTypography.ts';
@@ -25,7 +26,7 @@
   import type { BackupContents, RestoreCounts } from '../models/backup.ts';
   import Saved from './screens/Saved.svelte';
 
-  let { prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  let { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
     readBackground: () => Promise<ReaderBackground | null>; readLayout: () => Promise<string>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void>; readVisibility: () => Promise<ReaderVisibility>;
     saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
@@ -56,7 +57,7 @@
             {:else if tab === 'search'}
               <Search />
             {:else if tab === 'settings'}
-              <Settings {prepareBackup} {saveBackup} {inspectBackup} {applyBackup} {readLocalSettings} {saveLocalSetting} {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
+              <Settings {hymnUpdates} {storageEstimate} {prepareBackup} {saveBackup} {inspectBackup} {applyBackup} {readLocalSettings} {saveLocalSetting} {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
             {:else}
               <Saved />
             {/if}

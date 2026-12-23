@@ -557,3 +557,10 @@ cites a decision only after naming the feature.
   version and installed book credits, and opens the selected book in Library.
   The two reviewed links open in a separate tab with `noopener noreferrer`. Apache,
   OFL and the bundled web libraries' MIT texts are included locally for offline reading.
+
+- **Hymn updates stay fail-closed (W-116, 2026-12-23).** The manual sheet reports
+  origin-wide storage and checks only on explicit action. The flow requires approved trust
+  before any request, verifies the signed manifest before offering a pack, and sends the
+  selected bytes through the atomic importer. After an import the app reloads the hymns in
+  memory and measures storage again, so screens update without a page reload. There is no
+  production trust configuration: release keys and deployment remain separately blocked.

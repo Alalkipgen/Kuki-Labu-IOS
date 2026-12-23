@@ -515,6 +515,8 @@ export const strings = {
   "web_backup_reminder_title": "Back up your changes",
   "web_collection_empty": "No hymns in this collection yet.",
   "web_history_remove": "Remove %1$s from history",
+  "web_hymn_check": "Check for updates",
+  "web_hymn_unavailable": "Hymn updates are not configured for this build.",
   "web_inapp_body": "The browser inside this app can't add Kuki Labu to your Home Screen. Copy the link, then paste it in Safari.",
   "web_inapp_copied": "Link copied",
   "web_inapp_copy": "Copy link",
@@ -555,6 +557,8 @@ export const strings = {
   "web_setlist_too_large": "This setlist is too large to import.",
   "web_setlists_empty": "Create a setlist to collect hymns in order.",
   "web_settings_save_failed": "Couldn't save settings on this device.",
+  "web_storage_unknown": "Device storage usage is unavailable.",
+  "web_storage_used": "Device storage used by this app: %1$s MiB",
   "web_update_ready": "Update ready",
   "web_update_reload": "Reload"
 } as const;

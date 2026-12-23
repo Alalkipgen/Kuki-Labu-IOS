@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Settings: check for hymn updates and see storage used; downloads stay off until release trust is approved.
 - About: show source and privacy links, book credits, and offline licence texts.
 - Backup: optionally remind on this device when changed data has not been backed up for 30 days.
 - Backup: save and restore user data in the Android-compatible file format.
