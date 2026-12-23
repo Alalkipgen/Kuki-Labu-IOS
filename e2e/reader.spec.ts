@@ -247,3 +247,72 @@ test('focus mode hides reader chrome, wakes its exit control and restores naviga
   await page.locator('article.page h1').dblclick();
   await expect(exit).toHaveCount(0);
 });
+
+test('auto-scroll persists its duration and pauses on a page touch', async ({ page }) => {
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.evaluate((songId) => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('kuki-hymns');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const tx = request.result.transaction('songs', 'readwrite'), store = tx.objectStore('songs');
+      const get = store.get(songId);
+      get.onsuccess = () => store.put({ ...get.result, verses: Array.from({ length: 30 }, (_, i) => [`Synthetic line ${i}`]) });
+      tx.oncomplete = () => { request.result.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+  }), entry.songId);
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  await page.getByRole('button', { name: formatString('reader_autoscroll_faster', 10) }).click();
+  await expect(page.getByText(formatString('reader_autoscroll_total', '2:20'))).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(formatString('reader_autoscroll_total', '2:20'))).toBeVisible();
+  await page.getByRole('button', { name: strings.reader_autoscroll_play }).click();
+  await expect(page.getByRole('button', { name: strings.reader_autoscroll_pause })).toBeVisible();
+  const main = page.locator('.screen main');
+  await expect.poll(() => main.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await page.locator('article.page h1').click();
+  await expect(page.getByRole('button', { name: strings.reader_autoscroll_resume_play })).toBeVisible();
+  await page.getByRole('button', { name: strings.reader_autoscroll_stop }).click();
+  await page.getByRole('button', { name: formatString('reader_autoscroll_reset', '2:30') }).click();
+  await expect(page.getByText(formatString('reader_autoscroll_total', '2:30'))).toBeVisible();
+});
+
+test('auto-scroll pauses a countdown and resumes with reduced-motion jumps', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.evaluate((songId) => Promise.all([
+    new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-hymns');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('songs', 'readwrite'), store = tx.objectStore('songs');
+        const get = store.get(songId);
+        get.onsuccess = () => store.put({ ...get.result, verses: Array.from({ length: 40 }, (_, i) => [`Fixture line ${i}`]) });
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }),
+    new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite'), store = tx.objectStore('settings');
+        store.put(30, 'auto_scroll_duration_sec'); store.put(5, 'auto_scroll_delay_sec');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }),
+  ]), entry.songId);
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  const main = page.locator('.screen main');
+  await page.getByRole('button', { name: strings.reader_autoscroll_play }).click();
+  await expect(page.getByText(formatString('reader_autoscroll_starting', 5))).toBeVisible();
+  expect(await main.evaluate((el) => el.scrollTop)).toBe(0);
+  await page.locator('article.page h1').click();
+  await page.getByRole('button', { name: strings.reader_autoscroll_resume_play }).click();
+  await expect.poll(() => main.evaluate((el) => el.scrollTop), { timeout: 8000 }).toBeGreaterThan(40);
+});

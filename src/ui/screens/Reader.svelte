@@ -1,5 +1,7 @@
 <script lang="ts">
   // Reader: load full text only on demand; discard late results when the route changes.
+  import type { AutoScrollSettings } from '../../models/autoScroll.ts';
+  import { songKey } from '../../domain/autoScrollMath.ts';
   import { onDestroy } from 'svelte';
   import type { ReaderBackground } from '../../models/readerBackground.ts';
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
@@ -10,10 +12,11 @@
   import { router } from '../../state/router.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import LyricLine from '../components/LyricLine.svelte';
+  import AutoScroll from '../components/AutoScroll.svelte';
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, onBackground, startKeepAwake, focus = $bindable(false) }: { focus?: boolean; bookId: string; number: number;
+  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, onBackground, startKeepAwake, focus = $bindable(false), readerScroll, loadAutoScroll, saveAutoDuration }: { readerScroll?: HTMLElement; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; focus?: boolean; bookId: string; number: number;
     readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
     readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
     readBackground: () => Promise<ReaderBackground | null>; onBackground: (value: ReaderBackground | null) => void; startKeepAwake: () => () => void } = $props();
@@ -105,6 +108,11 @@
       <button type="button" aria-label={strings.reader_focus_enter} onclick={() => { focus = true; }}>⛶</button>
     </nav>{/if}
   </article>
+  {#if readerScroll}
+    {#key songKey(bookId, number)}
+      <AutoScroll scroll={readerScroll} key={songKey(bookId, number)} hidden={focus} lineHeight={typography.size * typography.lineHeight} load={loadAutoScroll} save={saveAutoDuration} />
+    {/key}
+  {/if}
   {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}>✕</button>{/if}
   {#if pad}
     <Sheet title={strings.jump_number_title} closeLabel={strings.jump_close} onclose={() => (pad = false)}>

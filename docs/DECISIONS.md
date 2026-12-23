@@ -399,3 +399,6 @@ cites a decision only after naming the feature.
 - **Static bundle budget (W-83, 2026-12-23).** The owner raises the combined gzip cap from
   60 KiB to 80 KiB (81,920 bytes). It counts every static JS/CSS chunk and the service worker,
   not just the initial route. The 100 KiB default-font cap is unchanged.
+
+- **Reader auto-scroll (W-84, 2026-12-23).** Local per-hymn timing, delay and reduced-motion
+  jumps follow Android; setlist auto-advance awaits the setlist run feature.

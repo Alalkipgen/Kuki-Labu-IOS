@@ -7,7 +7,7 @@
   import { strings } from '../../strings.gen.ts';
   import Icon from './Icon.svelte';
 
-  let { onback, children, background = null, focus = false }: { onback: () => void; children?: Snippet; background?: ReaderBackground | null; focus?: boolean } = $props();
+  let { onback, children, background = null, focus = false, scroll = $bindable() }: { scroll?: HTMLElement; onback: () => void; children?: Snippet; background?: ReaderBackground | null; focus?: boolean } = $props();
   const slide = () => ({ x: globalThis.innerWidth, opacity: 1, duration: prefersReducedMotion.current ? 0 : 300 });
 </script>
 
@@ -16,7 +16,7 @@
   {#if !focus}<header>
     <button type="button" aria-label={strings.reader_back} onclick={onback}><Icon name="arrowBack" /></button>
   </header>{/if}
-  <main>{@render children?.()}</main>
+  <main bind:this={scroll}>{@render children?.()}</main>
 </div>
 
 <style>

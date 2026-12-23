@@ -1,4 +1,6 @@
 // Reader settings: read the Android chorus preference from the separate user database.
+import { clampDelaySec, clampDurationSec, parsePerSongDurations, serializePerSongDurations } from '../domain/autoScrollMath.ts';
+import type { AutoScrollSettings } from '../models/autoScroll.ts';
 import { DEFAULT_SETTINGS } from '../models/settings.ts';
 import { readerBackground, type ReaderBackground } from '../models/readerBackground.ts';
 import { readerTypography, type ReaderTypography } from '../models/readingTypography.ts';
@@ -52,4 +54,30 @@ export async function readReaderVisibility(db: IDBDatabase): Promise<ReaderVisib
 
 export async function writeReaderVisibility(db: IDBDatabase, key: ReaderVisibilityKey, value: boolean): Promise<void> {
   await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(value, key));
+}
+
+export async function readAutoScroll(db: IDBDatabase, key: string): Promise<AutoScrollSettings> {
+  const requests = await transact(db, 'settings', 'readonly', (tx) => {
+    const store = tx.objectStore('settings');
+    return { global: store.get('auto_scroll_duration_sec'), delay: store.get('auto_scroll_delay_sec'), songs: store.get('per_song_auto_scroll') };
+  });
+  const global = requests.global.result;
+  const delay = requests.delay.result;
+  const songs = requests.songs.result;
+  const globalDuration = clampDurationSec(typeof global === 'number' && Number.isFinite(global) ? global : (DEFAULT_SETTINGS.auto_scroll_duration_sec ?? 150));
+  return { globalDuration, duration: parsePerSongDurations(typeof songs === 'string' ? songs : null).get(key) ?? globalDuration,
+    delay: clampDelaySec(typeof delay === 'number' && Number.isFinite(delay) ? delay : (DEFAULT_SETTINGS.auto_scroll_delay_sec ?? 0)) };
+}
+
+export async function writeSongDuration(db: IDBDatabase, key: string, duration: number | null): Promise<void> {
+  await transact(db, 'settings', 'readwrite', (tx) => {
+    const store = tx.objectStore('settings');
+    const request = store.get('per_song_auto_scroll');
+    request.onsuccess = () => {
+      const songs = parsePerSongDurations(typeof request.result === 'string' ? request.result : null);
+      songs.delete(key);
+      if (duration !== null) songs.set(key, clampDurationSec(duration));
+      store.put(serializePerSongDurations(songs), 'per_song_auto_scroll');
+    };
+  });
 }
