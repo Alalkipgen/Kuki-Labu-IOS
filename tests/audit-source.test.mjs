@@ -71,3 +71,13 @@ test('only the exact reviewed About links are allowed as literal anchors in the 
   has(path, `${anchor(repo)}<script>fetch('/pack')</script>`, 'network not yet permitted');
   has(path, `${anchor(privacy)}<script>new WebSocket('/')</script>`, 'network not yet permitted');
 });
+
+
+test('hymn network transport is permitted only as the exact reviewed source', async () => {
+  const { HYMN_NETWORK_SOURCE } = await import('../tools/hymn-network-contract.mjs');
+  const path = 'src/data/hymnUpdates.ts';
+  assert.deepEqual(inspectSource(path, HYMN_NETWORK_SOURCE), []);
+  has(path, HYMN_NETWORK_SOURCE + "\nfetch('/other')", 'hymn transport differs from reviewed contract');
+  has(path, HYMN_NETWORK_SOURCE.replace("redirect: 'error'", "redirect: 'follow'"), 'hymn transport differs from reviewed contract');
+  has('src/data/other.ts', HYMN_NETWORK_SOURCE, 'network not yet permitted');
+});
