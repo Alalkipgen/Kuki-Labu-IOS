@@ -429,3 +429,8 @@ cites a decision only after naming the feature.
 - **Manuscript verse dividers (W-91, 2026-12-23).** Manuscript adds Android's 8 dp
   gap and 0.6 dp divider at 22% of the current lyric accent after each verse, including
   on an explicitly tinted page. Other layout-specific details remain separate work.
+
+- **Split-card verse surfaces (W-92, 2026-12-23).** SPLIT_CARDS and APPLE_GLOW use
+  Android's verse-card padding and themed surface tokens. On a selected page tint the
+  fill is that page composited with 6% lyric ink. Glass effects, cut-corner geometry,
+  Apple Glow's gradient and other layout-specific details remain separate work.

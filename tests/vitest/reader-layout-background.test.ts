@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { readerBackground } from '../../src/models/readerBackground.ts';
+import { readerBackground, readerTintCardFill } from '../../src/models/readerBackground.ts';
 import { readerLayoutBackground } from '../../src/models/readerLayoutBackground.ts';
 
 describe('reader layout background', () => {
@@ -26,5 +26,9 @@ describe('reader layout background', () => {
     expect(readerLayoutBackground('SPOTIFY_FULL', tint)).toBe(tint);
     expect(readerLayoutBackground('STAGE_PRO', tint)).toBe(tint);
     expect(readerLayoutBackground('MANUSCRIPT', tint)).toBe(tint);
+  });
+  it('composites split-card fill from the selected tint and ink', () => {
+    expect(readerTintCardFill(readerBackground(1)!)).toBe('rgb(211, 229, 241)');
+    expect(readerTintCardFill(readerBackground(5)!)).toBe('rgb(29, 37, 55)');
   });
 });

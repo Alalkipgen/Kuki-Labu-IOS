@@ -10,3 +10,11 @@ export function readerBackground(value: unknown): ReaderBackground | null {
   const index = typeof value === 'number' && Number.isInteger(value) ? Math.max(0, Math.min(5, value)) : 0;
   return pages[index];
 }
+
+// ReaderPageColors.kt: 6% lyric ink composited over an opaque selected page tint.
+export function readerTintCardFill(page: ReaderBackground): string {
+  const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const ink = channels(page.text);
+  const fill = channels(page.canvas).map((channel, i) => Math.round(channel * 0.94 + ink[i] * 0.06));
+  return `rgb(${fill.join(', ')})`;
+}
