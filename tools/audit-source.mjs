@@ -4,6 +4,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import ts from 'typescript';
+import { parse as parseSvelte } from 'svelte/compiler';
 import { HYMN_NETWORK_SOURCE } from './hymn-network-contract.mjs';
 
 const sourceExtensions = /\.(?:[cm]?[jt]sx?|svelte)$/i;
@@ -36,6 +37,36 @@ function hasDynamicCode(path, text) {
   return found;
 }
 
+// Only literal href attributes on anchors in the About screen may contain these exact URLs.
+// All network APIs remain governed by the unchanged checks below.
+export const aboutLinks = Object.freeze([
+  'https://github.com/Alalkipgen/Kuki-Labu',
+  'https://alalkipgen.github.io/Kuki-Labu/privacy.html',
+]);
+function withoutApprovedAboutLinks(path, text) {
+  if (path !== 'src/ui/screens/About.svelte') return text;
+  let root;
+  try { root = parseSvelte(text, { modern: true }); } catch { return text; }
+  const ranges = [];
+  function visit(node) {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(visit); return; }
+    if (node.type === 'RegularElement' && node.name === 'a' && Array.isArray(node.attributes)) {
+      const hrefs = node.attributes.filter((attr) => attr.type === 'Attribute' && attr.name === 'href');
+      if (hrefs.length === 1 && !node.attributes.some((attr) => attr.type === 'SpreadAttribute')) {
+        const href = hrefs[0], value = href.value;
+        if (Array.isArray(value) && value.length === 1 && value[0].type === 'Text' && value[0].raw === value[0].data && aboutLinks.includes(value[0].data)) {
+          ranges.push([href.start, href.end]);
+        }
+      }
+    }
+    for (const value of Object.values(node)) if (value && typeof value === 'object') visit(value);
+  }
+  visit(root.fragment);
+  for (const [start, end] of ranges.sort((a, b) => b[0] - a[0])) text = text.slice(0, start) + ' '.repeat(end - start) + text.slice(end);
+  return text;
+}
+
 export function inspectSource(path, text) {
   const issues = [];
   const add = (rule) => { if (!issues.includes(rule)) issues.push(rule); };
@@ -46,7 +77,7 @@ export function inspectSource(path, text) {
   if (domain && domainGlobals.test(text)) add('domain globals');
   if (path === 'src/data/hymnUpdates.ts' && text !== HYMN_NETWORK_SOURCE) add('hymn transport differs from reviewed contract');
   if (network.test(text) || (!networkFiles.includes(path) && fetching.test(text)) ||
-      /["'`]\s*(?:https?:|wss?:)\/\//i.test(text)) add('network not yet permitted');
+      /["'`]\s*(?:https?:|wss?:)\/\//i.test(withoutApprovedAboutLinks(path, text))) add('network not yet permitted');
   if (/\buserAgentData\b/.test(text) || (!userAgentFiles.includes(path) && /\buserAgent\b/.test(text))) {
     add('user-agent detection');
   }

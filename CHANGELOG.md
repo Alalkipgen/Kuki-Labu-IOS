@@ -6,10 +6,12 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- About: show source and privacy links, book credits, and offline licence texts.
 - Backup: optionally remind on this device when changed data has not been backed up for 30 days.
 - Backup: save and restore user data in the Android-compatible file format.
 - Reader and Saved: fix navigation, share cancellation, undo feedback and safe-area edge cases.
 - Build: raise the all-chunks static bundle gzip budget to 100 KiB.
+- Build: set 125 KiB gzip as the v1.0 bundle ceiling; the style customizer is the first cut.
 - Saved: share setlists and import them from files or pasted text.
 - Saved: run a setlist with navigation and optional auto-advance.
 - Saved: create and edit ordered setlists on this device.
