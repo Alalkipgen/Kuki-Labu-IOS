@@ -521,3 +521,9 @@ cites a decision only after naming the feature.
   edge swipes are reserved, and pointer-capture failures are tolerated. Saved undo
   identifies its original collection, setlist banners clear on navigation, and
   Settings respects the bottom safe area.
+
+- **Backup files (W-110, 2026-12-23).** Save takes a single local snapshot and shares
+  or downloads it; restore previews counts and applies Android's additive row and
+  settings-merge rules in one user-database transaction. Unsafe 64-bit timestamps
+  are rejected without changes rather than rounded. Synthetic Android → IndexedDB
+  → Android tests exercise every backup row section and all backed-up settings.

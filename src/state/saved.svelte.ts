@@ -11,6 +11,11 @@ class SavedState {
     catch { this.failed = true; }
   }
   unavailable(): void { this.failed = true; }
+  async refresh(): Promise<void> {
+    if (!this.#adapter) return;
+    try { this.rows = await this.#adapter.read(); this.undoValue = null; this.ready = true; this.failed = false; }
+    catch { this.failed = true; }
+  }
   contains(key: EntryKey): boolean { return this.rows.favourites.some((item) => item.bookId === key.bookId && item.number === key.number); }
   async #run<T>(action: (adapter: SavedAdapter) => Promise<T>, apply?: (value: T) => void): Promise<T | undefined> {
     if (this.busy || !this.#adapter || !this.ready) return undefined;

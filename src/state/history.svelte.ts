@@ -11,6 +11,11 @@ class HistoryState {
     catch { this.failed = true; }
   }
   unavailable(): void { this.failed = true; }
+  async refresh(): Promise<void> {
+    if (!this.#adapter) return;
+    try { this.rows = await this.#adapter.read(); this.undoRows = null; this.ready = true; this.failed = false; }
+    catch { this.failed = true; }
+  }
   record(key: EntryKey): void { this.#pending.push(key); void this.#flush(); }
   async #flush(): Promise<void> {
     if (!this.#adapter || !this.ready || this.busy || !this.#pending.length) return;

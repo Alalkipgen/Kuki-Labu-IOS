@@ -9,6 +9,11 @@ class SetlistsState {
     try { this.rows = await adapter.read(); this.ready = true; this.failed = false; } catch { this.failed = true; }
   }
   unavailable(): void { this.failed = true; }
+  async refresh(): Promise<void> {
+    if (!this.#adapter) return;
+    try { this.rows = await this.#adapter.read();  this.ready = true; this.failed = false; }
+    catch { this.failed = true; }
+  }
   async #run<T>(action: (adapter: SetlistsAdapter) => Promise<T>): Promise<T | undefined> {
     if (!this.#adapter || !this.ready || this.busy) return;
     this.busy = true;

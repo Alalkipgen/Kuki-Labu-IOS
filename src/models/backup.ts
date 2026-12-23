@@ -22,3 +22,5 @@ export interface BackupContents {
   settings: Map<string, BackupSetting>;
   collections: BackupCollection[];
 }
+
+export interface RestoreCounts { favourites: number; history: number; setlists: number; chords: number; collections: number; settings: number }
