@@ -571,7 +571,7 @@ cites a decision only after naming the feature.
   whole words wrap, repeat marks as ×n). The "Chords · key" chip sits under the title
   because this reader has no reading sheet; it and Settings → Show chords write
   `show_chords`. Android does not transpose (Android D-152), so transpose controls are
-  not built; `docs/PLAN.md` item 1 names them and needs an owner decision.
+  not built (decided in W-124).
 
 - **Chord editor (W-118, 2026-12-23).** As Android: every word is a button, the chord
   sheet picks Major/Minor, key, in-key chord, ending, bass or a recent chord, and each
@@ -599,3 +599,19 @@ cites a decision only after naming the feature.
   under `lyric_card_style`/`lyric_card_aspect`. The PNG is drawn before the tap because
   iOS only shares files inside a user activation, and the preview is that `<img>`, so touch
   and hold saves it. When `navigator.canShare` rejects files, Share downloads it instead.
+
+- **Themes and styles (W-123, 2026-12-23).** The stored `ui_style` and `theme` are drawn at
+  start and again as soon as a backup is restored, and mirrored to localStorage for the next
+  first paint. Android has no theme picker and its themes leave the tokens unchanged (DYNAMIC
+  draws as SYSTEM), so none is added; the hero tokens are not yet used by any screen. The
+  contrast test holds every case to WCAG AA except three of Android's own large hero colours,
+  pinned at 2.49–2.99:1 against 3:1: Bento Vibrant hero title and subtitle, and Soft Clay hero
+  subtitle. No other threshold is relaxed.
+
+- **Transpose dropped from v1.0 (W-124, 2026-12-23).** Owner decision: Android has no
+  transpose (Android D-152) and Android is the source of truth (W-4), so v1.0 ships chords
+  without it. It returns only after Android adds it.
+
+- **Style Customizer moves to v1.1 (W-125, 2026-12-23).** Owner decision under the plan's cut
+  line: Phase 5 item 8 (23 option sets) is not started in v1.0. Its settings already exist
+  and backups keep them.
