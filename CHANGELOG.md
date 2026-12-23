@@ -6,7 +6,6 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
-- Reader: share and import your chords as .cho files.
 - Reader: add and edit your own chords word by word, with the key's chord palette.
 - Reader: show chords over the words with the key; turn them off in the reader or in Settings.
 - Settings: check for hymn updates and see storage used; downloads stay off until release trust is approved.

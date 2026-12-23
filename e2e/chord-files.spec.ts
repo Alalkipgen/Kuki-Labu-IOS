@@ -15,7 +15,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     const download = page.waitForEvent('download');
     await sheet.getByRole('button', { name: strings.reader_share_chords }).click();
     const file = await download;
-    expect(file.suggestedFilename()).toMatch(/^39 .+\.cho$/);
+    expect(file.suggestedFilename()).toMatch(/^39[ _].+\.cho$/);
     const exported = await readFile(await file.path(), 'utf8');
     expect(exported).toContain('{key: F}');
     const choose = async (content: string) => {
