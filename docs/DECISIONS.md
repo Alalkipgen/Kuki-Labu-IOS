@@ -425,3 +425,7 @@ cites a decision only after naming the feature.
 - **Manuscript palette (W-90, 2026-12-23).** Manuscript uses Android's paper, lyric,
   accent, metadata and chorus colors; an explicit reader tint wins. Verse dividers and
   other layout-specific details remain separate work.
+
+- **Manuscript verse dividers (W-91, 2026-12-23).** Manuscript adds Android's 8 dp
+  gap and 0.6 dp divider at 22% of the current lyric accent after each verse, including
+  on an explicitly tinted page. Other layout-specific details remain separate work.

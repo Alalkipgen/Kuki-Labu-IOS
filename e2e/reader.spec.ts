@@ -589,6 +589,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.locator('.screen')).toHaveCSS('background-color', 'rgb(250, 243, 227)');
     await expect(page.locator('article.page')).toHaveCSS('color', 'rgb(43, 33, 24)');
     await expect(page.locator('section.verse').first()).toHaveCSS('font-weight', '400');
+    const divider = page.locator('section.verse .manuscript-divider').first();
+    await expect(divider).toHaveCSS('background-color', 'rgb(154, 52, 18)');
+    await expect(divider).toHaveCSS('opacity', '0.22');
+    await expect(divider).toHaveCSS('margin-top', '8px');
+    expect(await divider.evaluate((el) => parseFloat(getComputedStyle(el).height))).toBeCloseTo(0.6, 0);
     await page.evaluate(() => new Promise<void>((resolve, reject) => {
       const open = indexedDB.open('kuki-user');
       open.onerror = () => reject(open.error);
@@ -602,6 +607,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await page.reload();
     await expect(page.locator('.screen')).toHaveCSS('background-color', 'rgb(224, 242, 254)');
     await expect(page.locator('article.page')).toHaveCSS('color', 'rgb(15, 23, 42)');
+    await expect(divider).toHaveCSS('background-color', 'rgb(11, 80, 218)');
     await page.getByRole('button', { name: strings.reader_focus_enter }).click();
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
   });
