@@ -579,6 +579,10 @@ cites a decision only after naming the feature.
   that no longer fit ask before replacing (Android D-201), with Share old chords. The
   Add/Edit chords button sits beside the chord chip (this reader has no reading sheet).
 
+- **Chord files (W-119, 2026-12-23).** As Android: the reader's ⋮ sheet shares the
+  shown chords as `<number> <title>.cho` (text/plain) and imports a file of up to
+  64 KiB (BOM dropped) only when it fits the words and has chords, with Undo. The file
+  picker takes any file, because a `.cho` filter greys files out on iOS.
 
 - **Share-card gate (W-122, 2026-12-23).** Phase 5's "Lyric card repeat marks and pre-rendered
   sharing" check was a placeholder that fails any `lyricCard` file. It is now a gate-owned
