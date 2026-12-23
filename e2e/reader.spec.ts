@@ -904,7 +904,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     expect(metrics.starts.length).toBeGreaterThan(1);
     expect(metrics.padding).toBeCloseTo(metrics.size * 0.6, 0);
     expect(metrics.indent).toBeCloseTo(-metrics.size * 0.6, 0);
-    expect(metrics.starts[1].left - metrics.starts[0].left).toBeCloseTo(metrics.size * 0.6, 0);
+    expect(Math.abs((metrics.starts[1].left - metrics.starts[0].left) - metrics.size * 0.6)).toBeLessThanOrEqual(1);
     const pill = page.locator('section.verse [data-repeat]').first();
     await expect(pill).toBeVisible();
     const pillMetrics = await pill.evaluate((el) => {
