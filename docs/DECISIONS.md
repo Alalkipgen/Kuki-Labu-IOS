@@ -455,3 +455,8 @@ cites a decision only after naming the feature.
   theme's chorus border and card width, or a 40% layout-accent border for Spotify,
   Stage and Manuscript. A selected page tint removes the border. Chorus geometry,
   cut-corner shape and folded presentation remain separate work.
+
+- **Reader chorus content (W-98, 2026-12-23).** Non-default layouts put Android's
+  repeat symbol in its 42 dp column and place the uppercase chorus label over the
+  lyrics, with an accessible fold control in the header. Folded previews and surface
+  shape fidelity remain separate work.
