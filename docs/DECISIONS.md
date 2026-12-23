@@ -460,3 +460,8 @@ cites a decision only after naming the feature.
   repeat symbol in its 42 dp column and place the uppercase chorus label over the
   lyrics, with an accessible fold control in the header. Folded previews and surface
   shape fidelity remain separate work.
+
+- **Folded chorus previews (W-99, 2026-12-23).** Non-default reader layouts show
+  Android's repeat mark, first chorus line without repeat marks or terminal punctuation,
+  ellipsis and expand chevron. The opened repeat uses the 44 dp fold target and icon.
+  Surface shape fidelity remains separate work.

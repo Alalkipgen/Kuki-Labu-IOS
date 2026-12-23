@@ -1,6 +1,7 @@
 // Reader checks use the pinned synthetic fixture only.
 import { expect, test, type Page } from '@playwright/test';
 import { display } from '../src/domain/titleCase.ts';
+import { foldedChorusPreview } from '../src/state/reading.ts';
 import { formatString, strings } from '../src/strings.gen.ts';
 import { fixtureData, installFixture } from '../tools/audit-ui-fixture.mjs';
 
@@ -838,7 +839,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(chorus.locator('.chorus-mark svg')).toHaveAttribute('aria-hidden', 'true');
     await expect(chorus.locator('.chorus-label')).toHaveText(strings.reader_chorus);
     await expect(chorus.locator('.chorus-label')).toHaveCSS('text-transform', 'uppercase');
-    await page.getByRole('button', { name: strings.reader_chorus_show }).first().click();
+    const preview = page.getByRole('button', { name: strings.reader_chorus_show }).first();
+    await expect(preview.locator('.preview-text')).toHaveText(strings.reader_chorus + foldedChorusPreview(songs.get(entry!.songId)!.chorus![0]));
+    await expect(preview.locator('.preview-arrow svg')).toHaveAttribute('aria-hidden', 'true');
+    await preview.click();
     const fold = page.getByRole('button', { name: strings.reader_chorus_fold }).first();
     await expect(fold).toBeVisible(); await fold.click();
     await expect(page.getByRole('button', { name: strings.reader_chorus_show }).first()).toBeVisible();

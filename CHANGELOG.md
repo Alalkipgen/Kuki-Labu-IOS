@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: folded choruses preview the first line without repeat marks.
 - Reader: non-default choruses show the repeat symbol and aligned label.
 - Reader: apply layout-aware frames to non-default choruses.
 - Reader: Split Cards and Apple Glow show contrast-aware verse badges.

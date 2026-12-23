@@ -10,7 +10,7 @@
   import { corpus } from '../../state/corpus.svelte.ts';
   import { neighbours } from '../../state/library.ts';
   import { readerTypography, type ReaderTypography } from '../../models/readingTypography.ts';
-  import { reading } from '../../state/reading.ts';
+  import { foldedChorusPreview, reading } from '../../state/reading.ts';
   import { router } from '../../state/router.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import LyricLine from '../components/LyricLine.svelte';
@@ -114,16 +114,24 @@
         {#if manuscript}<div class="manuscript-divider" aria-hidden="true"></div>{/if}
       </section>
       {#if view.chorus && (index === 0 || entry.text.chorusAfterEachVerse)}
-        <section class="chorus" aria-label={strings.reader_chorus}>
+        <section class={['chorus', { folded: layout !== 'CARDED' && index > 0 && !fullChorus && !expanded.includes(index) }]} aria-label={strings.reader_chorus}>
           {#if index > 0 && !fullChorus && !expanded.includes(index)}
-            <button type="button" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>{strings.reader_chorus_folded}</button>
+            {#if layout !== 'CARDED'}
+              <button type="button" class="folded-preview" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>
+                <span class="chorus-mark"><Icon name="repeat" /></span>
+                <span class="preview-text" aria-hidden="true"><b>{strings.reader_chorus}</b>{foldedChorusPreview(view.chorus[0]?.source ?? '')}</span>
+                <span class="preview-arrow"><Icon name="arrowDown" /></span>
+              </button>
+            {:else}
+              <button type="button" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>{strings.reader_chorus_folded}</button>
+            {/if}
           {:else if layout !== 'CARDED'}
             <div class="chorus-card">
               <span class="chorus-mark"><Icon name="repeat" /></span>
               <div class="chorus-content">
                 <div class={['chorus-header', { foldable: index > 0 && !fullChorus }]}>
                   <span class="chorus-label">{strings.reader_chorus}</span>
-                  {#if index > 0 && !fullChorus}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}>{strings.reader_chorus_fold}</button>{/if}
+                  {#if index > 0 && !fullChorus}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}><span class="fold-icon"><Icon name="arrowUp" /></span></button>{/if}
                 </div>
                 {#each view.chorus as line}<LyricLine {line} />{/each}
               </div>
@@ -191,7 +199,16 @@
   .chorus-content { flex: 1; min-width: 0; }
   .chorus-header { display: flex; align-items: center; min-height: 28px; margin-bottom: 2px; }
   .centered .chorus-header:not(.foldable) { justify-content: center; }
-  .chorus-header button { margin-left: auto; }
+  .chorus-header button { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: auto; }
+  .fold-icon { position: relative; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--kl-on-surface); }
+  .fold-icon::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--kl-accent); opacity: .1; }
+  .fold-icon :global(svg) { position: relative; width: 22px; height: 22px; opacity: .75; }
+  .variant .chorus.folded { box-sizing: border-box; min-height: 48px; padding: 6px 0; }
+  .folded-preview { display: flex; align-items: center; width: 100%; min-height: 36px; padding: 0; text-align: start; }
+  .preview-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kl-on-surface-variant); font-size: 15.5px; }
+  .preview-text b { color: var(--kl-accent); }
+  .preview-arrow { flex: 0 0 auto; display: flex; padding: 0 14px; color: var(--kl-on-surface-variant); }
+  .preview-arrow :global(svg) { width: 22px; height: 22px; }
   .variant .chorus-label { font-size: 12px; line-height: 14px; letter-spacing: 1.2px; text-transform: uppercase; }
   .chorus-label { color: var(--kl-accent); font-size: .675em; font-weight: bold; }
   .neighbours { display: flex; justify-content: space-between; }
