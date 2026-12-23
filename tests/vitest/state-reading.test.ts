@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HymnEntry } from '../../src/models/hymn.ts';
-import { reading } from '../../src/state/reading.ts';
+import { foldedChorusPreview, reading } from '../../src/state/reading.ts';
 import { readerTypography } from '../../src/models/readingTypography.ts';
 
 const entry = (chorus: string[] | null): HymnEntry => ({ bookId: 'synthetic', number: 2,
@@ -22,6 +22,10 @@ describe('reader presentation', () => {
     expect(reading(source)).toMatchObject({ meta: 'Tune: ZUB · 8.8 · X 1', solfa: 'Doh is B♭ · la' });
     source.text.solfa = '   ';
     expect(reading(source).solfa).toBeNull();
+  });
+  it('strips repeat marks and trailing punctuation in folded previews', () => {
+    expect(foldedChorusPreview('blaf (3), ')).toBe(' · blaf…');
+    expect(foldedChorusPreview('{zorp} (2)')).toBe(' · zorp…');
   });
   it('retains an absent chorus', () => expect(reading(entry(null)).chorus).toBeNull());
 });
