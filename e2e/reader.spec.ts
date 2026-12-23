@@ -237,7 +237,7 @@ test('focus mode hides reader chrome, wakes its exit control and restores naviga
   const exit = page.getByRole('button', { name: strings.reader_focus_exit });
   await expect(exit).toBeVisible();
   await expect(page.getByRole('button', { name: strings.reader_back })).toHaveCount(0);
-  await expect(page.locator('nav.neighbours')).toHaveCount(0);
+  await expect(page.locator('.autoscroll')).toBeHidden();
   await expect(exit).toHaveClass(/dim/, { timeout: 5000 });
   await page.locator('article.page h1').click();
   await expect(exit).not.toHaveClass(/dim/);
@@ -374,20 +374,19 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     const nextButton = page.getByRole('button', { name: formatString('reader_next_number', next.number) });
     await expect(nextButton).toBeVisible();
     await expect(page.locator('.autoscroll')).toBeVisible();
-    // Deliberately align the middle navigation button with the floating controls.
-    await main.evaluate((el) => {
-      const button = el.querySelectorAll<HTMLElement>('nav.neighbours button')[1];
-      const bar = el.querySelector<HTMLElement>('.autoscroll')!;
-      el.scrollTop = el.scrollHeight;
-      el.scrollTop += button.getBoundingClientRect().top - bar.getBoundingClientRect().top;
+    // At the end of a long page, the last lyric remains clear of the unified dock.
+    await main.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    const bounds = await main.evaluate((el) => {
+      const lines = el.querySelectorAll<HTMLElement>('section.verse .line');
+      const dock = el.querySelector<HTMLElement>('.autoscroll')!;
+      return { lineBottom: lines[lines.length - 1].getBoundingClientRect().bottom, dockTop: dock.getBoundingClientRect().top };
     });
-    const hit = await nextButton.evaluate((button) => {
-      const a = button.getBoundingClientRect(), b = document.querySelector('.autoscroll')!.getBoundingClientRect();
-      const x = a.left + a.width / 2, y = a.top + a.height / 2;
-      return { overlaps: x > b.left && x < b.right && y > b.top && y < b.bottom,
-        targetsButton: button.contains(document.elementFromPoint(x, y)) };
-    });
-    expect(hit).toEqual({ overlaps: true, targetsButton: true });
+    expect(bounds.lineBottom).toBeLessThanOrEqual(bounds.dockTop + 1);
+    const buttons = await page.locator('.autoscroll button').evaluateAll((items) => items.map((button) => {
+      const r = button.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { width: r.width, height: r.height, hit: button.contains(hit) };
+    }));
+    expect(buttons.every((button) => button.width >= 44 && button.height >= 44 && button.hit)).toBe(true);
     await nextButton.click();
     await expect(page).toHaveURL(`/reader/${next.bookId}/${next.number}`);
     await page.getByRole('button', { name: formatString('reader_prev_number', first!.number) }).click();
@@ -840,6 +839,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(chorus.locator('.chorus-label')).toHaveText(strings.reader_chorus);
     await expect(chorus.locator('.chorus-label')).toHaveCSS('text-transform', 'uppercase');
     const preview = page.getByRole('button', { name: strings.reader_chorus_show }).first();
+    expect((await preview.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await expect(preview.locator('.preview-text')).toHaveText(strings.reader_chorus + foldedChorusPreview(songs.get(entry!.songId)!.chorus![0]));
     await expect(preview.locator('.preview-arrow svg')).toHaveAttribute('aria-hidden', 'true');
     await preview.click();
@@ -922,5 +922,53 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     expect(centered).toEqual({ indent: 0, padding: 0 });
     await page.getByRole('button', { name: strings.reader_focus_enter }).click();
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
+  });
+}
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`horizontal swipe follows the pointer and opens adjacent hymns at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize(viewport);
+    const { rows } = await fixtureData();
+    const first = rows.entries.filter((item) => rows.entries.some((other) => other.bookId === item.bookId && other.number > item.number))
+      .sort((a, b) => a.number - b.number)[0];
+    expect(first).toBeTruthy();
+    const entries = rows.entries.filter((item) => item.bookId === first.bookId).sort((a, b) => a.number - b.number);
+    const start = entries[0], next = entries[1];
+    const songs = new Map(rows.songs.map((song) => [song.id, song]));
+    await installFixture(page);
+    await page.goto(`/reader/${start.bookId}/${start.number}`);
+    await expect(page.locator('article.page > header h1')).toHaveText(display(songs.get(start.songId)!.title));
+    const main = page.locator('.screen main');
+    const box = (await main.boundingBox())!;
+    const y = box.y + Math.min(90, box.height / 3);
+    await page.mouse.move(box.x + box.width * .85, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * .6, y, { steps: 5 });
+    const article = page.locator('article.page');
+    await expect(article).toHaveAttribute('style', /translateX/);
+    await expect(page.locator('.swipe-preview h1')).toHaveText(display(songs.get(next.songId)!.title));
+    await page.mouse.move(box.x + box.width * .25, y, { steps: 5 });
+    await page.mouse.up();
+    await expect(page).toHaveURL(`/reader/${next.bookId}/${next.number}`);
+    await expect(page.locator('article.page > header h1')).toHaveText(display(songs.get(next.songId)!.title));
+    await page.mouse.move(box.x + box.width * .2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * .75, y, { steps: 8 });
+    await page.mouse.up();
+    await expect(page).toHaveURL(`/reader/${start.bookId}/${start.number}`);
+    await expect(page.locator('article.page > header h1')).toHaveText(display(songs.get(start.songId)!.title));
+    // No previous entry: resistance cannot turn past the beginning.
+    await page.mouse.move(box.x + box.width * .2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * .75, y, { steps: 8 });
+    await page.mouse.up();
+    await expect(page).toHaveURL(`/reader/${start.bookId}/${start.number}`);
+    // A predominantly vertical drag never turns the page.
+    await page.mouse.move(box.x + box.width * .5, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * .49, y + 50, { steps: 4 });
+    await page.mouse.up();
+    await expect(page).toHaveURL(`/reader/${start.bookId}/${start.number}`);
   });
 }
