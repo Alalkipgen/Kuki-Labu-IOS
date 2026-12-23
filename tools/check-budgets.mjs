@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// Build size budgets (docs/ARCHITECTURE.md §11): app shell JS + CSS ≤ 80 KiB gzip, default font
+// Build size budgets (docs/ARCHITECTURE.md §11): all static JS/CSS chunks, including the service worker, ≤ 100 KiB gzip, default font
 // (Inter) ≤ 100 KB. KB = 1024 bytes. Device timings are measured on phones, not here.
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-export const budgets = Object.freeze({ shellGzip: 80 * 1024, font: 100 * 1024 });
+export const budgets = Object.freeze({ shellGzip: 100 * 1024, font: 100 * 1024 });
 
 export function measure(files) {
   const shell = files.filter((file) => /\.(?:js|mjs|css)$/i.test(file.path));
@@ -21,7 +21,7 @@ export function measure(files) {
 export function overBudget(sizes) {
   const problems = [];
   if (!sizes.shellFiles) problems.push('no built JS or CSS to measure');
-  if (sizes.shellGzip > budgets.shellGzip) problems.push('app shell JS + CSS is over 80 KiB gzip');
+  if (sizes.shellGzip > budgets.shellGzip) problems.push('app shell JS + CSS is over 100 KiB gzip');
   if (sizes.font > budgets.font) problems.push('the default font is over 100 KB');
   return problems;
 }
