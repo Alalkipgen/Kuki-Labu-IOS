@@ -453,3 +453,34 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
   });
 }
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`Editorial Drop places the numeral beside synthetic lyrics at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const { rows } = await fixtureData();
+    const songs = new Map(rows.songs.map((song) => [song.id, song]));
+    const entry = rows.entries.find((item) => songs.get(item.songId)?.verses.length);
+    expect(entry).toBeTruthy();
+    await installFixture(page);
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put('{"readerLayout":"EDITORIAL_DROP"}', 'ui_variant_overrides');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.goto(`/reader/${entry!.bookId}/${entry!.number}`);
+    const verse = page.getByRole('region', { name: formatString('reader_verse', 1) });
+    const numeral = verse.locator('.editorial-number');
+    await expect(numeral).toHaveText('1');
+    await expect(numeral).toHaveCSS('font-size', '30px');
+    const left = await numeral.boundingBox(), lines = await verse.locator('.editorial-lines').boundingBox();
+    expect(left).not.toBeNull(); expect(lines).not.toBeNull();
+    expect(left!.x + left!.width).toBeLessThanOrEqual(lines!.x + 0.5);
+    await page.getByRole('button', { name: strings.reader_focus_enter }).click();
+    await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
+  });
+}

@@ -41,6 +41,7 @@
   let layout = $state('CARDED');
   const centered = $derived(layout === 'CENTERED');
   const minimal = $derived(layout === 'MINIMAL_ZEN');
+  const editorial = $derived(layout === 'EDITORIAL_DROP');
   let fullChorus = $state(true);
   let showSolfa = $state(true);
   let typography = $state(readerTypography(null, null, null));
@@ -86,11 +87,17 @@
     </header>
     {#each view.verses as verse, index}
       <section class="verse" aria-label={verseLabel(index + 1)}>
-        {#if minimal}<span aria-hidden="true" class="minimal-number">{index + 1}.</span>{/if}
-        {#each verse as line, lineIndex}
-          {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class="verse-number">{index + 1}.</span><LyricLine {line} /></div>
-          {:else}<LyricLine {line} />{/if}
-        {/each}
+        {#if editorial}
+          <div class="editorial-verse"><span aria-hidden="true" class="editorial-number">{index + 1}</span>
+            <div class="editorial-lines">{#each verse as line}<LyricLine {line} />{/each}</div>
+          </div>
+        {:else}
+          {#if minimal}<span aria-hidden="true" class="minimal-number">{index + 1}.</span>{/if}
+          {#each verse as line, lineIndex}
+            {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class="verse-number">{index + 1}.</span><LyricLine {line} /></div>
+            {:else}<LyricLine {line} />{/if}
+          {/each}
+        {/if}
       </section>
       {#if view.chorus && (index === 0 || entry.text.chorusAfterEachVerse)}
         <section class="chorus" aria-label={strings.reader_chorus}>
@@ -130,6 +137,9 @@
   .centered .heading, .centered .verse, .centered .chorus { text-align: center; }
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }
+  .editorial-verse { display: flex; align-items: flex-start; }
+  .editorial-number { flex: 0 0 34px; font-size: 30px; line-height: 32px; font-weight: 900; color: var(--kl-accent); }
+  .editorial-lines { min-width: 0; flex: 1; }
   .minimal-number { display: block; margin-bottom: 2px; color: var(--kl-on-surface-variant); font-size: 12px; font-weight: 600; line-height: normal; }
   .heading { margin-bottom: 28px; }
   .meta { display: flex; align-items: center; gap: 8px; color: var(--kl-on-surface-variant); }
