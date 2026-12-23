@@ -5,7 +5,7 @@ import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
-import { readAutoScroll, writeSongDuration, readKeepScreenOn, readReaderBackground, readReaderCentered, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
+import { readAutoScroll, writeSongDuration, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
 import type { EntryKey } from './models/hymn.ts';
@@ -43,9 +43,9 @@ const readBackground = async () => {
   try { return await readReaderBackground(await userDb()); }
   catch { return null; }
 };
-const readCentered = async () => {
-  try { return await readReaderCentered(await userDb()); }
-  catch { return false; }
+const readLayout = async () => {
+  try { return await readReaderLayout(await userDb()); }
+  catch { return 'CARDED'; }
 };
 const startKeepAwake = () => {
   let stopped = false;
@@ -95,7 +95,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readCentered, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
+mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
 void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));

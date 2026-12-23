@@ -16,10 +16,10 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readCentered, onBackground, startKeepAwake, focus = $bindable(false), readerScroll, loadAutoScroll, saveAutoDuration }: { readerScroll?: HTMLElement; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; focus?: boolean; bookId: string; number: number;
+  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, onBackground, startKeepAwake, focus = $bindable(false), readerScroll, loadAutoScroll, saveAutoDuration }: { readerScroll?: HTMLElement; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; focus?: boolean; bookId: string; number: number;
     readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
     readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
-    readBackground: () => Promise<ReaderBackground | null>; readCentered: () => Promise<boolean>; onBackground: (value: ReaderBackground | null) => void; startKeepAwake: () => () => void } = $props();
+    readBackground: () => Promise<ReaderBackground | null>; readLayout: () => Promise<string>; onBackground: (value: ReaderBackground | null) => void; startKeepAwake: () => () => void } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);
@@ -38,7 +38,9 @@
     if (!(event.target instanceof Element) || event.target.closest('button, a, input, select, textarea')) return;
     focus = !focus;
   }
-  let centered = $state(false);
+  let layout = $state('CARDED');
+  const centered = $derived(layout === 'CENTERED');
+  const minimal = $derived(layout === 'MINIMAL_ZEN');
   let fullChorus = $state(true);
   let showSolfa = $state(true);
   let typography = $state(readerTypography(null, null, null));
@@ -61,9 +63,9 @@
     const key = { bookId, number };
     let active = true;
     status = 'loading'; entry = null; expanded = [];
-    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground(), readCentered()]).then(([value, full, solfa, format, background, isCentered]) => {
+    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground(), readLayout()]).then(([value, full, solfa, format, background, storedLayout]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; centered = isCentered; onBackground(background); entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; onBackground(background); entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; onBackground(null); };
   });
@@ -84,8 +86,9 @@
     </header>
     {#each view.verses as verse, index}
       <section class="verse" aria-label={verseLabel(index + 1)}>
+        {#if minimal}<span aria-hidden="true" class="minimal-number">{index + 1}.</span>{/if}
         {#each verse as line, lineIndex}
-          {#if lineIndex === 0}<div class="first"><span aria-hidden="true" class="verse-number">{index + 1}.</span><LyricLine {line} /></div>
+          {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class="verse-number">{index + 1}.</span><LyricLine {line} /></div>
           {:else}<LyricLine {line} />{/if}
         {/each}
       </section>
@@ -127,6 +130,7 @@
   .centered .heading, .centered .verse, .centered .chorus { text-align: center; }
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }
+  .minimal-number { display: block; margin-bottom: 2px; color: var(--kl-on-surface-variant); font-size: 12px; font-weight: 600; line-height: normal; }
   .heading { margin-bottom: 28px; }
   .meta { display: flex; align-items: center; gap: 8px; color: var(--kl-on-surface-variant); }
   .number { min-width: 44px; min-height: 44px; padding: 2px 9px; border: 1px solid var(--kl-badge-border); border-radius: var(--kl-radius-badge); background: var(--kl-badge-bg); color: var(--kl-badge-text); }

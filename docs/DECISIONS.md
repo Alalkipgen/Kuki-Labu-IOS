@@ -407,3 +407,6 @@ cites a decision only after naming the feature.
 
 - **Reader centered layout (W-85, 2026-12-23).** A stored CENTERED variant centers the header,
   verses and chorus. Centered badges and the remaining layouts are separate work.
+
+- **Minimal Zen numbering (W-86, 2026-12-23).** MINIMAL_ZEN places a small muted verse
+  number above each stanza; the rest of this layout and other variants remain separate work.
