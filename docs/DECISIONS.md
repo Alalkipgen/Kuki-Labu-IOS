@@ -383,3 +383,7 @@ cites a decision only after naming the feature.
 - **Reader wake lock (W-79, 2026-12-23).** On supported iOS Home Screen apps, the reader honors
   the saved keep-screen-on setting, releases its screen lock on exit and reacquires it on return.
   Version-ambiguous desktop-style iPad user agents fail closed pending device verification.
+
+- **Reader text settings (W-80, 2026-12-23).** Text size (10–40 sp) and the three Android line
+  spacing steps save locally and apply the next time the reader opens. The rest of Settings remains
+  separate work.

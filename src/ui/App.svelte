@@ -17,15 +17,15 @@
   import Library from './screens/Library.svelte';
   import Search from './screens/Search.svelte';
   import Reader from './screens/Reader.svelte';
+  import Settings from './screens/Settings.svelte';
 
-  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake, saveTextSize, saveLineSpacing }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
-    readBackground: () => Promise<ReaderBackground | null>; startKeepAwake: () => () => void } = $props();
+    readBackground: () => Promise<ReaderBackground | null>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void> } = $props();
 
   // Tabs whose screens are not built yet show their title.
-  const titles: Record<Exclude<Tab, 'library' | 'search'>, string> = {
+  const titles: Record<Exclude<Tab, 'library' | 'search' | 'settings'>, string> = {
     saved: strings.tab_saved,
-    settings: strings.tab_settings,
   };
   let readerCanvas = $state<ReaderBackground | null>(null);
   const covered = $derived(router.route.screen === 'reader');
@@ -45,6 +45,8 @@
               <Library />
             {:else if tab === 'search'}
               <Search />
+            {:else if tab === 'settings'}
+              <Settings {readTypography} {saveTextSize} {saveLineSpacing} />
             {:else}
               <div class="title"><h1>{titles[tab]}</h1></div>
             {/if}

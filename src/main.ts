@@ -5,7 +5,7 @@ import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
-import { readKeepScreenOn, readReaderBackground, readReaderTypography, readRepeatChorusFull, readShowSolfa } from './data/readingSettings.ts';
+import { readKeepScreenOn, readReaderBackground, readReaderTypography, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
 import type { EntryKey } from './models/hymn.ts';
@@ -52,6 +52,8 @@ const startKeepAwake = () => {
   }
   return () => { stopped = true; release(); };
 };
+const saveTextSize = async (size: number) => writeReaderTextSize(await userDb(), size);
+const saveLineSpacing = async (step: number) => writeReaderLineSpacing(await userDb(), step);
 const readEntry = async (key: EntryKey) => loadEntry(await hymnsDb(), key);
 
 async function boot(): Promise<void> {
@@ -83,7 +85,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake } });
+mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake, saveTextSize, saveLineSpacing } });
 void boot();
 void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));
