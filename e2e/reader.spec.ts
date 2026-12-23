@@ -850,3 +850,77 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
   });
 }
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`wrapped lyric continuations indent except in centered layouts at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize(viewport);
+    const { rows } = await fixtureData();
+    const entry = rows.entries[0];
+    const longLine = 'Synthetic alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau';
+    await installFixture(page);
+    await page.evaluate(({ songId, longLine }) => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-hymns');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('songs', 'readwrite');
+        const store = tx.objectStore('songs');
+        const get = store.get(songId);
+        get.onsuccess = () => store.put({ ...get.result, verses: [['Synthetic first', longLine, 'Synthetic repeat (3)']], chorus: [longLine] });
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }), { songId: entry.songId, longLine });
+    const setLayout = async (layout: string) => page.evaluate((value) => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put(JSON.stringify({ readerLayout: value }), 'ui_variant_overrides');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }), layout);
+    await setLayout('BOOK_PAGE');
+    await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+    const line = page.locator('section.verse .line').nth(1);
+    await expect(line).toHaveText(longLine);
+    const metrics = await line.evaluate((el) => {
+      const style = getComputedStyle(el);
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      let text: Node | null = walker.nextNode();
+      while (text && !text.textContent?.includes('Synthetic alpha')) text = walker.nextNode();
+      if (!text) throw new Error('Synthetic test line missing');
+      const range = document.createRange();
+      const starts: { left: number; top: number }[] = [];
+      for (let i = 0; i < text.textContent!.length; i++) {
+        if (text.textContent![i] === ' ') continue;
+        range.setStart(text, i); range.setEnd(text, i + 1);
+        const rect = range.getBoundingClientRect();
+        if (!starts.some((item) => Math.abs(item.top - rect.top) < 1)) starts.push({ left: rect.left, top: rect.top });
+      }
+      return { starts, size: parseFloat(style.fontSize), padding: parseFloat(style.paddingLeft), indent: parseFloat(style.textIndent) };
+    });
+    expect(metrics.starts.length).toBeGreaterThan(1);
+    expect(metrics.padding).toBeCloseTo(metrics.size * 0.6, 0);
+    expect(metrics.indent).toBeCloseTo(-metrics.size * 0.6, 0);
+    expect(Math.abs((metrics.starts[1].left - metrics.starts[0].left) - metrics.size * 0.6)).toBeLessThanOrEqual(1);
+    const pill = page.locator('section.verse [data-repeat]').first();
+    await expect(pill).toBeVisible();
+    const pillMetrics = await pill.evaluate((el) => {
+      const outer = el.getBoundingClientRect();
+      const inner = el.querySelector('span')!.getBoundingClientRect();
+      return { indent: parseFloat(getComputedStyle(el).textIndent), offset: (inner.left + inner.right - outer.left - outer.right) / 2 };
+    });
+    expect(pillMetrics.indent).toBe(0);
+    expect(Math.abs(pillMetrics.offset)).toBeLessThan(1);
+    await setLayout('CENTERED');
+    await page.reload();
+    await expect(line).toHaveText(longLine);
+    await expect(line).not.toHaveClass(/\bhang\b/);
+    const centered = await line.evaluate((el) => ({ indent: parseFloat(getComputedStyle(el).textIndent), padding: parseFloat(getComputedStyle(el).paddingLeft) }));
+    expect(centered).toEqual({ indent: 0, padding: 0 });
+    await page.getByRole('button', { name: strings.reader_focus_enter }).click();
+    await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
+  });
+}
