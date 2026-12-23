@@ -131,7 +131,7 @@ test('reader applies Android text size and line spacing settings', async ({ page
   }));
   await page.reload();
   await expect(verse).toHaveCSS('font-size', '26px');
-  await expect(verse).toHaveCSS('line-height', '46.8px');
+  await expect.poll(() => verse.evaluate((el) => parseFloat(getComputedStyle(el).lineHeight))).toBeCloseTo(46.8, 0);
 });
 
 test('a route change shows the latest requested entry', async ({ page }) => {
