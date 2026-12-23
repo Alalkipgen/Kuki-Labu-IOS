@@ -3,7 +3,7 @@
   import type { AutoScrollSettings } from '../../models/autoScroll.ts';
   import { songKey } from '../../domain/autoScrollMath.ts';
   import { onDestroy } from 'svelte';
-  import { readerTintCardFill, type ReaderBackground } from '../../models/readerBackground.ts';
+  import { readerTintCardFill, type ReaderBackground, type ReaderCanvas } from '../../models/readerBackground.ts';
   import { readerLayoutBackground } from '../../models/readerLayoutBackground.ts';
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
@@ -20,7 +20,7 @@
   let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, onBackground, startKeepAwake, focus = $bindable(false), readerScroll, loadAutoScroll, saveAutoDuration }: { readerScroll?: HTMLElement; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; focus?: boolean; bookId: string; number: number;
     readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
     readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
-    readBackground: () => Promise<ReaderBackground | null>; readLayout: () => Promise<string>; onBackground: (value: ReaderBackground | null) => void; startKeepAwake: () => () => void } = $props();
+    readBackground: () => Promise<ReaderBackground | null>; readLayout: () => Promise<string>; onBackground: (value: ReaderCanvas | null) => void; startKeepAwake: () => () => void } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);

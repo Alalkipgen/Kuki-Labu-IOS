@@ -1,5 +1,7 @@
 // ReaderPageColors.kt: Android's optional page tints and their readable ink colours.
 export interface ReaderBackground { canvas: string; text: string; accent: string; meta: string; chorus: string }
+// Some layouts override only the canvas and inherit the theme ink.
+export type ReaderCanvas = Partial<ReaderBackground>;
 const LIGHT = { text: '#0F172A', accent: '#0B50DA', meta: '#5D6788', chorus: 'rgba(11, 80, 218, 0.06)' };
 const DARK = { text: '#F8FAFC', accent: '#7EA6FF', meta: '#CBD5E1', chorus: 'rgba(126, 166, 255, 0.08)' };
 const pages: (ReaderBackground | null)[] = [null,

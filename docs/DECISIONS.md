@@ -434,3 +434,7 @@ cites a decision only after naming the feature.
   Android's verse-card padding and themed surface tokens. On a selected page tint the
   fill is that page composited with 6% lyric ink. Glass effects, cut-corner geometry,
   Apple Glow's gradient and other layout-specific details remain separate work.
+
+- **Apple Glow page (W-93, 2026-12-23).** The Apple Glow canvas uses Android's style
+  primary and purple gradient stops with light/dark alphas over the style canvas. An
+  explicit reader tint takes precedence. Other layout-specific details remain separate work.

@@ -1,13 +1,13 @@
 <script lang="ts">
   // A screen over the tabs (docs/DESIGN.md §2): slides in from the right, with a Back button.
   import type { Snippet } from 'svelte';
-  import type { ReaderBackground } from '../../models/readerBackground.ts';
+  import type { ReaderCanvas } from '../../models/readerBackground.ts';
   import { prefersReducedMotion } from 'svelte/motion';
   import { fly } from 'svelte/transition';
   import { strings } from '../../strings.gen.ts';
   import Icon from './Icon.svelte';
 
-  let { onback, children, background = null, focus = false, scroll = $bindable() }: { scroll?: HTMLElement; onback: () => void; children?: Snippet; background?: ReaderBackground | null; focus?: boolean } = $props();
+  let { onback, children, background = null, focus = false, scroll = $bindable() }: { scroll?: HTMLElement; onback: () => void; children?: Snippet; background?: ReaderCanvas | null; focus?: boolean } = $props();
   const slide = () => ({ x: globalThis.innerWidth, opacity: 1, duration: prefersReducedMotion.current ? 0 : 300 });
 </script>
 
