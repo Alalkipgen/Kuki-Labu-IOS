@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { compatSuites, requiredCompat } from '../tools/compat-check.mjs';
-import { floorEnvironment, gateIntroductions, localWebkitSkip, matchesSourcePath, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors, disabledTest, phaseTwoDataGates, requiredDataSuites, offlineProblem, offlineSpec, phaseTwoShellGates, uiGateConfig, uiGateSpecs, uiGateStatus } from '../tools/audit-pwa.mjs';
+import { floorEnvironment, gateIntroductions, localWebkitSkip, matchesSourcePath, missingPhaseOne, parsePhase, pendingStatus, phaseOneModules, phaseOneVectors, disabledTest, phaseTwoDataGates, requiredDataSuites, offlineProblem, offlineSpec, hymnTransportProblem, hymnTransportSpec, phaseTwoShellGates, uiGateConfig, uiGateSpecs, uiGateStatus } from '../tools/audit-pwa.mjs';
 import { existsSync } from 'node:fs';
 
 test('phase audit requires an exact phase argument', () => {
@@ -135,4 +135,12 @@ test('production screen gates run once the screen exists and fail at their phase
   assert.equal(uiGateStatus(3, 3, false), 'missing screen');
   assert.equal(uiGateStatus(1, 3, true), 'run');
   for (const file of [uiGateConfig, ...Object.values(uiGateSpecs)]) assert.ok(existsSync(new URL(`../${file}`, import.meta.url)), file);
+});
+
+
+test('hymn transport gate requires an enabled contract suite', () => {
+  assert.equal(hymnTransportSpec, 'tests/audit-hymn-network.test.mjs');
+  assert.match(hymnTransportProblem(() => null), /missing/);
+  assert.match(hymnTransportProblem(() => "test.skip('x')"), /disabled/);
+  assert.equal(hymnTransportProblem(() => "test('x', () => {})"), null);
 });

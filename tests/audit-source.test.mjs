@@ -52,3 +52,12 @@ test('fetch and user-agent use are allowed only in their audited files', () => {
   assert.ok(has('src/platform/env.ts', 'navigator.userAgentData').includes('user-agent detection'));
   assert.ok(has('src/domain/env.ts', 'navigator.userAgent').includes('domain globals'));
 });
+
+test('hymn network transport is permitted only as the exact reviewed source', async () => {
+  const { HYMN_NETWORK_SOURCE } = await import('../tools/hymn-network-contract.mjs');
+  const path = 'src/data/hymnUpdates.ts';
+  assert.deepEqual(inspectSource(path, HYMN_NETWORK_SOURCE), []);
+  has(path, HYMN_NETWORK_SOURCE + "\nfetch('/other')", 'hymn transport differs from reviewed contract');
+  has(path, HYMN_NETWORK_SOURCE.replace("redirect: 'error'", "redirect: 'follow'"), 'hymn transport differs from reviewed contract');
+  has('src/data/other.ts', HYMN_NETWORK_SOURCE, 'network not yet permitted');
+});

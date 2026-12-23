@@ -534,3 +534,10 @@ cites a decision only after naming the feature.
   a cancelled share does not count as a backup. Changes made while sharing remain
   outstanding. The preference is local to this device. The Hymn data sheet storage
   line remains deferred until its network-isolation gate is reviewed.
+
+- **Hymn update network isolation (W-113, 2026-12-23).** A single byte-exact
+  reviewed transport may request bounded same-origin pack resources, with no
+  credentials, redirects or cache and with the production origin enforced. The
+  phase gate requires both the transport contract tests and its feature tests.
+  Signature, pack and atomic-import checks remain mandatory and unchanged; keys
+  and production deployment remain blocked pending separate owner approval.
