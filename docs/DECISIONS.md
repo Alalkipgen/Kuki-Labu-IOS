@@ -465,3 +465,7 @@ cites a decision only after naming the feature.
   Android's repeat mark, first chorus line without repeat marks or terminal punctuation,
   ellipsis and expand chevron. The opened repeat uses the 44 dp fold target and icon.
   Surface shape fidelity remains separate work.
+
+- **Reader wrapped lines (W-100, 2026-12-23).** Wrapped lyric lines use Android’s
+  0.6em continuation indent; centered layouts omit it. The default inline-number
+  first line remains separate work, as do the other reader-layout details.

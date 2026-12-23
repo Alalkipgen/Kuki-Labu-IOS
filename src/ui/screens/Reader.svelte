@@ -107,7 +107,7 @@
         {:else}
           {#if minimal}<span aria-hidden="true" class="minimal-number">{index + 1}.</span>{/if}
           {#each verse as line, lineIndex}
-            {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class="verse-number">{index + 1}.</span><LyricLine {line} /></div>
+            {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class="verse-number">{index + 1}.</span><LyricLine {line} hang={false} /></div>
             {:else}<LyricLine {line} />{/if}
           {/each}
         {/if}
@@ -167,6 +167,7 @@
 
 <style>
   .page { color: var(--kl-on-surface); padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 128px) calc(env(safe-area-inset-left) + 20px); }
+  .centered { --reader-hang: 0em; }
   .centered .heading, .centered .verse, .centered .chorus { text-align: center; }
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }

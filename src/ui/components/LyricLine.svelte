@@ -2,11 +2,11 @@
   // Repeat marks: visual marks are hidden from VoiceOver; spoken words come from Android strings.
   import type { LyricLine } from '../../state/lyricLines.ts';
   import { formatString } from '../../strings.gen.ts';
-  let { line }: { line: LyricLine } = $props();
+  let { line, hang = true }: { line: LyricLine; hang?: boolean } = $props();
   const badge = (times: number) => formatString('reader_repeat_badge', times);
 </script>
 
-<div class="line" data-line={line.source} data-group-part={line.part}>
+<div class={["line", { hang }]} data-line={line.source} data-group-part={line.part}>
   {#if line.part !== 'NONE'}
     <span class={['bar', line.part]} data-repeat-bar aria-hidden="true"></span>
   {/if}
@@ -20,6 +20,7 @@
 
 <style>
   .line { position: relative; }
+  .hang { padding-inline-start: var(--reader-hang, .6em); text-indent: calc(0px - var(--reader-hang, .6em)); }
   .bar { position: absolute; left: -8px; top: 0; bottom: 0; width: 3px; background: var(--kl-accent); opacity: .55; }
   .bar.START, .bar.ALONE { top: 15%; }
   .bar.END, .bar.ALONE { bottom: 15%; }
