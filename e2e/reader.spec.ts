@@ -419,7 +419,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(article).toHaveClass(/centered/);
     await expect(article.locator('h1')).toHaveCSS('text-align', 'center');
     await expect(article.locator('section.verse').first()).toHaveCSS('text-align', 'center');
-    await expect(article.locator('.first').first()).toHaveCSS('justify-content', 'center');
+    await expect(article.locator('.badge-line').first()).toHaveCSS('text-align', 'center');
+    await expect(article.locator('.reader-badge').first()).toHaveText('1');
     await expect(page.getByRole('button', { name: strings.reader_autoscroll_play })).toBeVisible();
     await page.getByRole('button', { name: strings.reader_focus_enter }).click();
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
@@ -709,6 +710,55 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.locator('article.page')).toHaveCSS('color', 'rgb(15, 23, 42)');
     await expect(verse).toHaveCSS('background-color', 'rgb(211, 229, 241)');
     await expect(page.locator('.screen')).toHaveCSS('background-image', 'none');
+    await page.getByRole('button', { name: strings.reader_focus_enter }).click();
+    await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
+  });
+}
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`Hymnbook Page positions its verse badge and honors a reader tint at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    const { rows } = await fixtureData();
+    const songs = new Map(rows.songs.map((song) => [song.id, song]));
+    const entry = rows.entries.find((item) => songs.get(item.songId)?.verses.length);
+    expect(entry).toBeTruthy();
+    await installFixture(page);
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put('{"readerLayout":"BOOK_PAGE"}', 'ui_variant_overrides');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.goto(`/reader/${entry!.bookId}/${entry!.number}`);
+    const badge = page.locator('section.verse .reader-badge').first();
+    await expect(badge).toHaveText('1');
+    await expect(badge).toHaveCSS('min-width', '24px');
+    await expect(badge).toHaveCSS('min-height', '24px');
+    await expect(badge).toHaveCSS('color', 'rgb(29, 78, 216)');
+    await page.evaluate(() => { document.documentElement.dataset.style = 'NEO_BRUTAL'; });
+    await expect(badge).toHaveCSS('border-radius', '5px');
+    await page.evaluate(() => { document.documentElement.dataset.style = 'CYBERPUNK_SYNTH'; });
+    await expect(badge).toHaveCSS('clip-path', /polygon/);
+    await expect(badge).toHaveCSS('border-radius', '0px');
+    await page.evaluate(() => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite');
+        tx.objectStore('settings').put(1, 'reader_background');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }));
+    await page.reload();
+    await expect(page.locator('.screen')).toHaveCSS('background-color', 'rgb(224, 242, 254)');
+    await expect(page.locator('article.page')).toHaveCSS('color', 'rgb(15, 23, 42)');
+    await expect(badge).toHaveCSS('color', 'rgb(11, 80, 218)');
+    expect(await badge.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)).toBe('rgb(198, 223, 250)');
     await page.getByRole('button', { name: strings.reader_focus_enter }).click();
     await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
   });

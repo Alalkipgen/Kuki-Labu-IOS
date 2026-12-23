@@ -1,3 +1,6 @@
+import type { ReaderBackground } from './readerBackground.ts';
+import { readerLayoutBackground } from './readerLayoutBackground.ts';
+
 // ReaderPageColors.kt: an accent tint on its backdrop, with a 4.5:1 ink fallback.
 type Rgb = [number, number, number];
 function rgb(hex: string): Rgb {
@@ -21,4 +24,14 @@ export function readerBadgeColors(backdrop: string, accent: string, text: string
   const a = luminance(ink), b = luminance(fill);
   const contrast = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   return { fill: hex(fill), ink: hex(contrast >= 4.5 ? ink : fallback) };
+}
+
+// Null means the current theme supplies the page and badge colors.
+export function readerBadgeForPage(layout: string, tint: ReaderBackground | null): { fill: string; ink: string } | null {
+  if (!tint && !['SPOTIFY_FULL', 'STAGE_PRO', 'MANUSCRIPT'].includes(layout)) return null;
+  const page = readerLayoutBackground(layout, tint);
+  if (!page?.canvas || !page.accent || !page.text) return null;
+  const backdrop = !tint && layout === 'SPOTIFY_FULL' ? '#172554' : page.canvas;
+  const dark = tint ? tint.canvas === '#0F172A' : layout === 'SPOTIFY_FULL' || layout === 'STAGE_PRO';
+  return readerBadgeColors(backdrop, page.accent, page.text, dark);
 }

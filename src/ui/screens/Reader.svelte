@@ -4,6 +4,7 @@
   import { songKey } from '../../domain/autoScrollMath.ts';
   import { onDestroy } from 'svelte';
   import { readerTintCardFill, type ReaderBackground, type ReaderCanvas } from '../../models/readerBackground.ts';
+  import { readerBadgeForPage } from '../../models/readerBadge.ts';
   import { readerLayoutBackground } from '../../models/readerLayoutBackground.ts';
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
@@ -47,6 +48,8 @@
   const split = $derived(layout === 'SPLIT_CARDS' || layout === 'APPLE_GLOW');
   let splitFill = $state<string | undefined>(undefined);
   const editorial = $derived(layout === 'EDITORIAL_DROP');
+  const badged = $derived(layout !== 'CARDED' && !minimal && !editorial && !split);
+  let badgePage = $state<{ fill: string; ink: string } | null>(null);
   let fullChorus = $state(true);
   let showSolfa = $state(true);
   let typography = $state(readerTypography(null, null, null));
@@ -71,7 +74,7 @@
     status = 'loading'; entry = null; expanded = [];
     void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground(), readLayout()]).then(([value, full, solfa, format, background, storedLayout]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; badgePage = readerBadgeForPage(storedLayout, background); onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; onBackground(null); };
   });
@@ -84,7 +87,7 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class={['page', { centered, emphasis, split }]} style:--reader-split-fill={splitFill} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', { centered, emphasis, split }]} style:--reader-split-fill={splitFill} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
@@ -96,6 +99,9 @@
           <div class="editorial-verse"><span aria-hidden="true" class="editorial-number">{index + 1}</span>
             <div class="editorial-lines">{#each verse as line}<LyricLine {line} />{/each}</div>
           </div>
+        {:else if badged}
+          <div class="badge-line"><span class="reader-badge" aria-hidden="true"><span>{index + 1}</span></span></div>
+          {#each verse as line}<LyricLine {line} />{/each}
         {:else}
           {#if minimal}<span aria-hidden="true" class="minimal-number">{index + 1}.</span>{/if}
           {#each verse as line, lineIndex}
@@ -145,6 +151,10 @@
   .centered .first { justify-content: center; }
   .emphasis .verse, .emphasis .chorus { font-weight: 700; }
   .split .verse { margin-left: 0; margin-right: 0; padding: 11px 14px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--reader-split-fill, var(--kl-card-bg)); }
+  .badge-line { margin-bottom: 4px; line-height: 0; }
+  .reader-badge { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 24px; min-height: 24px; padding: 0 4px; border-radius: var(--reader-verse-radius); clip-path: var(--reader-verse-clip); background: linear-gradient(var(--reader-verse-frame), var(--reader-verse-frame)), var(--reader-verse-fill); color: var(--reader-verse-ink); font-size: 12px; line-height: 16px; font-weight: 500; font-family: var(--reader-verse-font); font-variant-numeric: tabular-nums; }
+  .reader-badge::before { content: ''; position: absolute; z-index: -1; inset: var(--reader-verse-frame-width); border-radius: calc(var(--reader-verse-radius) - var(--reader-verse-frame-width)); background: var(--reader-verse-fill); }
+  :global(:root[data-style="AMOLED_MINT"]) .reader-badge::before, :global(:root[data-style="CYBERPUNK_SYNTH"]) .reader-badge::before { clip-path: polygon(var(--reader-verse-inner-cut) 0, calc(100% - var(--reader-verse-inner-cut)) 0, 100% var(--reader-verse-inner-cut), 100% calc(100% - var(--reader-verse-inner-cut)), calc(100% - var(--reader-verse-inner-cut)) 100%, var(--reader-verse-inner-cut) 100%, 0 calc(100% - var(--reader-verse-inner-cut)), 0 var(--reader-verse-inner-cut)); }
   .manuscript-divider { height: .6px; margin-top: 8px; background: var(--kl-accent); opacity: .22; }
   .editorial-verse { display: flex; align-items: flex-start; }
   .editorial-number { flex: 0 0 34px; font-size: 30px; line-height: 32px; font-weight: 900; color: var(--kl-accent); }
