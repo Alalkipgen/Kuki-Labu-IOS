@@ -516,6 +516,12 @@ cites a decision only after naming the feature.
   (102,400 bytes); the default font cap remains 100 KiB. The #124 build measured
   81,320 bytes and the incomplete backup work measured 82,387 bytes.
 
+- **Static bundle ceiling (W-114, 2026-12-23).** Replaces the W-108 figure. The owner
+  sets 125 KiB (128,000 bytes) gzip for all static JS/CSS chunks, including the service
+  worker, as the v1.0 hard ceiling; the default font cap remains 100 KiB. It covers
+  About & Licences and Hymn Updates (estimated near 107,000 bytes together) and Phase 5.
+  The style-customizer screens (Phase 5 item 8) are the designated v1.1 cut line.
+
 - **Phase 3–4 audit fixes (W-109, 2026-12-23).** Native share cancellation is
   not a failure. Reader auto-advance does not leak into ordinary navigation, iOS
   edge swipes are reserved, and pointer-capture failures are tolerated. Saved undo
@@ -534,3 +540,8 @@ cites a decision only after naming the feature.
   a cancelled share does not count as a backup. Changes made while sharing remain
   outstanding. The preference is local to this device. The Hymn data sheet storage
   line remains deferred until its network-isolation gate is reviewed.
+
+- **About static links (W-112, 2026-12-23).** The source audit allows the Android
+  source-code and privacy-policy URLs only as exact literal anchor hrefs in the About
+  screen. Fetch remains confined to the worker and all other network API bans remain
+  unchanged. The links are navigation, not permission for data downloads.
