@@ -54,6 +54,11 @@ user agent. Once the worker exists, or at phase 2, its suite and `tools/sw-contr
 built `dist/sw.js` must pass (shell precached, `/pack/*` never cached, other origins untouched),
 `tools/check-budgets.mjs` must pass on `dist/` (all static JS/CSS chunks, including the service worker, total at most 100 KiB gzip; the default font remains at most 100 KiB), and `e2e/offline-reload.spec.ts` must run in WebKit
 and go offline. `data/hymnUpdates.ts` stays failing until download verification exists.
+The source audit permits only two exact HTTPS destinations as literal `href` values on anchors in
+`src/ui/screens/About.svelte`: `https://github.com/Alalkipgen/Kuki-Labu` and
+`https://alalkipgen.github.io/Kuki-Labu/privacy.html`. Other URLs, dynamic href expressions,
+attribute spreads, and links in other files do not receive this exception. Fetch permissions and
+all other network API bans are unchanged; the two links are navigation, not fetch exceptions.
 Phase 1 also requires the planned domain files, settings and backup model files, and the merged backup, setlist-share and chordpro pins to exist; presence is not proof of correctness. The vector runner and behavior tests remain mandatory. If a later feature appears early, its unfinished verification still fails closed. These gate
 positions do not implement or waive any missing test.
 

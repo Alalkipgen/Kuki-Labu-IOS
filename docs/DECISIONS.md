@@ -534,3 +534,8 @@ cites a decision only after naming the feature.
   a cancelled share does not count as a backup. Changes made while sharing remain
   outstanding. The preference is local to this device. The Hymn data sheet storage
   line remains deferred until its network-isolation gate is reviewed.
+
+- **About static links (W-112, 2026-12-23).** The source audit allows the Android
+  source-code and privacy-policy URLs only as exact literal anchor hrefs in the About
+  screen. Fetch remains confined to the worker and all other network API bans remain
+  unchanged. The links are navigation, not permission for data downloads.
