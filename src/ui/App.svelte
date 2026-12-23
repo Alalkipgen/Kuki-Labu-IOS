@@ -30,6 +30,7 @@
     saved: strings.tab_saved,
   };
   let readerCanvas = $state<ReaderBackground | null>(null);
+  let readerFocus = $state(false);
   const covered = $derived(router.route.screen === 'reader');
 </script>
 
@@ -58,7 +59,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()} background={readerCanvas}><Reader bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} {startKeepAwake} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
+      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus}><Reader bind:focus={readerFocus} bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} {startKeepAwake} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
     {/if}
   </div>
 {/if}

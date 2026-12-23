@@ -391,3 +391,7 @@ cites a decision only after naming the feature.
 - **Reader visibility settings (W-81, 2026-12-23).** Show sol-fa and full chorus save locally;
   keep-screen-on is shown only on supported Home Screen devices. Other visibility controls await
   their corresponding screens or reader features.
+
+- **Reader focus mode (W-82, 2026-12-23).** A button or double tap hides reader chrome;
+  a persistent Exit button dims after three seconds and wakes on touch. Page swipe and the full
+  reader dock remain separate work.

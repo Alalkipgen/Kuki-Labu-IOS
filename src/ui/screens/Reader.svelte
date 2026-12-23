@@ -1,5 +1,6 @@
 <script lang="ts">
   // Reader: load full text only on demand; discard late results when the route changes.
+  import { onDestroy } from 'svelte';
   import type { ReaderBackground } from '../../models/readerBackground.ts';
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
@@ -12,7 +13,7 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, onBackground, startKeepAwake }: { bookId: string; number: number;
+  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, onBackground, startKeepAwake, focus = $bindable(false) }: { focus?: boolean; bookId: string; number: number;
     readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
     readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
     readBackground: () => Promise<ReaderBackground | null>; onBackground: (value: ReaderBackground | null) => void; startKeepAwake: () => () => void } = $props();
@@ -20,6 +21,20 @@
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);
   let pad = $state(false);
+  let focusWake = $state(0), focusDim = $state(false);
+  $effect(() => {
+    focusWake;
+    focusDim = false;
+    if (focus) {
+      const timer = setTimeout(() => { focusDim = true; }, 3000);
+      return () => clearTimeout(timer);
+    }
+  });
+  onDestroy(() => { focus = false; });
+  function toggleFocus(event: MouseEvent): void {
+    if (!(event.target instanceof Element) || event.target.closest('button, a, input, select, textarea')) return;
+    focus = !focus;
+  }
   let fullChorus = $state(true);
   let showSolfa = $state(true);
   let typography = $state(readerTypography(null, null, null));
@@ -55,7 +70,9 @@
 {:else if status === 'failed'}
   <p class="notice" role="alert">{loadError()}</p>
 {:else if entry && view}
-  <article class="page" style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <article class="page" onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
@@ -80,13 +97,15 @@
         </section>
       {/if}
     {/each}
-    <nav class="neighbours">
+    {#if !focus}<nav class="neighbours">
       <button type="button" disabled={adjacent[0] === null} aria-label={prevLabel()}
         onclick={() => adjacent[0] !== null && router.replace(`/reader/${bookId}/${adjacent[0]}`)}><span aria-hidden="true">‹</span></button>
       <button type="button" disabled={adjacent[1] === null} aria-label={nextLabel()}
         onclick={() => adjacent[1] !== null && router.replace(`/reader/${bookId}/${adjacent[1]}`)}><span aria-hidden="true">›</span></button>
-    </nav>
+      <button type="button" aria-label={strings.reader_focus_enter} onclick={() => { focus = true; }}>⛶</button>
+    </nav>{/if}
   </article>
+  {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}>✕</button>{/if}
   {#if pad}
     <Sheet title={strings.jump_number_title} closeLabel={strings.jump_close} onclose={() => (pad = false)}>
       <NumberPad initialBook={bookId} onopen={open} />
@@ -111,5 +130,8 @@
   .neighbours button { min-width: 48px; font-size: 28px; }
   .neighbours button:disabled { opacity: .38; }
   button { min-height: 44px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
+  .focus-exit { position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px); width: 44px; border-radius: 50%; background: var(--kl-icon-button-bg); color: var(--kl-icon-button-tint); opacity: .8; transition: opacity 300ms; }
+  .focus-exit.dim { opacity: .4; }
+  @media (prefers-reduced-motion: reduce) { .focus-exit { transition: none; } }
   .notice { margin: 20px; color: var(--kl-on-surface-variant); }
 </style>

@@ -7,15 +7,15 @@
   import { strings } from '../../strings.gen.ts';
   import Icon from './Icon.svelte';
 
-  let { onback, children, background = null }: { onback: () => void; children?: Snippet; background?: ReaderBackground | null } = $props();
+  let { onback, children, background = null, focus = false }: { onback: () => void; children?: Snippet; background?: ReaderBackground | null; focus?: boolean } = $props();
   const slide = () => ({ x: globalThis.innerWidth, opacity: 1, duration: prefersReducedMotion.current ? 0 : 300 });
 </script>
 
 <div class="screen" transition:fly={slide()} style:--kl-bg={background?.canvas} style:--kl-on-surface={background?.text}
   style:--kl-on-surface-variant={background?.meta} style:--kl-accent={background?.accent} style:--reader-chorus={background?.chorus}>
-  <header>
+  {#if !focus}<header>
     <button type="button" aria-label={strings.reader_back} onclick={onback}><Icon name="arrowBack" /></button>
-  </header>
+  </header>{/if}
   <main>{@render children?.()}</main>
 </div>
 
