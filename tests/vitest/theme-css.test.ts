@@ -27,6 +27,8 @@ describe('theme CSS', () => {
       expect(rule).toContain('--reader-verse-fill:');
       expect(rule).toContain('--reader-verse-ink:');
       expect(rule).toContain('--reader-verse-radius:');
+      expect(rule).toContain('--reader-split-badge-fill:');
+      expect(rule).toContain('--reader-split-badge-ink:');
     }
     expect(rules[UI_STYLES.indexOf('NOTHING_SWISS') + 1]).toContain('--reader-verse-radius:3px');
     expect(rules[UI_STYLES.indexOf('NEO_BRUTAL') + 1]).toContain('--reader-verse-radius:5px');

@@ -4,7 +4,7 @@
   import { songKey } from '../../domain/autoScrollMath.ts';
   import { onDestroy } from 'svelte';
   import { readerTintCardFill, type ReaderBackground, type ReaderCanvas } from '../../models/readerBackground.ts';
-  import { readerBadgeForPage } from '../../models/readerBadge.ts';
+  import { readerBadgeForPage, readerSplitBadgeForTint } from '../../models/readerBadge.ts';
   import { readerLayoutBackground } from '../../models/readerLayoutBackground.ts';
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
@@ -48,7 +48,7 @@
   const split = $derived(layout === 'SPLIT_CARDS' || layout === 'APPLE_GLOW');
   let splitFill = $state<string | undefined>(undefined);
   const editorial = $derived(layout === 'EDITORIAL_DROP');
-  const badged = $derived(layout !== 'CARDED' && !minimal && !editorial && !split);
+  const badged = $derived(layout !== 'CARDED' && !minimal && !editorial);
   let badgePage = $state<{ fill: string; ink: string } | null>(null);
   let fullChorus = $state(true);
   let showSolfa = $state(true);
@@ -74,7 +74,7 @@
     status = 'loading'; entry = null; expanded = [];
     void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground(), readLayout()]).then(([value, full, solfa, format, background, storedLayout]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; badgePage = readerBadgeForPage(storedLayout, background); onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; onBackground(null); };
   });
@@ -150,6 +150,7 @@
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }
   .emphasis .verse, .emphasis .chorus { font-weight: 700; }
+  .split { --reader-verse-fill: var(--reader-split-badge-fill); --reader-verse-ink: var(--reader-split-badge-ink); }
   .split .verse { margin-left: 0; margin-right: 0; padding: 11px 14px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--reader-split-fill, var(--kl-card-bg)); }
   .badge-line { margin-bottom: 4px; line-height: 0; }
   .reader-badge { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 24px; min-height: 24px; padding: 0 4px; border-radius: var(--reader-verse-radius); clip-path: var(--reader-verse-clip); background: linear-gradient(var(--reader-verse-frame), var(--reader-verse-frame)), var(--reader-verse-fill); color: var(--reader-verse-ink); font-size: 12px; line-height: 16px; font-weight: 500; font-family: var(--reader-verse-font); font-variant-numeric: tabular-nums; }

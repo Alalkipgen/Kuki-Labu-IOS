@@ -446,3 +446,7 @@ cites a decision only after naming the feature.
 - **Reader verse badges (W-95, 2026-12-23).** BOOK_PAGE, CENTERED, SPOTIFY_FULL,
   STAGE_PRO and MANUSCRIPT use Android's contrast-aware, theme-shaped verse badge above
   each stanza. Split-card badges and other layout details remain separate work.
+
+- **Split-card verse badges (W-96, 2026-12-23).** SPLIT_CARDS and APPLE_GLOW
+  number verses using the same badge shape, with contrast measured on the card fill
+  composited over the page. Other layout-specific styling remains separate work.

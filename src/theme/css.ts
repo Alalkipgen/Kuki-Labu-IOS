@@ -1,6 +1,6 @@
 // Theme CSS: one rule per Android style, from the generated tokens (docs/DESIGN.md §3). The build
 // serves it as virtual:kl-themes.css; <html data-style> picks a rule.
-import { readerBadgeColors } from '../models/readerBadge.ts';
+import { readerBadgeColors, readerSplitBadgeColors } from '../models/readerBadge.ts';
 import { styleTokens } from './tokens.gen.ts';
 import { cssColor, UI_STYLES, type UiStyle } from './tokens.ts';
 
@@ -60,12 +60,15 @@ const lengths: Record<string, (spec: Spec) => number> = {
 function declarations(style: UiStyle): string {
   const spec = styleTokens[style].spec;
   const badge = readerBadgeColors(spec.canvasBg, spec.colors.primary, spec.colors.onSurface, spec.isDark);
+  const splitBadge = readerSplitBadgeColors(spec.canvasBg, spec.cardBg, spec.colors.primary, spec.colors.onSurface, spec.isDark);
   const cut = spec.surfaceKind === 'CYBER_CUT';
   const radius = cut ? 0 : spec.surfaceKind === 'SWISS_GRID' ? 3 : spec.surfaceKind === 'BRUTAL' ? 5 : 9999;
   return [
     `color-scheme:${spec.isDark ? 'dark' : 'light'}`,
     `--reader-verse-fill:${badge.fill}`,
     `--reader-verse-ink:${badge.ink}`,
+    `--reader-split-badge-fill:${splitBadge.fill}`,
+    `--reader-split-badge-ink:${splitBadge.ink}`,
     `--reader-verse-frame:${spec.badgeBorder ? cssColor(spec.badgeBorder) : 'transparent'}`,
     `--reader-verse-frame-width:${spec.badgeBorder ? 1 : 0}px`,
     `--reader-verse-radius:${radius}px`,

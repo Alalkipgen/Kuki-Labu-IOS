@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readerBackground } from '../../src/models/readerBackground.ts';
-import { readerBadgeColors, readerBadgeForPage } from '../../src/models/readerBadge.ts';
+import { readerBadgeColors, readerBadgeForPage, readerSplitBadgeColors, readerSplitBadgeForTint } from '../../src/models/readerBadge.ts';
 
 describe('reader verse badge colors', () => {
   it.each([
@@ -18,6 +18,12 @@ describe('reader verse badge colors', () => {
     expect(readerBadgeForPage('MANUSCRIPT', null)).toEqual({ fill: '#EEDCCA', ink: '#9A3412' });
     expect(readerBadgeForPage('STAGE_PRO', null)).toEqual({ fill: '#38361D', ink: '#FDE047' });
     expect(readerBadgeForPage('CENTERED', readerBackground(1))).toEqual({ fill: '#C6DFFA', ink: '#0B50DA' });
+  });
+  it('composites split-card backdrops before checking ink contrast', () => {
+    expect(readerSplitBadgeColors('#FFE7F0FE', '#88FFFFFF', '#FF1D4ED8', '#FF0F172A', false)).toEqual({ fill: '#DAE4FA', ink: '#1D4ED8' });
+    expect(readerSplitBadgeColors('#FF0A0B0F', '#FF13151D', '#FF818CF8', '#FFF1F5F9', true)).toEqual({ fill: '#292D49', ink: '#F1F5F9' });
+    expect(readerSplitBadgeForTint(readerBackground(1))).toEqual({ fill: '#BBD3EE', ink: '#0F172A' });
+    expect(readerSplitBadgeForTint(null)).toBeNull();
   });
   it('rejects translucent or malformed inputs', () => {
     expect(() => readerBadgeColors('#80FFFFFF', '#000000', '#000000', false)).toThrow(RangeError);
