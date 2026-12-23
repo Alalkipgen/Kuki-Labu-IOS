@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: share a verse or the chorus as a lyric card picture from the ⋮ sheet.
 - Share: draw Android's lyric card (8 colours, 3 sizes) on the device.
 - Reader: share and import your chords as .cho files.
 - Build: the lyric card must pass a repeat-mark and pre-rendered sharing check before it ships.

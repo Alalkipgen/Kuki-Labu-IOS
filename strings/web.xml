@@ -58,4 +58,7 @@
     <string name="web_hymn_unavailable">Hymn updates are not configured for this build.</string>
     <string name="web_storage_used">Device storage used by this app: %1$s MiB</string>
     <string name="web_storage_unknown">Device storage usage is unavailable.</string>
+    <!-- Lyric card: Safari cannot share files here, or drawing failed. -->
+    <string name="web_card_hold_to_save">Touch and hold the image to save it.</string>
+    <string name="web_card_failed">Couldn\'t make the image.</string>
 </resources>

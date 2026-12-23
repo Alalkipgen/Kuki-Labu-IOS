@@ -13,6 +13,10 @@ export interface ReaderAdapter {
   saveChords: (key: EntryKey, sheet: string | null) => Promise<void>;
   shareChords: (text: string, name: string) => Promise<boolean>;
   readChordFile: (file: File) => Promise<string | null>;
+  readCardChoice: () => Promise<{ style: string | null; aspect: string | null }>;
+  saveCardChoice: (style: string, aspect: string) => Promise<void>;
+  canShareImage: (file: File) => boolean;
+  shareImage: (file: File) => Promise<boolean>;
   readTypography: () => Promise<ReaderTypography>;
   readBackground: () => Promise<ReaderBackground | null>;
   readLayout: () => Promise<string>;
