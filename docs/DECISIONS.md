@@ -489,3 +489,9 @@ cites a decision only after naming the feature.
   favourites; removals and collection deletion retain an undo snapshot, including
   the original favourite times and collection sync ID. Missing corpus entries stay
   visible and removable rather than disappearing from Saved.
+
+
+- **Reading history (W-104, 2026-12-23).** Opening a successfully loaded hymn
+  records its book and number locally; each atomic write retains the newest 100.
+  Saved groups them using local calendar-day boundaries. Clear can be undone
+  without replacing newer views; missing corpus entries stay removable.

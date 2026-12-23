@@ -14,6 +14,7 @@
   import { foldedChorusPreview, reading } from '../../state/reading.ts';
   import { router } from '../../state/router.svelte.ts';
   import { saved } from '../../state/saved.svelte.ts';
+  import { historyState } from '../../state/history.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import LyricLine from '../components/LyricLine.svelte';
   import Icon from '../components/Icon.svelte';
@@ -122,7 +123,7 @@
     status = 'loading'; entry = null; expanded = [];
     void Promise.all([adapter.readEntry(key), adapter.readFullChorus(), adapter.readSolfaSetting(), adapter.readTypography(), adapter.readBackground(), adapter.readLayout()]).then(([value, full, solfa, format, background, storedLayout]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); adapter.onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); adapter.onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed'; if (value) historyState.record(key);
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; adapter.onBackground(null); };
   });

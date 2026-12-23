@@ -5,7 +5,9 @@
   import { saved } from '../../state/saved.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import HymnRow from '../components/HymnRow.svelte';
+  import History from './History.svelte';
 
+  let showHistory = $state(false);
   let selected = $state<number | null>(null), name = $state(''), adding = $state(false), taken = $state(false);
   const collection = $derived(saved.rows.collections.find((item) => item.id === selected) ?? null);
   const keys = $derived(selected === null ? saved.rows.favourites : saved.rows.items.filter((item) => item.collectionId === selected));
@@ -30,6 +32,9 @@
   }
 </script>
 
+{#if showHistory}
+  <History onback={() => { showHistory = false; }} />
+{:else}
 <div class="saved">
   <h1>{strings.saved_title}</h1>
   {#if saved.failed}<p role="alert">{strings.web_saved_failed}</p>{/if}
@@ -76,8 +81,9 @@
     {/each}
   </ul>
   <h2>{strings.setlists_title}</h2>
-  <h2>{strings.history_title}</h2>
+  <button type="button" onclick={() => { showHistory = true; }}>{strings.history_title}</button>
 </div>
+{/if}
 
 <style>
   .saved { height: 100%; box-sizing: border-box; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 16px); }
