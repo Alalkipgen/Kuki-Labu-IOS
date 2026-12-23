@@ -1,7 +1,8 @@
 // Reader settings: read the Android chorus preference from the separate user database.
 import { clampDelaySec, clampDurationSec, parsePerSongDurations, serializePerSongDurations } from '../domain/autoScrollMath.ts';
+import { READER_LAYOUTS } from '../models/readerLocalSettings.ts';
 import type { AutoScrollSettings } from '../models/autoScroll.ts';
-import { parseOverrides } from '../domain/uiVariants.ts';
+import { parseOverrides, serializeOverrides } from '../domain/uiVariants.ts';
 import { DEFAULT_SETTINGS } from '../models/settings.ts';
 import { readerBackground, type ReaderBackground } from '../models/readerBackground.ts';
 import { readerTypography, type ReaderTypography } from '../models/readingTypography.ts';
@@ -87,5 +88,31 @@ export async function writeSongDuration(db: IDBDatabase, key: string, duration: 
       if (duration !== null) songs.set(key, clampDurationSec(duration));
       store.put(serializePerSongDurations(songs), 'per_song_auto_scroll');
     };
+  });
+}
+
+// Local controls use Android's saved keys; update layout without losing other overrides.
+export async function readLocalReaderSettings(db: IDBDatabase): Promise<{ duration: number; delay: number; background: number; layout: string }> {
+  const [scroll, layout, background] = await Promise.all([readAutoScroll(db, ''), readReaderLayout(db),
+    transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('reader_background'))]);
+  const value = background.result;
+  return { duration: scroll.globalDuration, delay: scroll.delay, layout,
+    background: typeof value === 'number' && Number.isInteger(value) ? Math.max(0, Math.min(5, value)) : 0 };
+}
+export async function writeLocalReaderSetting(db: IDBDatabase, key: 'duration' | 'delay' | 'background' | 'layout', value: number | string): Promise<void> {
+  await transact(db, 'settings', 'readwrite', (tx) => {
+    const store = tx.objectStore('settings');
+    if (key === 'layout' && typeof value === 'string' && (READER_LAYOUTS as readonly string[]).includes(value)) {
+      const request = store.get('ui_variant_overrides');
+      request.onsuccess = () => {
+        const overrides = parseOverrides(typeof request.result === 'string' ? request.result : null);
+        overrides.readerLayout = String(value);
+        store.put(serializeOverrides(overrides), 'ui_variant_overrides');
+      };
+    } else if (typeof value === 'number' && Number.isFinite(value)) {
+      if (key === 'duration') store.put(clampDurationSec(Math.round(value)), 'auto_scroll_duration_sec');
+      if (key === 'delay') store.put(clampDelaySec(Math.round(value)), 'auto_scroll_delay_sec');
+      if (key === 'background') store.put(Math.max(0, Math.min(5, Math.round(value))), 'reader_background');
+    }
   });
 }

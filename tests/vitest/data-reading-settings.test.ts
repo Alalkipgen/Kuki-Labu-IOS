@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
-import { readAutoScroll, writeSongDuration, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
+import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
 
 describe('reader chorus setting', () => {
   it('defaults to full and reads an explicit boolean from user storage', async () => {
@@ -62,5 +62,23 @@ it('reads the reader layout from Android variant overrides', async () => {
     await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(value, 'ui_variant_overrides'));
     expect(await readReaderLayout(db)).toBe('CARDED');
   }
+  db.close();
+});
+
+
+it('persists local defaults and preserves other variant overrides', async () => {
+  const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
+  expect(await readLocalReaderSettings(db)).toEqual({ duration: 150, delay: 0, background: 0, layout: 'CARDED' });
+  await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put('{"readerLayout":"CARDED","showRecentlyViewed":false}', 'ui_variant_overrides'));
+  await writeLocalReaderSetting(db, 'duration', 210);
+  await writeLocalReaderSetting(db, 'delay', 5);
+  await writeLocalReaderSetting(db, 'background', 5);
+  await writeLocalReaderSetting(db, 'layout', 'CENTERED');
+  expect(await readLocalReaderSettings(db)).toEqual({ duration: 210, delay: 5, background: 5, layout: 'CENTERED' });
+  expect(await readAutoScroll(db, 'fixture:1')).toEqual({ duration: 210, globalDuration: 210, delay: 5 });
+  const stored = await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('ui_variant_overrides'));
+  expect(JSON.parse(stored.result).showRecentlyViewed).toBe(false);
+  await writeLocalReaderSetting(db, 'layout', 'INVALID');
+  expect(await readReaderLayout(db)).toBe('CENTERED');
   db.close();
 });

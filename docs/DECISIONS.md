@@ -476,3 +476,9 @@ cites a decision only after naming the feature.
   neighbouring preview and explicit navigation buttons. Reader navigation, focus
   and auto-scroll share one safe-area-aware dock; bottom padding keeps lyrics clear.
   Reader services are passed through a typed adapter.
+
+
+- **Local reader settings (W-102, 2026-12-23).** Default auto-scroll duration and
+  delay, reader layout, and page tint are stored locally with Android's existing
+  backup keys and defaults. Layout writes retain the other known variant choices.
+  Hymn updates remain separate network-gated work.

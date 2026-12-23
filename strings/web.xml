@@ -22,4 +22,16 @@
     <string name="web_recent_save_failed">Couldn\'t save recent searches on this device.</string>
     <!-- Settings stay local to the device. -->
     <string name="web_settings_save_failed">Couldn\'t save settings on this device.</string>
+    <!-- Reader layout labels follow Android UiVariantModels.kt. -->
+    <string name="web_reader_layout">Reader layout</string>
+    <string name="web_layout_carded">Editorial Clean</string>
+    <string name="web_layout_book_page">Hymnbook Page</string>
+    <string name="web_layout_centered">Worship Centered</string>
+    <string name="web_layout_spotify_full">Spotify Full-Bleed</string>
+    <string name="web_layout_apple_glow">Apple Music Glow</string>
+    <string name="web_layout_split_cards">Split Stanza Cards</string>
+    <string name="web_layout_minimal_zen">Minimal Zen</string>
+    <string name="web_layout_editorial_drop">Editorial Drop-Cap</string>
+    <string name="web_layout_stage_pro">Stage Choir Pro</string>
+    <string name="web_layout_manuscript">Manuscript Paper</string>
 </resources>
