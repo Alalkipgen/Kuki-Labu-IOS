@@ -16,6 +16,8 @@ import { readRecentSearches, writeRecentSearches } from './data/recentSearches.t
 import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
+import { createHymnUpdateFlow } from './data/hymnUpdateFlow.ts';
+import { storageEstimate } from './platform/storageEstimate.ts';
 import type { EntryKey } from './models/hymn.ts';
 import type { ReaderLocalKey } from './models/readerLocalSettings.ts';
 import type { ReaderVisibilityKey } from './models/readerVisibility.ts';
@@ -99,6 +101,15 @@ const applyBackup = async (contents: BackupContents) => {
   recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items));
   return result;
 };
+// Production trust is intentionally not configured until owner approval of the separate release stage.
+const updateFlow = createHymnUpdateFlow({ trust: null, appVersion: 0, db: hymnsDb, installed: async () => {
+  const loaded = await loadCorpus(await hymnsDb());
+  return { dataVersion: loaded?.meta.dataVersion ?? 0, contentHash: loaded?.meta.contentHash ?? null };
+} });
+const hymnUpdates = {
+  check: () => updateFlow.check(),
+  install: async () => { const result = await updateFlow.install(); if (result.kind === 'imported') corpus.load(result.corpus); return result; },
+};
 const readEntry = async (key: EntryKey) => loadEntry(await hymnsDb(), key);
 
 async function boot(): Promise<void> {
@@ -130,7 +141,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
+mount(App, { target: document.getElementById('app')!, props: { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
 void userDb().then((db) => setlists.connect({
   read: () => readSetlists(db), create: (name) => createSetlist(db, name, Date.now(), crypto.randomUUID()),

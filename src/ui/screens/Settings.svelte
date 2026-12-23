@@ -9,11 +9,14 @@
   import type { Decoded } from '../../domain/backup.ts';
   import type { BackupContents, RestoreCounts } from '../../models/backup.ts';
   import Sheet from '../components/Sheet.svelte';
+  import HymnUpdates from '../components/HymnUpdates.svelte';
+  import type { HymnUpdateAdapter } from '../../models/hymnUpdateAdapter.ts';
   import { backupReminder } from '../../state/backupReminder.svelte.ts';
 
-  let { prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
+  let { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
     readVisibility: () => Promise<ReaderVisibility>; saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
+  let showHymnUpdates = $state(false);
   let prepared = $state<string | null>(null), incoming = $state.raw<BackupContents | null>(null);
   let backupBusy = $state(false), backupMessage = $state(''), backupError = $state(false);
   function describe(counts: RestoreCounts): string {
@@ -163,6 +166,7 @@
     </select>
   </section>
   <section>
+    <button type="button" onclick={() => { showHymnUpdates = true; }}>{strings.hymns_title}</button>
     {#if backupReminder.due}<p>{strings.web_backup_reminder_body}</p>{/if}
     <label class="switch"><span>{strings.web_backup_reminder_enabled}</span><input type="checkbox" checked={backupReminder.enabled} disabled={!backupReminder.ready || backupReminder.busy} onchange={(event) => {
       const next = event.currentTarget.checked; event.currentTarget.checked = backupReminder.enabled; void backupReminder.setEnabled(next);
@@ -183,6 +187,10 @@
     {/each}
   </section>
 </div>
+
+{#if showHymnUpdates}
+  <HymnUpdates adapter={hymnUpdates} {storageEstimate} onclose={() => { showHymnUpdates = false; }} />
+{/if}
 
 {#if prepared !== null}
   <Sheet title={strings.settings_backup_save} closeLabel={strings.settings_close} onclose={() => { prepared = null; }}>
