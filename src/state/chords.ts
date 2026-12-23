@@ -1,6 +1,6 @@
 // Chords: the reader's own where they fit the words, else the book's, each only when every line matches (W-117).
 import { forHymn, isKey, words, type Hymn, type Line } from '../domain/chordPro.ts';
-import { blank, hasChords, keyFromSolfa, read } from '../domain/chordSheet.ts';
+import { blank, hasChords, keyFromSolfa, read, write } from '../domain/chordSheet.ts';
 import { tonic, withBass, withEnding } from '../domain/chordPalette.ts';
 import { trimKotlin } from '../domain/normalize.ts';
 import type { HymnText } from '../models/hymn.ts';
@@ -44,4 +44,10 @@ export function draftChord(draft: { none: boolean; base: string | null; ending: 
   if (draft.base === null) return draft.key === null ? null : tonic(draft.key);
   const ended = draft.ending === null ? draft.base : withEnding(draft.base, draft.ending) ?? draft.base;
   return draft.bass === null ? ended : withBass(ended, draft.bass);
+}
+
+// An imported .cho file becomes the reader's own chords only when it fits these words and has chords.
+export function importedSheet(content: string, text: HymnText): string | null {
+  const parsed = read(content, text.verses, text.chorus);
+  return parsed && hasChords(parsed.chords) ? write(parsed.key, parsed.chords) : null;
 }

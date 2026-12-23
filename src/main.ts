@@ -60,6 +60,11 @@ const readChords = async (key: EntryKey) => {
 };
 const saveChords = async (key: EntryKey, sheet: string | null) => saveUserChords(await userDb(), key, sheet, Date.now());
 const shareChords = (text: string, name: string) => shareFile(text, name, 'text/plain');
+// Android reads at most 64 KiB of UTF-8 and drops a byte-order mark.
+const readChordFile = async (file: File) => {
+  if (file.size > 64 * 1024) return null;
+  try { return (await readFileText(file)).replace(/^\uFEFF/, ''); } catch { return null; }
+};
 const readTypography = async () => {
   try { return await readReaderTypography(await userDb()); }
   catch { return readerTypography(null, null, null); }
@@ -150,7 +155,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
+mount(App, { target: document.getElementById('app')!, props: { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
 void userDb().then((db) => setlists.connect({
   read: () => readSetlists(db), create: (name) => createSetlist(db, name, Date.now(), crypto.randomUUID()),

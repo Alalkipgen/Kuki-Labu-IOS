@@ -18,8 +18,9 @@
   import { saved } from '../../state/saved.svelte.ts';
   import { historyState } from '../../state/history.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
-  import { editorStart, readerChords } from '../../state/chords.ts';
+  import { editorStart, importedSheet, readerChords } from '../../state/chords.ts';
   import { fileName, hasChords, outOfDate, write } from '../../domain/chordSheet.ts';
+  import type { EntryKey } from '../../models/hymn.ts';
   import { forHymn, type Hymn } from '../../domain/chordPro.ts';
   import ChordEditor from '../components/ChordEditor.svelte';
   import { display as chordName } from '../../domain/chordPalette.ts';
@@ -78,7 +79,8 @@
   }
   let editing = $state.raw<ReturnType<typeof editorStart> | null>(null);
   let askReplace = $state(false);
-  let chordNotice = $state<{ text: string; alert: boolean } | null>(null);
+  let chordNotice = $state.raw<{ text: string; alert?: boolean; undo?: () => void } | null>(null);
+  let more = $state(false);
   const bookChords = $derived(entry !== null && forHymn(entry.text.verses, entry.text.chords, entry.text.chorus, entry.text.chorusChords) !== null);
   function editChords(replace = false): void {
     if (!entry) return;
@@ -93,9 +95,31 @@
     void adapter.shareChords(`{title: ${entry.number}. ${view.title}}\n${chordSource.sheet}`, fileName(entry.number, view.title))
       .catch(() => { askReplace = false; chordNotice = { text: strings.chords_share_failed, alert: true }; });
   }
-  async function storeChords(sheet: string | null): Promise<boolean> {
+  function shareChords(): void {
+    if (!entry || !view || !chords) return;
+    more = false;
+    const title = `${entry.number}. ${view.title}`;
+    void adapter.shareChords(write(chords.key, chords.hymn, title), fileName(entry.number, view.title))
+      .catch(() => { chordNotice = { text: strings.chords_share_failed, alert: true }; });
+  }
+  async function importChords(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !entry) return;
+    more = false; chordNotice = null;
+    const target = entry, before = chordSource.sheet;
+    const content = await adapter.readChordFile(file);
+    if (entry !== target) return;
+    const sheet = content === null ? null : importedSheet(content, target.text);
+    if (sheet === null) { chordNotice = { text: content === null ? strings.chords_import_failed : strings.chords_import_mismatch, alert: true }; return; }
+    if (!(await storeChords(sheet))) return;
+    if (!chordSource.show) await toggleChords();
+    const key: EntryKey = { bookId: target.bookId, number: target.number };
+    chordNotice = { text: strings.chords_imported, undo: () => { chordNotice = null; if (entry === target) void storeChords(before, key); } };
+  }
+  async function storeChords(sheet: string | null, key: EntryKey = { bookId, number }): Promise<boolean> {
     chordSource = { ...chordSource, sheet };
-    try { await adapter.saveChords({ bookId, number }, sheet); return true; }
+    try { await adapter.saveChords(key, sheet); return true; }
     catch { chordNotice = { text: strings.web_settings_save_failed, alert: true }; return false; }
   }
   function chordsChanged(key: string | null, hymn: Hymn): void { void storeChords(hasChords(hymn) ? write(key, hymn) : null); }
@@ -177,7 +201,7 @@
   $effect(() => {
     const key = { bookId, number };
     let active = true;
-    status = 'loading'; entry = null; expanded = []; editing = null; askReplace = false; chordNotice = null;
+    status = 'loading'; entry = null; expanded = []; editing = null; askReplace = false; chordNotice = null; more = false;
     void Promise.all([adapter.readEntry(key), adapter.readFullChorus(), adapter.readSolfaSetting(), adapter.readTypography(), adapter.readBackground(), adapter.readLayout(), adapter.readChords(key)]).then(([value, full, solfa, format, background, storedLayout, own]) => {
       if (!active) return;
       fullChorus = full; showSolfa = solfa; chordSource = own; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); adapter.onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed'; if (value) historyState.record(key);
@@ -202,8 +226,12 @@
       <div class="chord-actions">
         {#if chords}<button type="button" class="chord-chip" aria-pressed={chordSource.show} disabled={chordBusy} onclick={toggleChords}>{chordLabel()}</button>{/if}
         <button type="button" class="chord-edit" onclick={() => editChords()}>{chords ? strings.reader_edit_chords : strings.reader_add_chords}</button>
+        <button type="button" class="more" aria-label={strings.reader_more_options} aria-haspopup="dialog" onclick={() => (more = true)}>⋮</button>
       </div>
-      {#if chordNotice}<p class="details" role={chordNotice.alert ? 'alert' : 'status'}>{chordNotice.text}</p>{/if}
+      {#if chordNotice}
+        <p class="details" role={chordNotice.alert ? 'alert' : 'status'}>{chordNotice.text}</p>
+        {#if chordNotice.undo}<button type="button" class="chord-undo" onclick={chordNotice.undo}>{strings.undo}</button>{/if}
+      {/if}
     </header>
     {#each view.verses as verse, index}
       <section class="verse" aria-label={verseLabel(index + 1)}>
@@ -273,6 +301,15 @@
     {/key}
   {/if}
   {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}>✕</button>{/if}
+  {#if more}
+    <Sheet title={strings.reader_more_options} closeLabel={strings.jump_close} onclose={() => (more = false)}>
+      <div class="ask">
+        {#if chords}<button type="button" onclick={shareChords}>{strings.reader_share_chords}</button>{/if}
+        <!-- Any file, as on Android: a .cho picker filter greys files out on iOS. -->
+        <label class="import">{strings.reader_import_chords}<input type="file" onchange={(event) => void importChords(event.currentTarget)} /></label>
+      </div>
+    </Sheet>
+  {/if}
   {#if askReplace}
     <Sheet title={strings.chords_out_of_date_title} closeLabel={strings.jump_cancel} onclose={() => (askReplace = false)}>
       <p>{strings.chords_out_of_date_body}</p>
@@ -324,6 +361,10 @@
   .chord-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
   .centered .chord-actions { justify-content: center; }
   .ask { display: flex; flex-direction: column; gap: 8px; }
+  .more { min-width: 44px; font-size: 22px; }
+  .import { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--kl-accent); cursor: pointer; }
+  .import input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .import:focus-within { outline: 2px solid var(--kl-accent); border-radius: 8px; }
   .ask .danger { color: var(--kl-error); }
   .chord-chip { min-width: 44px; padding: 0 14px; border: 1px solid var(--kl-badge-border); border-radius: 999px; font-size: 14px; font-weight: 600; }
   .chord-chip[aria-pressed="true"] { background: var(--kl-badge-bg); color: var(--kl-badge-text); }

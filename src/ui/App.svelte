@@ -26,8 +26,8 @@
   import type { BackupContents, RestoreCounts } from '../models/backup.ts';
   import Saved from './screens/Saved.svelte';
 
-  let { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
-    readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readChords: ReaderAdapter['readChords']; saveChords: ReaderAdapter['saveChords']; shareChords: ReaderAdapter['shareChords']; readTypography: () => Promise<ReaderTypography>;
+  let { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+    readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readChords: ReaderAdapter['readChords']; saveChords: ReaderAdapter['saveChords']; shareChords: ReaderAdapter['shareChords']; readChordFile: ReaderAdapter['readChordFile']; readTypography: () => Promise<ReaderTypography>;
     readBackground: () => Promise<ReaderBackground | null>; readLayout: () => Promise<string>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void>; readVisibility: () => Promise<ReaderVisibility>;
     saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
 
@@ -36,7 +36,7 @@
   let readerCanvas = $state<ReaderCanvas | null>(null);
   let readerFocus = $state(false);
   let readerScroll = $state<HTMLElement>();
-  const readerAdapter: ReaderAdapter = $derived({ readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readTypography,
+  const readerAdapter: ReaderAdapter = $derived({ readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readTypography,
     saveShowChords: (value) => saveVisibility('show_chords', value),
     readBackground, readLayout, startKeepAwake, loadAutoScroll, saveAutoDuration,
     onBackground: (value) => { readerCanvas = value; } });
