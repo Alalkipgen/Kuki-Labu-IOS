@@ -26,3 +26,8 @@ export async function readReaderBackground(db: IDBDatabase): Promise<ReaderBackg
   const value = (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('reader_background'))).result;
   return readerBackground(value);
 }
+
+export async function readKeepScreenOn(db: IDBDatabase): Promise<boolean> {
+  const value = (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('keep_screen_on'))).result;
+  return typeof value === 'boolean' ? value : DEFAULT_SETTINGS.keep_screen_on;
+}

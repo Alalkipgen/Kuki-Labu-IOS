@@ -5,12 +5,13 @@ import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
-import { readReaderBackground, readReaderTypography, readRepeatChorusFull, readShowSolfa } from './data/readingSettings.ts';
+import { readKeepScreenOn, readReaderBackground, readReaderTypography, readRepeatChorusFull, readShowSolfa } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
 import type { EntryKey } from './models/hymn.ts';
 import { copyText } from './platform/clipboard.ts';
-import { detectBrowser, detectDisplayMode } from './platform/env.ts';
+import { detectBrowser, detectDisplayMode, supportsHomeScreenWakeLock } from './platform/env.ts';
+import { keepScreenAwake } from './platform/wakeLock.ts';
 import { requestPersistence } from './platform/persist.ts';
 import { registerServiceWorker } from './platform/swRegister.ts';
 import { app } from './state/app.svelte.ts';
@@ -40,6 +41,16 @@ const readTypography = async () => {
 const readBackground = async () => {
   try { return await readReaderBackground(await userDb()); }
   catch { return null; }
+};
+const startKeepAwake = () => {
+  let stopped = false;
+  let release = () => {};
+  if (supportsHomeScreenWakeLock()) {
+    void userDb().then(readKeepScreenOn).then((enabled) => {
+      if (enabled && !stopped) release = keepScreenAwake();
+    }).catch(() => {});
+  }
+  return () => { stopped = true; release(); };
 };
 const readEntry = async (key: EntryKey) => loadEntry(await hymnsDb(), key);
 
@@ -72,7 +83,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground } });
+mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake } });
 void boot();
 void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));

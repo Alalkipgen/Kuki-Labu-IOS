@@ -12,10 +12,10 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, onBackground }: { bookId: string; number: number;
+  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, onBackground, startKeepAwake }: { bookId: string; number: number;
     readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
     readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
-    readBackground: () => Promise<ReaderBackground | null>; onBackground: (value: ReaderBackground | null) => void } = $props();
+    readBackground: () => Promise<ReaderBackground | null>; onBackground: (value: ReaderBackground | null) => void; startKeepAwake: () => () => void } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);
@@ -35,6 +35,8 @@
     pad = false;
     router.open(`/reader/${nextBook}/${nextNumber}`);
   }
+
+  $effect(() => startKeepAwake());
 
   $effect(() => {
     const key = { bookId, number };
