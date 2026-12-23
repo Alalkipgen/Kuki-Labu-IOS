@@ -413,3 +413,7 @@ cites a decision only after naming the feature.
 
 - **Editorial Drop numbering (W-87, 2026-12-23).** EDITORIAL_DROP places the large verse
   numeral beside the stanza. Its other styling and the remaining layouts are separate work.
+
+- **Spotify Full palette (W-88, 2026-12-23).** The Spotify reader layout uses Android's
+  blue gradient, light lyric and metadata colors, and bold lyrics; an explicit reader tint wins.
+  Verse badge and chorus styling remain separate work.

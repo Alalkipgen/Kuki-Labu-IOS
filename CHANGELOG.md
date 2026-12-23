@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: Spotify Full uses its blue gradient and bold, light lyrics.
 - Reader: Editorial Drop places a large verse number beside each stanza.
 - Reader: Minimal Zen shows a small verse number above each stanza.
 - Reader: a saved centered layout aligns the heading, verses and chorus.
