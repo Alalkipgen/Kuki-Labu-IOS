@@ -52,3 +52,22 @@ test('fetch and user-agent use are allowed only in their audited files', () => {
   assert.ok(has('src/platform/env.ts', 'navigator.userAgentData').includes('user-agent detection'));
   assert.ok(has('src/domain/env.ts', 'navigator.userAgent').includes('domain globals'));
 });
+
+test('only the exact reviewed About links are allowed as literal anchors in the designated screen', () => {
+  const path = 'src/ui/screens/About.svelte';
+  const repo = 'https://github.com/Alalkipgen/Kuki-Labu';
+  const privacy = 'https://alalkipgen.github.io/Kuki-Labu/privacy.html';
+  const anchor = (url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">Link</a>`;
+  assert.deepEqual(inspectSource(path, `${anchor(repo)}${anchor(privacy)}`), []);
+  for (const url of [`${repo}/other`, `${repo}.example`, 'http://github.com/Alalkipgen/Kuki-Labu',
+    'wss://github.com/Alalkipgen/Kuki-Labu', 'https://alalkipgen.github.io/Kuki-Labu/elsewhere']) {
+    has(path, anchor(url), 'network not yet permitted');
+  }
+  has('src/ui/screens/Other.svelte', anchor(repo), 'network not yet permitted');
+  has(path, `<img src="${repo}" />`, 'network not yet permitted');
+  has(path, `<script>const x = '${repo}';</script>`, 'network not yet permitted');
+  has(path, `<a href={'${repo}'}>Link</a>`, 'network not yet permitted');
+  has(path, `<a href="${repo}" {...props}>Link</a>`, 'network not yet permitted');
+  has(path, `${anchor(repo)}<script>fetch('/pack')</script>`, 'network not yet permitted');
+  has(path, `${anchor(privacy)}<script>new WebSocket('/')</script>`, 'network not yet permitted');
+});
