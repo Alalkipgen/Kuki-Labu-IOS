@@ -247,3 +247,151 @@ test('focus mode hides reader chrome, wakes its exit control and restores naviga
   await page.locator('article.page h1').dblclick();
   await expect(exit).toHaveCount(0);
 });
+
+test('auto-scroll persists its duration and pauses on a page touch', async ({ page }) => {
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.evaluate((songId) => new Promise<void>((resolve, reject) => {
+    const request = indexedDB.open('kuki-hymns');
+    request.onerror = () => reject(request.error);
+    request.onsuccess = () => {
+      const tx = request.result.transaction('songs', 'readwrite'), store = tx.objectStore('songs');
+      const get = store.get(songId);
+      get.onsuccess = () => store.put({ ...get.result, verses: Array.from({ length: 30 }, (_, i) => [`Synthetic line ${i}`]) });
+      tx.oncomplete = () => { request.result.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+  }), entry.songId);
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  await page.getByRole('button', { name: formatString('reader_autoscroll_faster', 10) }).click();
+  await expect(page.getByText(formatString('reader_autoscroll_total', '2:20'))).toBeVisible();
+  await page.reload();
+  await expect(page.getByText(formatString('reader_autoscroll_total', '2:20'))).toBeVisible();
+  await page.getByRole('button', { name: strings.reader_autoscroll_play }).click();
+  await expect(page.getByRole('button', { name: strings.reader_autoscroll_pause })).toBeVisible();
+  const main = page.locator('.screen main');
+  await expect.poll(() => main.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await page.locator('article.page h1').dispatchEvent('pointerdown');
+  await expect(page.getByRole('button', { name: strings.reader_autoscroll_resume_play })).toBeVisible();
+  await page.getByRole('button', { name: strings.reader_autoscroll_stop }).click();
+  await page.getByRole('button', { name: formatString('reader_autoscroll_reset', '2:30') }).click();
+  await expect(page.getByText(formatString('reader_autoscroll_total', '2:30'))).toBeVisible();
+});
+
+test('auto-scroll pauses a countdown and resumes with reduced-motion jumps', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.evaluate((songId) => Promise.all([
+    new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-hymns');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('songs', 'readwrite'), store = tx.objectStore('songs');
+        const get = store.get(songId);
+        get.onsuccess = () => store.put({ ...get.result, verses: Array.from({ length: 40 }, (_, i) => [`Fixture line ${i}`]) });
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }),
+    new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-user');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('settings', 'readwrite'), store = tx.objectStore('settings');
+        store.put(30, 'auto_scroll_duration_sec'); store.put(5, 'auto_scroll_delay_sec');
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }),
+  ]), entry.songId);
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  const main = page.locator('.screen main');
+  await page.getByRole('button', { name: strings.reader_autoscroll_play }).click();
+  await expect(page.getByText(formatString('reader_autoscroll_starting', 5))).toBeVisible();
+  expect(await main.evaluate((el) => el.scrollTop)).toBe(0);
+  await page.locator('article.page h1').click();
+  await page.getByRole('button', { name: strings.reader_autoscroll_resume_play }).click();
+  await expect.poll(() => main.evaluate((el) => el.scrollTop), { timeout: 8000 }).toBeGreaterThan(40);
+});
+
+test('auto-scroll countdown clamps a delayed animation frame', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await installFixture(page);
+  await page.evaluate(() => new Promise<void>((resolve, reject) => {
+    const open = indexedDB.open('kuki-user');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const tx = open.result.transaction('settings', 'readwrite');
+      tx.objectStore('settings').put(5, 'auto_scroll_delay_sec');
+      tx.oncomplete = () => { open.result.close(); resolve(); };
+      tx.onabort = () => reject(tx.error);
+    };
+  }));
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  const play = page.getByRole('button', { name: strings.reader_autoscroll_play });
+  await expect(play).toBeVisible();
+  await page.evaluate(() => {
+    let callback: FrameRequestCallback | undefined;
+    Object.assign(window, { testFrame: (now: number) => { const next = callback; callback = undefined; if (!next) return false; next(now); return true; } });
+    window.requestAnimationFrame = (next) => { callback = next; return 1; };
+    window.cancelAnimationFrame = () => {};
+  });
+  await play.dispatchEvent('click');
+  await expect(page.getByText(formatString('reader_autoscroll_starting', 5))).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { testFrame: (now: number) => boolean }).testFrame(1000))).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { testFrame: (now: number) => boolean }).testFrame(7000))).toBe(true);
+  await expect(page.getByText(formatString('reader_autoscroll_starting', 5))).toBeVisible();
+});
+
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`reader navigation stays clickable above auto-scroll at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const { rows } = await fixtureData();
+    const first = rows.entries.find((item) => rows.entries.some((other) => other.bookId === item.bookId && other.number > item.number));
+    expect(first).toBeTruthy();
+    const next = rows.entries.filter((item) => item.bookId === first!.bookId && item.number > first!.number).sort((a, b) => a.number - b.number)[0];
+    await installFixture(page);
+    await page.evaluate((songId) => new Promise<void>((resolve, reject) => {
+      const open = indexedDB.open('kuki-hymns');
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const tx = open.result.transaction('songs', 'readwrite'), store = tx.objectStore('songs');
+        const get = store.get(songId);
+        get.onsuccess = () => store.put({ ...get.result, verses: Array.from({ length: 20 }, (_, i) => [`Synthetic line ${i}`]) });
+        tx.oncomplete = () => { open.result.close(); resolve(); };
+        tx.onabort = () => reject(tx.error);
+      };
+    }), first!.songId);
+    await page.goto(`/reader/${first!.bookId}/${first!.number}`);
+    const main = page.locator('.screen main');
+    const nextButton = page.getByRole('button', { name: formatString('reader_next_number', next.number) });
+    await expect(nextButton).toBeVisible();
+    await expect(page.locator('.autoscroll')).toBeVisible();
+    // Deliberately align the middle navigation button with the floating controls.
+    await main.evaluate((el) => {
+      const button = el.querySelectorAll<HTMLElement>('nav.neighbours button')[1];
+      const bar = el.querySelector<HTMLElement>('.autoscroll')!;
+      el.scrollTop = el.scrollHeight;
+      el.scrollTop += button.getBoundingClientRect().top - bar.getBoundingClientRect().top;
+    });
+    const hit = await nextButton.evaluate((button) => {
+      const a = button.getBoundingClientRect(), b = document.querySelector('.autoscroll')!.getBoundingClientRect();
+      const x = a.left + a.width / 2, y = a.top + a.height / 2;
+      return { overlaps: x > b.left && x < b.right && y > b.top && y < b.bottom,
+        targetsButton: button.contains(document.elementFromPoint(x, y)) };
+    });
+    expect(hit).toEqual({ overlaps: true, targetsButton: true });
+    await nextButton.click();
+    await expect(page).toHaveURL(`/reader/${next.bookId}/${next.number}`);
+    await page.getByRole('button', { name: formatString('reader_prev_number', first!.number) }).click();
+    await expect(page).toHaveURL(`/reader/${first!.bookId}/${first!.number}`);
+    await page.getByRole('button', { name: strings.reader_focus_enter }).click();
+    await expect(page.getByRole('button', { name: strings.reader_focus_exit })).toBeVisible();
+  });
+}

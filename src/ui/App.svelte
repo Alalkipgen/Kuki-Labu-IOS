@@ -2,6 +2,7 @@
   // The app frame: the four tabs stay mounted, so each keeps its place; the reader opens over them.
   // A browser tab shows the install guide and an in-app browser the "Open in Safari" screen
   // (docs/DESIGN.md §8). Screens arrive item by item (docs/PLAN.md Phase 3).
+  import type { AutoScrollSettings } from '../models/autoScroll.ts';
   import type { ReaderBackground } from '../models/readerBackground.ts';
   import type { ReaderTypography } from '../models/readingTypography.ts';
   import type { ReaderVisibility, ReaderVisibilityKey } from '../models/readerVisibility.ts';
@@ -20,7 +21,7 @@
   import Reader from './screens/Reader.svelte';
   import Settings from './screens/Settings.svelte';
 
-  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
     readBackground: () => Promise<ReaderBackground | null>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void>; readVisibility: () => Promise<ReaderVisibility>;
     saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
@@ -31,6 +32,7 @@
   };
   let readerCanvas = $state<ReaderBackground | null>(null);
   let readerFocus = $state(false);
+  let readerScroll = $state<HTMLElement>();
   const covered = $derived(router.route.screen === 'reader');
 </script>
 
@@ -59,7 +61,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus}><Reader bind:focus={readerFocus} bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} {startKeepAwake} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
+      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} {loadAutoScroll} {saveAutoDuration} bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} {startKeepAwake} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
     {/if}
   </div>
 {/if}

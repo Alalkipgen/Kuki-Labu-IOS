@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
-import { readKeepScreenOn, readReaderBackground, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
+import { readAutoScroll, writeSongDuration, readKeepScreenOn, readReaderBackground, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
 
 describe('reader chorus setting', () => {
   it('defaults to full and reads an explicit boolean from user storage', async () => {
@@ -37,4 +37,15 @@ describe('reader chorus setting', () => {
     expect((await readReaderVisibility(db)).show_solfa).toBe(true);
     db.close();
   });
+});
+
+
+it('stores synthetic per-song auto-scroll duration and resets to the global value', async () => {
+  const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
+  await expect(readAutoScroll(db, 'fixture:1')).resolves.toEqual({ duration: 150, globalDuration: 150, delay: 0 });
+  await writeSongDuration(db, 'fixture:1', 170);
+  expect((await readAutoScroll(db, 'fixture:1')).duration).toBe(170);
+  await writeSongDuration(db, 'fixture:1', null);
+  expect((await readAutoScroll(db, 'fixture:1')).duration).toBe(150);
+  db.close();
 });

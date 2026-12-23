@@ -1,0 +1,94 @@
+<script lang="ts">
+  // Reader auto-scroll uses Android's saved durations and the shared timing math.
+  import { untrack } from 'svelte';
+  import { prefersReducedMotion } from 'svelte/motion';
+  import { clampDurationSec, DURATION_STEP_SEC, formatDuration, pixelsPerSecond, REDUCED_MOTION_JUMP_LINES, reducedMotionJump, remainingSec } from '../../domain/autoScrollMath.ts';
+  import type { AutoScrollSettings } from '../../models/autoScroll.ts';
+  import { formatString, strings } from '../../strings.gen.ts';
+
+  let { scroll, key, hidden, lineHeight, load, save }: { scroll: HTMLElement; key: string; hidden: boolean; lineHeight: number;
+    load: (key: string) => Promise<AutoScrollSettings>; save: (key: string, duration: number | null) => Promise<void> } = $props();
+  let settings = $state<AutoScrollSettings | null>(null);
+  let active = $state(false), running = $state(false), seconds = $state(0), progress = $state(0), saving = $state(false), failed = $state(false);
+  const left = $derived(remainingSec(settings?.duration ?? 150, progress));
+  const statusText = () => seconds > 0 ? formatString('reader_autoscroll_starting', seconds) : active ? formatString('reader_autoscroll_left', formatDuration(left)) : formatString('reader_autoscroll_total', formatDuration(settings?.duration ?? 150));
+  const fasterLabel = () => formatString('reader_autoscroll_faster', DURATION_STEP_SEC);
+  const slowerLabel = () => formatString('reader_autoscroll_slower', DURATION_STEP_SEC);
+  const resetLabel = () => formatString('reader_autoscroll_reset', formatDuration(settings?.globalDuration ?? 150));
+
+  $effect(() => {
+    let live = true;
+    void load(key).then((value) => { if (live) settings = value; }).catch(() => { if (live) failed = true; });
+    return () => { live = false; };
+  });
+  function play(): void {
+    if (!settings) return;
+    if (!active) {
+      if (scroll.scrollTop + scroll.clientHeight >= scroll.scrollHeight - 1) scroll.scrollTop = 0;
+      seconds = settings.delay;
+    }
+    active = true; running = true;
+  }
+  function pause(): void { running = false; seconds = 0; }
+  function stop(): void { pause(); active = false; }
+  async function adjust(value: number | null): Promise<void> {
+    if (!settings || saving) return;
+    const updated = value === null ? settings.globalDuration : clampDurationSec(value);
+    saving = true;
+    try { await save(key, value === null ? null : updated); settings = { ...settings, duration: updated }; failed = false; }
+    catch { failed = true; }
+    finally { saving = false; }
+  }
+  $effect(() => {
+    const touch = (event: PointerEvent) => {
+      if (running && event.target instanceof Element && !event.target.closest('.autoscroll')) pause();
+    };
+    scroll.addEventListener('pointerdown', touch);
+    return () => scroll.removeEventListener('pointerdown', touch);
+  });
+  $effect(() => {
+    if (!running || !settings) return;
+    let frame = 0, last = 0, owed = 0, wait = untrack(() => seconds) * 1000, duration = settings.duration;
+    const tick = (now: number) => {
+      if (last) {
+        const elapsed = Math.min(100, Math.max(0, now - last));
+        if (wait > 0) { wait = Math.max(0, wait - elapsed); seconds = Math.ceil(wait / 1000); }
+        else {
+          const total = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
+          if (scroll.scrollTop >= total - 1) { progress = 1; stop(); return; }
+          owed += pixelsPerSecond(Math.max(total, 1200), duration) * elapsed / 1000;
+          const amount = prefersReducedMotion.current ? reducedMotionJump(owed, lineHeight * REDUCED_MOTION_JUMP_LINES) : Math.floor(owed);
+          if (amount > 0) { scroll.scrollTop += amount; owed -= amount; }
+          progress = total ? Math.min(1, scroll.scrollTop / total) : 1;
+        }
+      }
+      last = now; frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  });
+</script>
+
+<div class="autoscroll" {hidden}>
+  {#if failed}<p role="alert">{strings.web_settings_save_failed}</p>{/if}
+  {#if settings}
+    <div class="status" aria-live="polite">{statusText()}</div>
+    <div class="controls">
+      <button type="button" aria-label={fasterLabel()} disabled={saving || settings.duration <= 30} onclick={() => adjust(settings!.duration - DURATION_STEP_SEC)}>−</button>
+      {#if running}<button type="button" aria-label={strings.reader_autoscroll_pause} onclick={pause}>Ⅱ</button>
+      {:else}<button type="button" aria-label={active ? strings.reader_autoscroll_resume_play : strings.reader_autoscroll_play} onclick={play}>▶</button>{/if}
+      {#if active}<button type="button" aria-label={strings.reader_autoscroll_stop} onclick={stop}>■</button>{/if}
+      <button type="button" aria-label={slowerLabel()} disabled={saving || settings.duration >= 600} onclick={() => adjust(settings!.duration + DURATION_STEP_SEC)}>+</button>
+      <button type="button" aria-label={resetLabel()} disabled={saving || settings.duration === settings.globalDuration} onclick={() => adjust(null)}>↺</button>
+    </div>
+  {/if}
+</div>
+
+<style>
+  .autoscroll { position: fixed; z-index: 1; bottom: calc(env(safe-area-inset-bottom) + 8px); left: 50%; transform: translateX(-50%); padding: 4px 8px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--kl-card-bg); color: var(--kl-on-surface); }
+  .autoscroll[hidden] { display: none; }
+  .status { text-align: center; font-size: 12px; }
+  .controls { display: flex; }
+  button { min-width: 44px; min-height: 44px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
+  button:disabled { opacity: .4; }
+</style>
