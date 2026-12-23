@@ -22,11 +22,13 @@
   import Search from './screens/Search.svelte';
   import Reader from './screens/Reader.svelte';
   import Settings from './screens/Settings.svelte';
+  import Studio from './screens/Studio.svelte';
+  import type { PickUndo, StyleName } from '../models/uiStyles.ts';
   import type { Decoded } from '../domain/backup.ts';
   import type { BackupContents, RestoreCounts } from '../models/backup.ts';
   import Saved from './screens/Saved.svelte';
 
-  let { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice, saveCardChoice, canShareImage, shareImage, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  let { pickLook, undoLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice, saveCardChoice, canShareImage, shareImage, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { pickLook: (style: StyleName) => Promise<PickUndo | null>; undoLook: (undo: PickUndo) => Promise<void>; hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readChords: ReaderAdapter['readChords']; saveChords: ReaderAdapter['saveChords']; shareChords: ReaderAdapter['shareChords']; readChordFile: ReaderAdapter['readChordFile']; readCardChoice: ReaderAdapter['readCardChoice']; saveCardChoice: ReaderAdapter['saveCardChoice']; canShareImage: ReaderAdapter['canShareImage']; shareImage: ReaderAdapter['shareImage']; readTypography: () => Promise<ReaderTypography>;
     readBackground: () => Promise<ReaderBackground | null>; readLayout: () => Promise<string>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void>; readVisibility: () => Promise<ReaderVisibility>;
     saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
@@ -40,7 +42,7 @@
     saveShowChords: (value) => saveVisibility('show_chords', value),
     readBackground, readLayout, startKeepAwake, loadAutoScroll, saveAutoDuration,
     onBackground: (value) => { readerCanvas = value; } });
-  const covered = $derived(router.route.screen === 'reader');
+  const covered = $derived(router.route.screen === 'reader' || router.route.screen === 'studio');
 </script>
 
 {#if app.mode === 'browser'}
@@ -69,6 +71,8 @@
     </div>
     {#if router.route.screen === 'reader'}
       <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} adapter={readerAdapter} bookId={router.route.bookId} number={router.route.number} setlistId={router.route.setlist} /></PushedScreen>
+    {:else if router.route.screen === 'studio'}
+      <PushedScreen onback={() => router.back()}><Studio pick={pickLook} undo={undoLook} /></PushedScreen>
     {/if}
   </div>
 {/if}

@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Settings: pick one of 20 looks on the Theme screen, with Undo when your customizations reset.
 - Looks: the chosen or restored style is drawn at once, checked for readable contrast in all 20 styles.
 - Reader: share a verse or the chorus as a lyric card picture from the ⋮ sheet.
 - Share: draw Android's lyric card (8 colours, 3 sizes) on the device.

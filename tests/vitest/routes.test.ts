@@ -5,6 +5,7 @@ describe('routes', () => {
   it('opens each tab at its path', () => {
     for (const tab of TABS) expect(parseRoute(TAB_PATHS[tab])).toEqual({ screen: tab });
     expect(parseRoute('/settings/style-customizer')).toEqual({ screen: 'settings' });
+    expect(parseRoute('/settings/ui-style-studio')).toEqual({ screen: 'studio' });
   });
 
   it('reads the reader route with an optional setlist run', () => {

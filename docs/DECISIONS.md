@@ -615,3 +615,11 @@ cites a decision only after naming the feature.
 - **Style Customizer moves to v1.1 (W-125, 2026-12-23).** Owner decision under the plan's cut
   line: Phase 5 item 8 (23 option sets) is not started in v1.0. Its settings already exist
   and backups keep them.
+
+- **Theme screen (W-126, 2026-12-23).** As Android's `UiStyleStudioScreen`: Settings →
+  Appearance → Theme opens `/settings/ui-style-studio`, two columns of 20 preview cards drawn
+  by each style's CSS (`data-preview`). A pick follows `selectPresetStyle`: a new style
+  resets the customizations that do not carry across styles and offers Undo, and DYNAMIC
+  becomes SYSTEM. Labels and subtitles are Android's `UiStyle` names, kept in
+  `strings/web.xml`. Unlike Android's snackbar, Undo stays until the reader leaves, as the
+  other web Undo bars do. "Customize theme" waits for the style customizer (W-125).
