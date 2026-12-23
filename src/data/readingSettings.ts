@@ -31,3 +31,13 @@ export async function readKeepScreenOn(db: IDBDatabase): Promise<boolean> {
   const value = (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('keep_screen_on'))).result;
   return typeof value === 'boolean' ? value : DEFAULT_SETTINGS.keep_screen_on;
 }
+
+export async function writeReaderTextSize(db: IDBDatabase, size: number): Promise<void> {
+  const value = Math.max(10, Math.min(40, Math.round(size)));
+  await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(value, 'reader_custom_text_size_sp'));
+}
+
+export async function writeReaderLineSpacing(db: IDBDatabase, step: number): Promise<void> {
+  const value = Math.max(0, Math.min(2, Math.round(step)));
+  await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(value, 'reader_line_height_step'));
+}
