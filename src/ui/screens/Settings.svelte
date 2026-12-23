@@ -24,7 +24,7 @@
   const spacings = [1.3, 1.5, 1.8];
   let size = $state(16), spacing = $state(1), busy = $state(false), loading = $state(true), failed = $state(false);
   let typed = $state('');
-  let visibility = $state<ReaderVisibility>({ show_solfa: true, repeat_chorus_full: true, keep_screen_on: true });
+  let visibility = $state<ReaderVisibility>({ show_solfa: true, repeat_chorus_full: true, keep_screen_on: true, setlist_auto_advance: false });
   let visibilityLoading = $state(true), visibilityBusy = $state(false);
   const switches: { key: ReaderVisibilityKey; label: string }[] = [
     ...(canKeepScreenOn ? [{ key: 'keep_screen_on' as const, label: strings.settings_keep_screen_on }] : []),
@@ -98,6 +98,9 @@
       {#each DELAY_OPTIONS_SEC as value}<option {value}>{delayLabel(value)}</option>{/each}
     </select>
     <p>{strings.settings_delay_caption}</p>
+    <label class="switch"><span>{strings.settings_setlist_auto_advance}</span><input type="checkbox" checked={visibility.setlist_auto_advance}
+      disabled={visibilityLoading || visibilityBusy} onchange={(event) => { const next = event.currentTarget.checked; event.currentTarget.checked = visibility.setlist_auto_advance; void setVisibility('setlist_auto_advance', next); }} /></label>
+    <p>{strings.settings_setlist_auto_advance_caption}</p>
   </section>
   <section>
     <h2>{strings.reader_look}</h2>

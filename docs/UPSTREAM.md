@@ -318,7 +318,7 @@ reordering, restore placement and book-number identities. The Saved setlist edit
 ### Setlist run vectors
 
 The pinned `setlist-run.json` runs against `src/domain/setlistRun.ts`, covering position and
-previous/next neighbours by book-number identity. Setlist UI is not built yet.
+previous/next neighbours by book-number identity. Reader run mode uses this sequence.
 
 
 ### Share text vectors

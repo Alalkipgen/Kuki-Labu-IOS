@@ -1,5 +1,7 @@
 <script lang="ts">
   // Reader: load full text only on demand; discard late results when the route changes.
+  import { state as runState } from '../../domain/setlistRun.ts';
+  import { setlists } from '../../state/setlists.svelte.ts';
   import { songKey } from '../../domain/autoScrollMath.ts';
   import { onDestroy } from 'svelte';
   import { readerTintCardFill } from '../../models/readerBackground.ts';
@@ -22,8 +24,8 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, adapter, focus = $bindable(false), readerScroll }: {
-    bookId: string; number: number; adapter: ReaderAdapter; focus?: boolean; readerScroll?: HTMLElement;
+  let { bookId, number, setlistId, adapter, focus = $bindable(false), readerScroll }: {
+    bookId: string; number: number; setlistId: number | null; adapter: ReaderAdapter; focus?: boolean; readerScroll?: HTMLElement;
   } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
@@ -59,12 +61,19 @@
   let typography = $state(readerTypography(null, null, null));
   const view = $derived(entry && reading(entry));
   const book = $derived(corpus.books.find((item) => item.id === bookId));
-  const adjacent = $derived(neighbours(corpus.summaries, bookId, number));
+  const ordinary = $derived(neighbours(corpus.summaries, bookId, number));
+  const list = $derived(setlists.rows.lists.find((item) => item.id === setlistId));
+  const run = $derived(runState(setlists.rows.items.filter((item) => item.setlistId === setlistId), { bookId, number }));
+  const prev = $derived(list && run.current ? run.previous : ordinary[0] === null ? null : { bookId, number: ordinary[0] });
+  const next = $derived(list && run.current ? run.next : ordinary[1] === null ? null : { bookId, number: ordinary[1] });
+  const adjacent = $derived([prev?.number ?? null, next?.number ?? null]);
+  let autoContinue = $state(false);
+  const runLabel = () => list ? formatString('reader_setlist_position', list.name, run.position + 1, run.total) : '';
   const verseLabel = (n: number) => formatString('reader_verse', n);
   const loadError = () => formatString('reader_load_failed', `${bookId} ${number}`);
   const numberLabel = () => formatString('reader_number_go_to', number);
-  const prevLabel = () => adjacent[0] === null ? strings.reader_prev : formatString('reader_prev_number', adjacent[0]);
-  const nextLabel = () => adjacent[1] === null ? strings.reader_next : formatString('reader_next_number', adjacent[1]);
+  const prevLabel = () => list ? strings.reader_prev : adjacent[0] === null ? strings.reader_prev : formatString('reader_prev_number', adjacent[0]);
+  const nextLabel = () => list ? strings.reader_setlist_next : adjacent[1] === null ? strings.reader_next : formatString('reader_next_number', adjacent[1]);
   function open(nextBook: string, nextNumber: number): void {
     pad = false;
     router.open(`/reader/${nextBook}/${nextNumber}`);
@@ -73,22 +82,23 @@
   let gesture: ReaderSwipe | null = null, pointerId = -1;
   let swipeOffset = $state(0);
   let previewEntry = $state.raw<HymnEntry | null>(null);
-  const previewNumber = $derived(swipeOffset < 0 ? adjacent[1] : swipeOffset > 0 ? adjacent[0] : null);
+  const previewKey = $derived(swipeOffset < 0 ? next : swipeOffset > 0 ? prev : null);
   const preview = $derived(previewEntry && reading(previewEntry));
   $effect(() => {
-    const candidate = previewNumber, book = bookId;
+    const candidate = previewKey;
     let live = true;
     previewEntry = null;
-    if (candidate !== null) void adapter.readEntry({ bookId: book, number: candidate }).then((value) => {
+    if (candidate !== null) void adapter.readEntry(candidate).then((value) => {
       if (live) previewEntry = value;
     }).catch(() => {});
     return () => { live = false; };
   });
-  function go(direction: number): void {
-    const target = direction < 0 ? adjacent[0] : adjacent[1];
+  function go(direction: number, continuous = false): void {
+    const target = direction < 0 ? prev : next;
     if (target === null) return;
+    autoContinue = continuous;
     if (readerScroll) readerScroll.scrollTop = 0;
-    router.replace(`/reader/${bookId}/${target}`);
+    router.replace(`/reader/${target.bookId}/${target.number}${list ? `?setlist=${list.id}` : ''}`);
   }
   function pointerDown(event: PointerEvent): void {
     if (focus) focusWake++;
@@ -140,6 +150,7 @@
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
+      {#if list && run.current}<p>{runLabel()}</p><button type="button" class="run-exit" onclick={() => router.back()}>{strings.reader_setlist_exit}</button>{/if}
       {#if view.meta}<p class="details">{view.meta}</p>{/if}
     </header>
     {#each view.verses as verse, index}
@@ -193,7 +204,7 @@
     {/each}
     {#if previewEntry && preview}
       <div class={['swipe-preview', { previous: swipeOffset > 0 }]} aria-hidden="true">
-        <div class="meta">{previewEntry.number}{#if book}<span>{book.title}</span>{/if}</div>
+        <div class="meta">{previewEntry.number}<span>{corpus.books.find((item) => item.id === previewEntry?.bookId)?.title}</span></div>
         <h1>{preview.title}</h1>
         {#each preview.verses as verse, index}
           <section class="verse">{#each verse as line}<LyricLine {line} hang={!centered} />{/each}</section>
@@ -206,7 +217,7 @@
   </article>
   {#if readerScroll}
     {#key songKey(bookId, number)}
-      <AutoScroll scroll={readerScroll} key={songKey(bookId, number)} hidden={focus} lineHeight={typography.size * typography.lineHeight} load={adapter.loadAutoScroll} save={adapter.saveAutoDuration} previous={adjacent[0]} next={adjacent[1]} previousLabel={prevLabel()} nextLabel={nextLabel()} onprevious={() => go(-1)} onnext={() => go(1)} onenterfocus={() => { focus = true; }} favourite={saved.contains({ bookId, number })} favouriteBusy={!saved.ready || saved.busy} favouriteFailed={saved.failed} onfavourite={() => saved.toggle({ bookId, number })} canUndo={saved.undoValue?.kind === 'favourite'} onundo={() => saved.undo()} />
+      <AutoScroll autoStart={autoContinue} onadvance={list && run.next ? () => go(1, true) : null} scroll={readerScroll} key={songKey(bookId, number)} hidden={focus} lineHeight={typography.size * typography.lineHeight} load={adapter.loadAutoScroll} save={adapter.saveAutoDuration} previous={adjacent[0]} next={adjacent[1]} previousLabel={prevLabel()} nextLabel={nextLabel()} onprevious={() => go(-1)} onnext={() => go(1)} onenterfocus={() => { focus = true; }} favourite={saved.contains({ bookId, number })} favouriteBusy={!saved.ready || saved.busy} favouriteFailed={saved.failed} onfavourite={() => saved.toggle({ bookId, number })} canUndo={saved.undoValue?.kind === 'favourite'} onundo={() => saved.undo()} />
     {/key}
   {/if}
   {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}>✕</button>{/if}
@@ -267,6 +278,7 @@
   .swipe-preview.previous { left: auto; right: calc(100% + 16px); }
   .swipe-preview h1 { margin-bottom: 28px; }
   button { min-height: 44px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
+  .run-exit { min-width: 44px; touch-action: manipulation; }
   .focus-exit { position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px); width: 44px; border-radius: 50%; background: var(--kl-icon-button-bg); color: var(--kl-icon-button-tint); opacity: .8; transition: opacity 300ms; }
   .focus-exit.dim { opacity: .4; }
   @media (prefers-reduced-motion: reduce) { .focus-exit { transition: none; } }

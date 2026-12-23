@@ -64,7 +64,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} adapter={readerAdapter} bookId={router.route.bookId} number={router.route.number} /></PushedScreen>
+      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} adapter={readerAdapter} bookId={router.route.bookId} number={router.route.number} setlistId={router.route.setlist} /></PushedScreen>
     {/if}
   </div>
 {/if}

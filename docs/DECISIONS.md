@@ -500,3 +500,8 @@ cites a decision only after naming the feature.
 - **Setlist editor (W-105, 2026-12-23).** Named setlists and their ordered book-number
   entries are saved locally. Reordering uses Android’s shared order rules; deleting a
   setlist removes its entries in the same transaction. Run and sharing remain separate.
+
+
+- **Setlist run (W-106, 2026-12-23).** The reader follows the stored ordered
+  book-number sequence. Optional auto-advance holds at the end using Android’s
+  timing math; a page touch pauses the hold and the next hymn resumes scrolling.

@@ -2,6 +2,7 @@
   import { display } from '../../domain/titleCase.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
   import { setlists } from '../../state/setlists.svelte.ts';
+  import { router } from '../../state/router.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import HymnRow from '../components/HymnRow.svelte';
   let { onback }: { onback: () => void } = $props();
@@ -29,6 +30,7 @@
     <button type="submit" disabled={!name.trim() || setlists.busy || !setlists.ready}>{selected === null ? strings.setlists_create : strings.setlist_rename}</button>
   </form>
   {#if list}
+    <button type="button" disabled={!items.length} onclick={() => { const first = items[0]; if (first) router.open(`/reader/${first.bookId}/${first.number}?setlist=${list.id}`); }}>{strings.setlist_play}</button>
     <button type="button" onclick={() => { picking = !picking; }}>{strings.web_setlist_pick}</button>
     {#if confirming}
       <p>{confirmLabel(list.name)}</p>

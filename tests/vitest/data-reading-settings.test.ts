@@ -42,7 +42,10 @@ describe('reader chorus setting', () => {
 
 it('stores synthetic per-song auto-scroll duration and resets to the global value', async () => {
   const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
-  await expect(readAutoScroll(db, 'fixture:1')).resolves.toEqual({ duration: 150, globalDuration: 150, delay: 0 });
+  await expect(readAutoScroll(db, 'fixture:1')).resolves.toEqual({ duration: 150, globalDuration: 150, delay: 0, autoAdvance: false });
+  await writeReaderVisibility(db, 'setlist_auto_advance', true);
+  expect((await readAutoScroll(db, 'fixture:1')).autoAdvance).toBe(true);
+  expect((await readReaderVisibility(db)).setlist_auto_advance).toBe(true);
   await writeSongDuration(db, 'fixture:1', 170);
   expect((await readAutoScroll(db, 'fixture:1')).duration).toBe(170);
   await writeSongDuration(db, 'fixture:1', null);
@@ -75,7 +78,7 @@ it('persists local defaults and preserves other variant overrides', async () => 
   await writeLocalReaderSetting(db, 'background', 5);
   await writeLocalReaderSetting(db, 'layout', 'CENTERED');
   expect(await readLocalReaderSettings(db)).toEqual({ duration: 210, delay: 5, background: 5, layout: 'CENTERED' });
-  expect(await readAutoScroll(db, 'fixture:1')).toEqual({ duration: 210, globalDuration: 210, delay: 5 });
+  expect(await readAutoScroll(db, 'fixture:1')).toEqual({ duration: 210, globalDuration: 210, delay: 5, autoAdvance: false });
   const stored = await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('ui_variant_overrides'));
   expect(JSON.parse(stored.result).showRecentlyViewed).toBe(false);
   await writeLocalReaderSetting(db, 'layout', 'INVALID');

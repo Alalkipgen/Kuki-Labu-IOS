@@ -2,20 +2,21 @@
   // Reader auto-scroll uses Android's saved durations and the shared timing math.
   import { untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
-  import { clampDurationSec, DURATION_STEP_SEC, formatDuration, pixelsPerSecond, REDUCED_MOTION_JUMP_LINES, reducedMotionJump, remainingSec } from '../../domain/autoScrollMath.ts';
+  import { clampDurationSec, DURATION_STEP_SEC, formatDuration, pixelsPerSecond, REDUCED_MOTION_JUMP_LINES, reducedMotionJump, remainingSec, setlistAdvanceHoldSec } from '../../domain/autoScrollMath.ts';
   import type { AutoScrollSettings } from '../../models/autoScroll.ts';
   import { formatString, strings } from '../../strings.gen.ts';
 
-  let { scroll, key, hidden, lineHeight, load, save, previous, next, previousLabel, nextLabel, onprevious, onnext, onenterfocus, favourite, favouriteBusy, favouriteFailed, onfavourite, canUndo, onundo }: {
+  let { scroll, key, hidden, lineHeight, load, save, previous, next, previousLabel, nextLabel, onprevious, onnext, onenterfocus, favourite, favouriteBusy, favouriteFailed, onfavourite, canUndo, onundo, autoStart, onadvance }: {
+    autoStart: boolean; onadvance: (() => void) | null;
     scroll: HTMLElement; key: string; hidden: boolean; lineHeight: number;
     load: (key: string) => Promise<AutoScrollSettings>; save: (key: string, duration: number | null) => Promise<void>;
     previous: number | null; next: number | null; previousLabel: string; nextLabel: string;
     onprevious: () => void; onnext: () => void; onenterfocus: () => void; favourite: boolean; favouriteBusy: boolean; favouriteFailed: boolean; onfavourite: () => void; canUndo: boolean; onundo: () => void;
   } = $props();
   let settings = $state<AutoScrollSettings | null>(null);
-  let active = $state(false), running = $state(false), seconds = $state(0), progress = $state(0), saving = $state(false), failed = $state(false);
+  let active = $state(false), running = $state(false), seconds = $state(0), advanceSeconds = $state(0), started = false, progress = $state(0), saving = $state(false), failed = $state(false);
   const left = $derived(remainingSec(settings?.duration ?? 150, progress));
-  const statusText = () => seconds > 0 ? formatString('reader_autoscroll_starting', seconds) : active ? formatString('reader_autoscroll_left', formatDuration(left)) : formatString('reader_autoscroll_total', formatDuration(settings?.duration ?? 150));
+  const statusText = () => advanceSeconds > 0 ? formatString('reader_setlist_next_in', advanceSeconds) : seconds > 0 ? formatString('reader_autoscroll_starting', seconds) : active ? formatString('reader_autoscroll_left', formatDuration(left)) : formatString('reader_autoscroll_total', formatDuration(settings?.duration ?? 150));
   const fasterLabel = () => formatString('reader_autoscroll_faster', DURATION_STEP_SEC);
   const slowerLabel = () => formatString('reader_autoscroll_slower', DURATION_STEP_SEC);
   const resetLabel = () => formatString('reader_autoscroll_reset', formatDuration(settings?.globalDuration ?? 150));
@@ -25,6 +26,7 @@
     void load(key).then((value) => { if (live) settings = value; }).catch(() => { if (live) failed = true; });
     return () => { live = false; };
   });
+  $effect(() => { if (autoStart && settings && !started) { started = true; play(); } });
   function play(): void {
     if (!settings) return;
     if (!active) {
@@ -34,7 +36,7 @@
     active = true; running = true;
   }
   function pause(): void { running = false; seconds = 0; }
-  function stop(): void { pause(); active = false; }
+  function stop(): void { pause(); active = false; advanceSeconds = 0; }
   async function adjust(value: number | null): Promise<void> {
     if (!settings || saving) return;
     const updated = value === null ? settings.globalDuration : clampDurationSec(value);
@@ -52,18 +54,26 @@
   });
   $effect(() => {
     if (!running || !settings) return;
-    let frame = 0, last = 0, owed = 0, wait = untrack(() => seconds) * 1000, duration = settings.duration;
+    let frame = 0, last = 0, owed = 0, wait = untrack(() => seconds) * 1000, advanceWait = untrack(() => advanceSeconds) * 1000, duration = settings.duration;
     const tick = (now: number) => {
       if (last) {
         const elapsed = Math.min(100, Math.max(0, now - last));
-        if (wait > 0) { wait = Math.max(0, wait - elapsed); seconds = Math.ceil(wait / 1000); }
+        if (advanceWait > 0) {
+          advanceWait = Math.max(0, advanceWait - elapsed); advanceSeconds = Math.ceil(advanceWait / 1000);
+          if (!advanceWait) { onadvance?.(); return; }
+        } else if (wait > 0) { wait = Math.max(0, wait - elapsed); seconds = Math.ceil(wait / 1000); }
         else {
           const total = Math.max(0, scroll.scrollHeight - scroll.clientHeight);
-          if (scroll.scrollTop >= total - 1) { progress = 1; stop(); return; }
+          if (scroll.scrollTop >= total - 1) {
+            progress = 1;
+            if (settings!.autoAdvance && onadvance) { advanceSeconds = setlistAdvanceHoldSec(scroll.clientHeight, pixelsPerSecond(Math.max(total, 1200), duration)); advanceWait = advanceSeconds * 1000; }
+            else { stop(); return; }
+          } else {
           owed += pixelsPerSecond(Math.max(total, 1200), duration) * elapsed / 1000;
           const amount = prefersReducedMotion.current ? reducedMotionJump(owed, lineHeight * REDUCED_MOTION_JUMP_LINES) : Math.floor(owed);
           if (amount > 0) { scroll.scrollTop += amount; owed -= amount; }
           progress = total ? Math.min(1, scroll.scrollTop / total) : 1;
+          }
         }
       }
       last = now; frame = requestAnimationFrame(tick);
