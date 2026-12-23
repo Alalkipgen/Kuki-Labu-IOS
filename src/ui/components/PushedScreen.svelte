@@ -1,16 +1,18 @@
 <script lang="ts">
   // A screen over the tabs (docs/DESIGN.md §2): slides in from the right, with a Back button.
   import type { Snippet } from 'svelte';
+  import type { ReaderBackground } from '../../models/readerBackground.ts';
   import { prefersReducedMotion } from 'svelte/motion';
   import { fly } from 'svelte/transition';
   import { strings } from '../../strings.gen.ts';
   import Icon from './Icon.svelte';
 
-  let { onback, children }: { onback: () => void; children?: Snippet } = $props();
+  let { onback, children, background = null }: { onback: () => void; children?: Snippet; background?: ReaderBackground | null } = $props();
   const slide = () => ({ x: globalThis.innerWidth, opacity: 1, duration: prefersReducedMotion.current ? 0 : 300 });
 </script>
 
-<div class="screen" transition:fly={slide()}>
+<div class="screen" transition:fly={slide()} style:--kl-bg={background?.canvas} style:--kl-on-surface={background?.text}
+  style:--kl-on-surface-variant={background?.meta} style:--kl-accent={background?.accent} style:--reader-chorus={background?.chorus}>
   <header>
     <button type="button" aria-label={strings.reader_back} onclick={onback}><Icon name="arrowBack" /></button>
   </header>

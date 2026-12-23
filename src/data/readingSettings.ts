@@ -1,5 +1,6 @@
 // Reader settings: read the Android chorus preference from the separate user database.
 import { DEFAULT_SETTINGS } from '../models/settings.ts';
+import { readerBackground, type ReaderBackground } from '../models/readerBackground.ts';
 import { readerTypography, type ReaderTypography } from '../models/readingTypography.ts';
 import { transact } from './db.ts';
 
@@ -19,4 +20,9 @@ export async function readReaderTypography(db: IDBDatabase): Promise<ReaderTypog
     return { step: store.get('reader_text_step'), custom: store.get('reader_custom_text_size_sp'), spacing: store.get('reader_line_height_step') };
   });
   return readerTypography(requests.step.result, requests.custom.result, requests.spacing.result);
+}
+
+export async function readReaderBackground(db: IDBDatabase): Promise<ReaderBackground | null> {
+  const value = (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('reader_background'))).result;
+  return readerBackground(value);
 }

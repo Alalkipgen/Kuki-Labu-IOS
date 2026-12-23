@@ -5,7 +5,7 @@ import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
-import { readReaderTypography, readRepeatChorusFull, readShowSolfa } from './data/readingSettings.ts';
+import { readReaderBackground, readReaderTypography, readRepeatChorusFull, readShowSolfa } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
 import type { EntryKey } from './models/hymn.ts';
@@ -36,6 +36,10 @@ const readSolfaSetting = async () => {
 const readTypography = async () => {
   try { return await readReaderTypography(await userDb()); }
   catch { return readerTypography(null, null, null); }
+};
+const readBackground = async () => {
+  try { return await readReaderBackground(await userDb()); }
+  catch { return null; }
 };
 const readEntry = async (key: EntryKey) => loadEntry(await hymnsDb(), key);
 
@@ -68,7 +72,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting, readTypography } });
+mount(App, { target: document.getElementById('app')!, props: { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground } });
 void boot();
 void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));

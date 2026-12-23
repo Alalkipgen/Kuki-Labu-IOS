@@ -1,5 +1,6 @@
 <script lang="ts">
   // Reader: load full text only on demand; discard late results when the route changes.
+  import type { ReaderBackground } from '../../models/readerBackground.ts';
   import type { EntryKey, HymnEntry } from '../../models/hymn.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
   import { readerTypography, type ReaderTypography } from '../../models/readingTypography.ts';
@@ -10,9 +11,10 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography }: { bookId: string; number: number;
+  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, onBackground }: { bookId: string; number: number;
     readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
-    readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography> } = $props();
+    readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
+    readBackground: () => Promise<ReaderBackground | null>; onBackground: (value: ReaderBackground | null) => void } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);
@@ -34,11 +36,11 @@
     const key = { bookId, number };
     let active = true;
     status = 'loading'; entry = null; expanded = [];
-    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography()]).then(([value, full, solfa, format]) => {
+    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground()]).then(([value, full, solfa, format, background]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; onBackground(background); entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
-    return () => { active = false; };
+    return () => { active = false; onBackground(null); };
   });
 </script>
 
@@ -81,7 +83,7 @@
 {/if}
 
 <style>
-  .page { padding: 12px calc(env(safe-area-inset-right) + 20px) 100px calc(env(safe-area-inset-left) + 20px); }
+  .page { color: var(--kl-on-surface); padding: 12px calc(env(safe-area-inset-right) + 20px) 100px calc(env(safe-area-inset-left) + 20px); }
   .heading { margin-bottom: 28px; }
   .meta { display: flex; align-items: center; gap: 8px; color: var(--kl-on-surface-variant); }
   .number { min-width: 44px; min-height: 44px; padding: 2px 9px; border: 1px solid var(--kl-badge-border); border-radius: var(--kl-radius-badge); background: var(--kl-badge-bg); color: var(--kl-badge-text); }
@@ -91,7 +93,7 @@
   .verse, .chorus { margin: 0 4px calc(var(--reader-size) * 1.15); font-size: var(--reader-size); line-height: var(--reader-line); overflow-wrap: anywhere; }
   .first { display: flex; gap: .5em; }
   .verse-number { color: var(--kl-accent); font-weight: bold; }
-  .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--kl-chorus-bg); }
+  .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--reader-chorus, var(--kl-chorus-bg)); }
   .chorus-label { color: var(--kl-accent); font-size: .675em; font-weight: bold; }
   button { min-height: 44px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
   .notice { margin: 20px; color: var(--kl-on-surface-variant); }
