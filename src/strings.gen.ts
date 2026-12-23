@@ -509,6 +509,7 @@ export const strings = {
   "verse_inline": "Inline",
   "verse_label": "Label",
   "verse_number_in_line": "Number in line",
+  "web_collection_empty": "No hymns in this collection yet.",
   "web_inapp_body": "The browser inside this app can't add Kuki Labu to your Home Screen. Copy the link, then paste it in Safari.",
   "web_inapp_copied": "Link copied",
   "web_inapp_copy": "Copy link",
@@ -534,6 +535,7 @@ export const strings = {
   "web_layout_stage_pro": "Stage Choir Pro",
   "web_reader_layout": "Reader layout",
   "web_recent_save_failed": "Couldn't save recent searches on this device.",
+  "web_saved_failed": "Couldn't update saved items on this device.",
   "web_settings_save_failed": "Couldn't save settings on this device.",
   "web_update_ready": "Update ready",
   "web_update_reload": "Reload"

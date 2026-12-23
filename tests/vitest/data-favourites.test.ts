@@ -1,0 +1,32 @@
+import { IDBFactory } from 'fake-indexeddb';
+import { expect, it } from 'vitest';
+import { openDatabase, userSchema } from '../../src/data/db.ts';
+import { addFavourite, addToCollection, createCollection, deleteCollection, readSaved, removeFavourite, removeFromCollection, renameCollection, undoSaved } from '../../src/data/favourites.ts';
+
+it('keeps favourites and collections atomic and restores removed rows', async () => {
+  const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
+  const a = { bookId: 'synthetic', number: 1 }, b = { bookId: 'synthetic', number: 2 };
+  const id = (await createCollection(db, '  Group  ', 100, 'synthetic-id'))!;
+  expect(await createCollection(db, 'group', 101, 'other-id')).toBe(id);
+  expect(await createCollection(db, '  ', 101, 'blank')).toBeNull();
+  await addFavourite(db, a, 110); await addToCollection(db, id, a, 120); await addToCollection(db, id, b, 130);
+  let rows = await readSaved(db);
+  expect(rows.favourites).toEqual([{ ...a, addedAt: 110 }, { ...b, addedAt: 130 }]);
+  expect(rows.items).toHaveLength(2);
+  const removed = (await removeFavourite(db, a))!;
+  rows = await readSaved(db); expect(rows.favourites).toHaveLength(1); expect(rows.items).toHaveLength(1);
+  await undoSaved(db, removed, 150); rows = await readSaved(db);
+  expect(rows.favourites).toContainEqual({ ...a, addedAt: 110 }); expect(rows.items).toHaveLength(2);
+  const removedItem = (await removeFromCollection(db, id, a))!;
+  expect((await readSaved(db)).favourites).toHaveLength(2);
+  await undoSaved(db, removedItem, 160); expect((await readSaved(db)).items).toHaveLength(2);
+  const other = (await createCollection(db, 'Other', 170, 'other-id'))!;
+  expect(await renameCollection(db, other, 'GROUP')).toBe(false);
+  expect(await renameCollection(db, id, 'New group')).toBe(true);
+  const deleted = (await deleteCollection(db, id))!;
+  rows = await readSaved(db); expect(rows.items).toHaveLength(0); expect(rows.favourites).toHaveLength(2);
+  await undoSaved(db, deleted, 180); rows = await readSaved(db);
+  expect(rows.collections.find((row) => row.syncId === 'synthetic-id')?.name).toBe('New group');
+  expect(rows.items).toHaveLength(2); expect(rows.favourites).toHaveLength(2);
+  db.close();
+});

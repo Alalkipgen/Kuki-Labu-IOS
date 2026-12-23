@@ -13,6 +13,7 @@
   import { readerTypography } from '../../models/readingTypography.ts';
   import { foldedChorusPreview, reading } from '../../state/reading.ts';
   import { router } from '../../state/router.svelte.ts';
+  import { saved } from '../../state/saved.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import LyricLine from '../components/LyricLine.svelte';
   import Icon from '../components/Icon.svelte';
@@ -134,7 +135,7 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class={['page', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={pointerDown} onpointermove={pointerMove} onpointerup={(event) => pointerEnd(event)} onpointercancel={(event) => pointerEnd(event, true)} ondblclick={toggleFocus} style:transform={swipeOffset ? `translateX(${swipeOffset}px)` : undefined} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={pointerDown} onpointermove={pointerMove} onpointerup={(event) => pointerEnd(event)} onpointercancel={(event) => pointerEnd(event, true)} ondblclick={toggleFocus} style:transform={swipeOffset ? `translateX(${swipeOffset}px)` : undefined} style:--reader-bottom={saved.undoValue ? '240px' : '190px'} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
@@ -204,7 +205,7 @@
   </article>
   {#if readerScroll}
     {#key songKey(bookId, number)}
-      <AutoScroll scroll={readerScroll} key={songKey(bookId, number)} hidden={focus} lineHeight={typography.size * typography.lineHeight} load={adapter.loadAutoScroll} save={adapter.saveAutoDuration} previous={adjacent[0]} next={adjacent[1]} previousLabel={prevLabel()} nextLabel={nextLabel()} onprevious={() => go(-1)} onnext={() => go(1)} onenterfocus={() => { focus = true; }} />
+      <AutoScroll scroll={readerScroll} key={songKey(bookId, number)} hidden={focus} lineHeight={typography.size * typography.lineHeight} load={adapter.loadAutoScroll} save={adapter.saveAutoDuration} previous={adjacent[0]} next={adjacent[1]} previousLabel={prevLabel()} nextLabel={nextLabel()} onprevious={() => go(-1)} onnext={() => go(1)} onenterfocus={() => { focus = true; }} favourite={saved.contains({ bookId, number })} favouriteBusy={!saved.ready || saved.busy} favouriteFailed={saved.failed} onfavourite={() => saved.toggle({ bookId, number })} canUndo={saved.undoValue?.kind === 'favourite'} onundo={() => saved.undo()} />
     {/key}
   {/if}
   {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}>✕</button>{/if}
@@ -216,7 +217,7 @@
 {/if}
 
 <style>
-  .page { color: var(--kl-on-surface); position: relative; touch-action: pan-y; padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 190px) calc(env(safe-area-inset-left) + 20px); }
+  .page { color: var(--kl-on-surface); position: relative; touch-action: pan-y; padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + var(--reader-bottom)) calc(env(safe-area-inset-left) + 20px); }
   .centered .heading, .centered .verse, .centered .chorus { text-align: center; }
   .centered .meta { justify-content: center; flex-wrap: wrap; }
   .centered .first { justify-content: center; }

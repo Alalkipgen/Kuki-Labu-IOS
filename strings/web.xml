@@ -34,4 +34,6 @@
     <string name="web_layout_editorial_drop">Editorial Drop-Cap</string>
     <string name="web_layout_stage_pro">Stage Choir Pro</string>
     <string name="web_layout_manuscript">Manuscript Paper</string>
+    <string name="web_saved_failed">Couldn\'t update saved items on this device.</string>
+    <string name="web_collection_empty">No hymns in this collection yet.</string>
 </resources>

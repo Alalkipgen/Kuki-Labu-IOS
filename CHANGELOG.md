@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Saved: favourite hymns, manage collections, and undo removals.
 - Settings: choose default auto-scroll timing, reader layout, and page background locally.
 - Reader: swipe between hymns and use a unified floating navigation and auto-scroll dock.
 - Reader: indent wrapped lyric continuations in non-centered layouts.

@@ -4,6 +4,7 @@ import 'virtual:kl-themes.css';
 import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
+import { addFavourite, addToCollection, createCollection, deleteCollection, readSaved, removeFavourite, removeFromCollection, renameCollection, undoSaved } from './data/favourites.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
 import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
@@ -19,6 +20,7 @@ import { registerServiceWorker } from './platform/swRegister.ts';
 import { app } from './state/app.svelte.ts';
 import { corpus } from './state/corpus.svelte.ts';
 import { router } from './state/router.svelte.ts';
+import { saved } from './state/saved.svelte.ts';
 import { recentSearches } from './state/recentSearches.svelte.ts';
 import { readerTypography } from './models/readingTypography.ts';
 import App from './ui/App.svelte';
@@ -100,5 +102,11 @@ app.copyLink = () => copyText(app.link);
 router.start();
 mount(App, { target: document.getElementById('app')!, props: { readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
+void userDb().then((db) => saved.connect({
+  read: () => readSaved(db), add: (key) => addFavourite(db, key, Date.now()), remove: (key) => removeFavourite(db, key),
+  create: (name) => createCollection(db, name, Date.now(), crypto.randomUUID()), rename: (id, name) => renameCollection(db, id, name),
+  deleteCollection: (id) => deleteCollection(db, id), addTo: (id, key) => addToCollection(db, id, key, Date.now()),
+  removeFrom: (id, key) => removeFromCollection(db, id, key), undo: (value) => undoSaved(db, value, Date.now()),
+})).catch(() => saved.unavailable());
 void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));
