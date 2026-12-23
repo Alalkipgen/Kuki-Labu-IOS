@@ -417,3 +417,7 @@ cites a decision only after naming the feature.
 - **Spotify Full palette (W-88, 2026-12-23).** The Spotify reader layout uses Android's
   blue gradient, light lyric and metadata colors, and bold lyrics; an explicit reader tint wins.
   Verse badge and chorus styling remain separate work.
+
+- **Stage Pro palette and alignment (W-89, 2026-12-23).** Stage Pro uses Android's dark
+  page, light bold lyrics, yellow accent and centered content; an explicit reader tint wins.
+  Other layout-specific verse badges and chorus framing remain separate work.

@@ -10,8 +10,15 @@ describe('reader layout background', () => {
     });
     expect(readerLayoutBackground('CARDED', null)).toBeNull();
   });
-  it('keeps an explicitly selected reader tint on Spotify Full', () => {
+  it('uses the Stage Pro page colors', () => {
+    expect(readerLayoutBackground('STAGE_PRO', null)).toEqual({
+      canvas: '#070B12', text: '#F8FAFC', accent: '#FDE047',
+      meta: 'rgba(203, 213, 225, 0.8)', chorus: '#111827',
+    });
+  });
+  it('keeps an explicitly selected reader tint on dark layouts', () => {
     const tint = readerBackground(1)!;
     expect(readerLayoutBackground('SPOTIFY_FULL', tint)).toBe(tint);
+    expect(readerLayoutBackground('STAGE_PRO', tint)).toBe(tint);
   });
 });
