@@ -55,10 +55,11 @@ export async function writeReaderLineSpacing(db: IDBDatabase, step: number): Pro
 }
 
 export async function readReaderVisibility(db: IDBDatabase): Promise<ReaderVisibility> {
-  const [show_solfa, repeat_chorus_full, keep_screen_on] = await Promise.all([
+  const [show_solfa, repeat_chorus_full, keep_screen_on, advance] = await Promise.all([
     readShowSolfa(db), readRepeatChorusFull(db), readKeepScreenOn(db),
+    transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('setlist_auto_advance')),
   ]);
-  return { show_solfa, repeat_chorus_full, keep_screen_on };
+  return { show_solfa, repeat_chorus_full, keep_screen_on, setlist_auto_advance: typeof advance.result === 'boolean' ? advance.result : DEFAULT_SETTINGS.setlist_auto_advance };
 }
 
 export async function writeReaderVisibility(db: IDBDatabase, key: ReaderVisibilityKey, value: boolean): Promise<void> {
@@ -68,14 +69,15 @@ export async function writeReaderVisibility(db: IDBDatabase, key: ReaderVisibili
 export async function readAutoScroll(db: IDBDatabase, key: string): Promise<AutoScrollSettings> {
   const requests = await transact(db, 'settings', 'readonly', (tx) => {
     const store = tx.objectStore('settings');
-    return { global: store.get('auto_scroll_duration_sec'), delay: store.get('auto_scroll_delay_sec'), songs: store.get('per_song_auto_scroll') };
+    return { global: store.get('auto_scroll_duration_sec'), delay: store.get('auto_scroll_delay_sec'), songs: store.get('per_song_auto_scroll'), advance: store.get('setlist_auto_advance') };
   });
   const global = requests.global.result;
   const delay = requests.delay.result;
   const songs = requests.songs.result;
   const globalDuration = clampDurationSec(typeof global === 'number' && Number.isFinite(global) ? global : (DEFAULT_SETTINGS.auto_scroll_duration_sec ?? 150));
   return { globalDuration, duration: parsePerSongDurations(typeof songs === 'string' ? songs : null).get(key) ?? globalDuration,
-    delay: clampDelaySec(typeof delay === 'number' && Number.isFinite(delay) ? delay : (DEFAULT_SETTINGS.auto_scroll_delay_sec ?? 0)) };
+    delay: clampDelaySec(typeof delay === 'number' && Number.isFinite(delay) ? delay : (DEFAULT_SETTINGS.auto_scroll_delay_sec ?? 0)),
+    autoAdvance: typeof requests.advance.result === 'boolean' ? requests.advance.result : DEFAULT_SETTINGS.setlist_auto_advance };
 }
 
 export async function writeSongDuration(db: IDBDatabase, key: string, duration: number | null): Promise<void> {
