@@ -18,7 +18,7 @@ export function localWebkitSkip(args, env, osRelease) {
   }
   return true;
 }
-export const gateIntroductions = Object.freeze({ productionSearch: 3, network: 2, uiStrings: 3, uiBoundaries: 3 });
+export const gateIntroductions = Object.freeze({ productionSearch: 3, network: 2, uiStrings: 3, uiBoundaries: 3, lyricCard: 5 });
 // Phase 1 coverage: presence is not a substitute for vector or behavior tests.
 export const phaseOneModules = Object.freeze([
   'models/hymn.ts', 'models/user.ts', 'models/settings.ts', 'models/backup.ts',
@@ -93,7 +93,7 @@ export function pendingStatus(current, introduced, exists = false) {
 }
 // Production screen gates (W-64): gate-owned specs in tools/ run against the built app in WebKit.
 export const uiGateConfig = 'tools/audit-ui.config.mjs';
-export const uiGateSpecs = Object.freeze({ search: 'tools/audit-search-ui.spec.mjs', reader: 'tools/audit-reader-ui.spec.mjs' });
+export const uiGateSpecs = Object.freeze({ search: 'tools/audit-search-ui.spec.mjs', reader: 'tools/audit-reader-ui.spec.mjs', lyricCard: 'tools/audit-share-card.spec.mjs' });
 export function uiGateStatus(current, introduced, exists) {
   if (exists) return 'run';
   return current >= introduced ? 'missing screen' : 'not applicable yet';
@@ -188,6 +188,7 @@ function audit(phase, skipWebkit = false) {
   uiGate('Production fixture search: Android top-3', uiGateSpecs.search, gateIntroductions.productionSearch,
     containsPath(/\/ui\/.*search[^/]*\.(?:svelte|[cm]?[jt]sx?)$/i));
   uiGate('Reader repeat marks and VoiceOver', uiGateSpecs.reader, 3, reader);
+  uiGate('Lyric card repeat marks and pre-rendered sharing', uiGateSpecs.lyricCard, gateIntroductions.lyricCard, lyricCard);
   const uiGuard = cmd('node', ['tools/audit-ui-ast.mjs']);
   result('UI/Svelte boundary guard regression tests', uiGuard && cmd('node', ['--test', 'tests/audit-ui-ast.test.mjs']));
   if (ui) result('Full UI/Svelte semantic layer boundaries', uiGuard);
@@ -244,7 +245,6 @@ function audit(phase, skipWebkit = false) {
   } else console.log(`not applicable yet: ${uiStrings}`);
   const checks = [
     ['Robots and security headers', 2, headers],
-    ['Lyric card repeat marks and pre-rendered sharing', 5, lyricCard],
   ];
   for (const [name, introduced, exists] of checks) pending(name, introduced, exists);
   console.log(`Phase ${phase}: ${failures ? `FAIL (${failures} checks)` : 'PASS'}${skipWebkit ? ' (local WebKit skipped; CI required)' : ''}`);

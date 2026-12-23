@@ -579,3 +579,7 @@ cites a decision only after naming the feature.
   that no longer fit ask before replacing (Android D-201), with Share old chords. The
   Add/Edit chords button sits beside the chord chip (this reader has no reading sheet).
 
+
+- **Share-card gate (W-122, 2026-12-23).** Phase 5's "Lyric card repeat marks and pre-rendered
+  sharing" check was a placeholder that fails any `lyricCard` file. It is now a gate-owned
+  WebKit spec (`tools/audit-share-card.spec.mjs`), run like the search and reader screen gates.

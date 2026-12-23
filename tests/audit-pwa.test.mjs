@@ -35,7 +35,7 @@ test('phase audit forces WebKit instead of allowing a browser override', () => {
 });
 
 test('phase gate alignment: future features do not pass before verification exists', () => {
-  assert.deepEqual(gateIntroductions, { productionSearch: 3, network: 2, uiStrings: 3, uiBoundaries: 3 });
+  assert.deepEqual(gateIntroductions, { productionSearch: 3, network: 2, uiStrings: 3, uiBoundaries: 3, lyricCard: 5 });
   for (const phase of Object.values(gateIntroductions)) {
     assert.equal(pendingStatus(phase - 1, phase), 'not applicable yet');
     assert.equal(pendingStatus(phase, phase), 'FAIL');
