@@ -1,7 +1,7 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
 import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
-import { readAutoScroll, writeSongDuration, readKeepScreenOn, readReaderBackground, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
+import { readAutoScroll, writeSongDuration, readKeepScreenOn, readReaderBackground, readReaderCentered, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from '../../src/data/readingSettings.ts';
 
 describe('reader chorus setting', () => {
   it('defaults to full and reads an explicit boolean from user storage', async () => {
@@ -47,5 +47,18 @@ it('stores synthetic per-song auto-scroll duration and resets to the global valu
   expect((await readAutoScroll(db, 'fixture:1')).duration).toBe(170);
   await writeSongDuration(db, 'fixture:1', null);
   expect((await readAutoScroll(db, 'fixture:1')).duration).toBe(150);
+  db.close();
+});
+
+
+it('reads the centered reader layout from Android variant overrides', async () => {
+  const db = await openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
+  expect(await readReaderCentered(db)).toBe(false);
+  await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put('{"readerLayout":"CENTERED"}', 'ui_variant_overrides'));
+  expect(await readReaderCentered(db)).toBe(true);
+  for (const value of ['{"readerLayout":"CARDED"}', '{"readerLayout":"FUTURE"}', 'invalid']) {
+    await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(value, 'ui_variant_overrides'));
+    expect(await readReaderCentered(db)).toBe(false);
+  }
   db.close();
 });

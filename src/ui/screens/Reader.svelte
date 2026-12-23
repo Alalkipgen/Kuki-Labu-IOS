@@ -16,10 +16,10 @@
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
 
-  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, onBackground, startKeepAwake, focus = $bindable(false), readerScroll, loadAutoScroll, saveAutoDuration }: { readerScroll?: HTMLElement; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; focus?: boolean; bookId: string; number: number;
+  let { bookId, number, readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readCentered, onBackground, startKeepAwake, focus = $bindable(false), readerScroll, loadAutoScroll, saveAutoDuration }: { readerScroll?: HTMLElement; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; focus?: boolean; bookId: string; number: number;
     readEntry: (key: EntryKey) => Promise<HymnEntry | null>; readFullChorus: () => Promise<boolean>;
     readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
-    readBackground: () => Promise<ReaderBackground | null>; onBackground: (value: ReaderBackground | null) => void; startKeepAwake: () => () => void } = $props();
+    readBackground: () => Promise<ReaderBackground | null>; readCentered: () => Promise<boolean>; onBackground: (value: ReaderBackground | null) => void; startKeepAwake: () => () => void } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
   let expanded = $state<number[]>([]);
@@ -38,6 +38,7 @@
     if (!(event.target instanceof Element) || event.target.closest('button, a, input, select, textarea')) return;
     focus = !focus;
   }
+  let centered = $state(false);
   let fullChorus = $state(true);
   let showSolfa = $state(true);
   let typography = $state(readerTypography(null, null, null));
@@ -60,9 +61,9 @@
     const key = { bookId, number };
     let active = true;
     status = 'loading'; entry = null; expanded = [];
-    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground()]).then(([value, full, solfa, format, background]) => {
+    void Promise.all([readEntry(key), readFullChorus(), readSolfaSetting(), readTypography(), readBackground(), readCentered()]).then(([value, full, solfa, format, background, isCentered]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; typography = format; onBackground(background); entry = value; status = value ? 'ready' : 'failed';
+      fullChorus = full; showSolfa = solfa; typography = format; centered = isCentered; onBackground(background); entry = value; status = value ? 'ready' : 'failed';
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; onBackground(null); };
   });
@@ -75,7 +76,7 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class="page" onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', { centered }]} onpointerdown={() => { if (focus) focusWake++; }} ondblclick={toggleFocus} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
       <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
@@ -123,6 +124,9 @@
 
 <style>
   .page { color: var(--kl-on-surface); padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 128px) calc(env(safe-area-inset-left) + 20px); }
+  .centered .heading, .centered .verse, .centered .chorus { text-align: center; }
+  .centered .meta { justify-content: center; flex-wrap: wrap; }
+  .centered .first { justify-content: center; }
   .heading { margin-bottom: 28px; }
   .meta { display: flex; align-items: center; gap: 8px; color: var(--kl-on-surface-variant); }
   .number { min-width: 44px; min-height: 44px; padding: 2px 9px; border: 1px solid var(--kl-badge-border); border-radius: var(--kl-radius-badge); background: var(--kl-badge-bg); color: var(--kl-badge-text); }

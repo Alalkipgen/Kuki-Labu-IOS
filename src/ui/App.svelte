@@ -21,9 +21,9 @@
   import Reader from './screens/Reader.svelte';
   import Settings from './screens/Settings.svelte';
 
-  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  let { readEntry, readFullChorus, readSolfaSetting, readTypography, readBackground, readCentered, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration }: { loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readTypography: () => Promise<ReaderTypography>;
-    readBackground: () => Promise<ReaderBackground | null>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void>; readVisibility: () => Promise<ReaderVisibility>;
+    readBackground: () => Promise<ReaderBackground | null>; readCentered: () => Promise<boolean>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void>; readVisibility: () => Promise<ReaderVisibility>;
     saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
 
   // Tabs whose screens are not built yet show their title.
@@ -61,7 +61,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} {loadAutoScroll} {saveAutoDuration} bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} {startKeepAwake} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
+      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} {loadAutoScroll} {saveAutoDuration} bookId={router.route.bookId} number={router.route.number} {readEntry} {readFullChorus} {readSolfaSetting} {readTypography} {readBackground} {readCentered} {startKeepAwake} onBackground={(value) => (readerCanvas = value)} /></PushedScreen>
     {/if}
   </div>
 {/if}

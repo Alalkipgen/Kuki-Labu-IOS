@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: a saved centered layout aligns the heading, verses and chorus.
 - Reader: auto-scroll with per-hymn timing, start delay, and touch pause.
 - Reader: enter and exit focus mode with a button or double tap.
 - Settings: choose reader sol-fa, full chorus, and supported keep-screen-on behavior.
