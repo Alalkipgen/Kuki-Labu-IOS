@@ -25,8 +25,8 @@
               var at = part.indexOf(':');
               if (at > 0) root.style.setProperty(part.slice(0, at), part.slice(at + 1));
             });
-            root.dataset.list = custom.list;
-            root.dataset.slider = custom.slider;
+            if (custom.list) root.dataset.list = custom.list;
+            if (custom.slider) root.dataset.slider = custom.slider;
           }
         } catch (e) {}
       })();

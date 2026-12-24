@@ -19,9 +19,11 @@
     ? setlists.rows.lists.map((list) => ({ id: list.id, name: list.name, rows: setlists.rows.items.filter((row) => row.setlistId === list.id) }))
     : saved.rows.collections.map((list) => ({ id: list.id, name: list.name, rows: saved.rows.items.filter((row) => row.collectionId === list.id) })))
     .map((list) => ({ ...list, count: list.rows.length, member: list.rows.some(same) })));
-  const busy = $derived(kind === 'setlist' ? setlists.busy || !setlists.ready : saved.busy || !saved.ready);
-  // svelte-ignore state_referenced_locally
-  let naming = $state(lists.length === 0);
+  const ready = $derived(kind === 'setlist' ? setlists.ready : saved.ready);
+  const busy = $derived(kind === 'setlist' ? setlists.busy || !ready : saved.busy || !ready);
+  // The name field opens on "+ New", or by itself once the lists have loaded and there are none.
+  let asked = $state(false);
+  const naming = $derived(asked || (ready && lists.length === 0));
   let name = $state('');
   const taken = $derived(kind === 'collection' && saved.rows.collections.some((row) => row.name.trim().toLowerCase() === name.trim().toLowerCase()));
 
@@ -51,7 +53,7 @@
 
 <Sheet title={kind === 'setlist' ? strings.reader_add_to_setlist : strings.reader_add_to_collection} closeLabel={strings.jump_close} {onclose}>
   {#if lists.length === 0}
-    <p class="hint">{kind === 'setlist' ? strings.setlists_empty_title : strings.collections_hint}</p>
+    {#if ready}<p class="hint">{kind === 'setlist' ? strings.setlists_empty_title : strings.collections_hint}</p>{/if}
   {:else}
     <ul class="lists">
       {#each lists as list (list.id)}
@@ -75,7 +77,7 @@
       <button type="submit" class="cta" disabled={!name.trim() || taken || busy}>{strings.setlists_create}</button>
     </form>
   {:else}
-    <button type="button" class="new" onclick={() => { naming = true; }}><Icon name="add" />{kind === 'setlist' ? strings.setlists_new : strings.collections_new}</button>
+    <button type="button" class="new" onclick={() => { asked = true; }}><Icon name="add" />{kind === 'setlist' ? strings.setlists_new : strings.collections_new}</button>
   {/if}
 </Sheet>
 

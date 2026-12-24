@@ -63,8 +63,7 @@
       {/each}</ul>
     {/if}
     {#if !items.length}<p class="hint">{strings.web_setlist_empty}</p>{/if}
-    {#if items.length}<ul class="rows panel entries" style:--digits={digits}>{#each items as item, index (`${item.bookId}:${item.number}`)}
-      {@const entry = summary(item.bookId, item.number)}
+    {#if items.length}<ul class="rows panel entries" style:--digits={digits}>{#each items.map((item) => ({ item, entry: summary(item.bookId, item.number) })) as { item, entry }, index (`${item.bookId}:${item.number}`)}
       <li><div class="entry">
         {#if entry}<HymnRow bookId={item.bookId} number={item.number} title={display(entry.title)}><span class="sub">{bookTitle(item.bookId)}</span></HymnRow>
         {:else}<span class="missing">{missingLabel(item.bookId, item.number)}</span>{/if}

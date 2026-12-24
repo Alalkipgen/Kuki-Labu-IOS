@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import type { UiVariantOverrides } from '../../domain/uiVariants.ts';
   import type { PickUndo, StyleName } from '../../models/uiStyles.ts';
   import type { ReaderLocalKey } from '../../models/readerLocalSettings.ts';
   import type { ReaderVisibilityKey } from '../../models/readerVisibility.ts';
@@ -7,6 +8,7 @@
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
     saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>;
     pickLook: (style: StyleName) => Promise<PickUndo | null>; undoLook: (undo: PickUndo) => Promise<void>;
+    patchLook: (patch: UiVariantOverrides) => Promise<void>;
   }
   // The four reader themes (Android's ReaderTheme): each picks a style, with its paper and ink.
   export const READER_THEMES: readonly { style: StyleName; paper: string; ink: string }[] = [
@@ -21,19 +23,22 @@
   import { DELAY_OPTIONS_SEC, DURATION_STEP_SEC, formatDuration, MAX_DURATION_SEC, MIN_DURATION_SEC, snapDurationSec } from '../../domain/autoScrollMath.ts';
   import type { AutoScrollSettings } from '../../models/autoScroll.ts';
   import { formatString, strings } from '../../strings.gen.ts';
+  import { variantChoices } from '../../domain/uiVariants.ts';
   import Icon from './Icon.svelte';
   import LookPicker from './LookPicker.svelte';
+  import LyricsSketch, { LYRICS_PICKS } from './LyricsSketch.svelte';
   import Segmented from './Segmented.svelte';
   import Sheet from './Sheet.svelte';
+  import Tile from './Tile.svelte';
 
   interface Props {
     size: number; spacing: number; solfa: boolean; fullChorus: boolean; chordsLabel: string; scroll: AutoScrollSettings | null;
-    layout: string; background: number; theme: string | null; busy: boolean; failed: boolean; themeReset: boolean;
+    layout: string; lyrics: Readonly<Record<string, unknown>>; background: number; theme: string | null; busy: boolean; failed: boolean; themeReset: boolean;
     onsize: (value: number) => void; onspacing: (step: number) => void; onsolfa: (value: boolean) => void; onfullchorus: (value: boolean) => void;
-    oneditchords: () => void; onduration: (value: number | null) => void; ondelay: (value: number) => void; onlayout: (value: string) => void;
+    oneditchords: () => void; onduration: (value: number | null) => void; ondelay: (value: number) => void; onlayout: (value: string) => void; onlyrics: (field: string, value: string) => void;
     onbackground: (value: number) => void; ontheme: (style: StyleName) => void; onundotheme: () => void; onclose: () => void;
   }
-  let { size, spacing, solfa, fullChorus, chordsLabel, scroll, layout, background, theme, busy, failed, themeReset, onsize, onspacing, onsolfa, onfullchorus, oneditchords, onduration, ondelay, onlayout, onbackground, ontheme, onundotheme, onclose }: Props = $props();
+  let { size, spacing, solfa, fullChorus, chordsLabel, scroll, layout, lyrics, background, theme, busy, failed, themeReset, onsize, onspacing, onsolfa, onfullchorus, oneditchords, onduration, ondelay, onlayout, onlyrics, onbackground, ontheme, onundotheme, onclose }: Props = $props();
   // A slider shows its value while dragged and saves when let go.
   let draggedSize = $state<number | null>(null), draggedTime = $state<number | null>(null);
   const shownSize = $derived(draggedSize ?? size);
@@ -89,6 +94,17 @@
   <hr />
   <div class="head"><Icon name="palette" /><h3>{strings.reader_look}</h3></div>
   <LookPicker {layout} {background} disabled={busy} {onlayout} {onbackground}>
+    <!-- Android's lyrics header, and on the default layout its verse and chorus, as sketches (W-140). -->
+    {#each LYRICS_PICKS as pick (pick.field)}
+      {#if pick.kind === 'header' || layout === 'CARDED'}
+        <h4>{pick.title}</h4>
+        <div class="sketches" role="radiogroup" aria-label={pick.title}>
+          {#each variantChoices(pick.field) as value, index (value)}
+            <Tile label={pick.names[index]!} sub={pick.subs[index]} selected={lyrics[pick.field] === value} disabled={busy} onclick={() => onlyrics(pick.field, value)}><LyricsSketch kind={pick.kind} {value} /></Tile>
+          {/each}
+        </div>
+      {/if}
+    {/each}
     <h4>{strings.settings_theme}</h4>
     <div class="themes" role="group" aria-label={strings.settings_theme}>
       {#each READER_THEMES as item (item.style)}
@@ -126,6 +142,7 @@
   .quiet :global(svg) { width: 20px; height: 20px; }
   button:disabled { opacity: 0.45; }
   h4 { margin: 18px 4px 8px; color: var(--kl-on-surface-variant); font-size: 13px; font-weight: 600; }
+  .sketches { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .themes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .themes button { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; padding: 6px 4px 8px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-tile); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: 12px; touch-action: manipulation; }
   .themes button[aria-pressed='true'] { border-color: var(--kl-accent); box-shadow: 0 0 0 1px var(--kl-accent); color: var(--kl-accent); font-weight: 600; }

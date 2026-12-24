@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Reader: the Aa sheet's Look picks the lyrics header, verse and chorus from drawn samples, as on Android; Customize theme draws them too.
 - Icon packs: pick one of Android's six icon packs in Customize theme; the tab bar, Search field and favourite hearts follow at once, offline and in backups.
 - Settings: Customize theme, Android's Style Customizer: card style, corners, borders, blur, accent, sliders, list, book bar, dock, number badges and the lyrics page's header, verse, chorus, dock and buttons, with Apply, Reset and Undo.
 - Library, Search and Saved: swipe sideways between books, book filters and tabs, as on Android.

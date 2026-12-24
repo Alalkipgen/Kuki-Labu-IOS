@@ -13,6 +13,7 @@
   import { cssColor } from '../../theme/tokens.ts';
   import { ACCENTS, BORDERS, CORNERS, presetChoice, resolveSpec } from '../../theme/variants.ts';
   import Icon from '../components/Icon.svelte';
+  import LyricsSketch, { LYRICS_PICKS } from '../components/LyricsSketch.svelte';
   import { pager } from '../components/pager.ts';
   import Segmented from '../components/Segmented.svelte';
   import Sheet from '../components/Sheet.svelte';
@@ -35,8 +36,8 @@
   const base = $derived(baseSpec(look.style));
   const spec = $derived(resolveSpec(base, draft));
   const attrs = $derived(customAttrs(draft));
-  const draftStyle = $derived(`${customCss(look.style, draft)};--kl-tile-border:${tileBorder(look.style, draft)}`);
-  const sample = (patch: UiVariantOverrides) => customCss(look.style, { ...draft, ...patch });
+  const draftStyle = $derived(`${customCss(look.style, draft, true)};--kl-tile-border:${tileBorder(look.style, draft)}`);
+  const sample = (patch: UiVariantOverrides) => customCss(look.style, { ...draft, ...patch }, true);
 
   function set(key: string, value: string | number | null): void { draft = { ...draft, [key]: value }; undo = null; }
   // Each tab keeps its own place.
@@ -76,9 +77,8 @@
   const LIST = named('hymnListLayout', [strings.customizer_hymn_list_one_panel, strings.customizer_hymn_list_separate_cards]);
   const BARS = named('bookBarStyle', [strings.customizer_book_bar_bar, strings.customizer_book_bar_pills]);
   const HEIGHTS = named('bookBarHeight', [formatString('customizer_book_bar_height_value', 48), formatString('customizer_book_bar_height_value', 40)]);
-  const HEADERS = named('lyricsHeaderStyle', [strings.header_compact, strings.header_comfortable, strings.header_classic], [strings.header_number_chip, strings.header_title_card, strings.header_big_number]);
-  const VERSES = named('lyricsVerseStyle', [strings.verse_inline, strings.verse_drop, strings.verse_label], [strings.verse_number_in_line, strings.verse_big_numeral, strings.verse_heading]);
-  const CHORUSES = named('lyricsChorusStyle', [strings.chorus_band, strings.chorus_bracket, strings.chorus_card], [strings.chorus_tinted_band, strings.chorus_side_bracket, strings.chorus_in_a_card]);
+  // The lyrics header, verse and chorus, drawn as Android's sketches (W-140).
+  const [HEADERS, VERSES, CHORUSES] = LYRICS_PICKS.map((pick) => named(pick.field, [...pick.names], [...pick.subs])) as [Option[], Option[], Option[]];
   const LAYOUTS = variantChoices('readerLayout').map((value) => ({ value, label: layoutLabel(value), sub: optionSubtitle('layout', value) }));
   const baseLabel = () => formatString('customizer_base', styleLabel(styleName(look.style)));
   const blur = $derived(Number(draft.glassBlurDp ?? Math.min(32, Math.max(8, Math.round(base.glassBlurRadius)))));
@@ -99,8 +99,8 @@
       c(strings.customizer_book_bar_design, 'bookBarStyle', BARS, 2, barDemo), c(strings.customizer_book_bar_height, 'bookBarHeight', HEIGHTS, 2),
       c(strings.customizer_navigation_dock, 'dockStyle', DOCKS, 2, dockDemo)],
     [c(strings.customizer_icon_pack, 'iconPack', PACKS, 2, packDemo), c(strings.customizer_number_badge_style, 'badgeStyle', BADGES, 2, badgeDemo)],
-    [c(strings.customizer_lyrics_header, 'lyricsHeaderStyle', HEADERS, 3),
-      ...(draft.readerLayout === 'CARDED' ? [c(strings.customizer_lyrics_verse, 'lyricsVerseStyle', VERSES, 3), c(strings.customizer_lyrics_chorus, 'lyricsChorusStyle', CHORUSES, 3)] : []),
+    [c(strings.customizer_lyrics_header, 'lyricsHeaderStyle', HEADERS, 3, headerDemo),
+      ...(draft.readerLayout === 'CARDED' ? [c(strings.customizer_lyrics_verse, 'lyricsVerseStyle', VERSES, 3, verseDemo), c(strings.customizer_lyrics_chorus, 'lyricsChorusStyle', CHORUSES, 3, chorusDemo)] : []),
       ...(draft.lyricsHeaderStyle === 'COMFORTABLE' ? [c(strings.customizer_top_bar_number, 'lyricsNumberStyle', NUMBERS, 2, numberDemo)] : []),
       c(strings.customizer_player_dock_style, 'lyricsPlayerDockStyle', PLAYERS, 2, playerDemo), c(strings.customizer_nav_buttons, 'navButtonStyle', NAVS, 2, navDemo),
       c(strings.customizer_auto_scroll_play_button, 'playButtonStyle', PLAYS, 2, playDemo), c(strings.customizer_auto_scroll_buttons, 'autoScrollButtons', SCROLLS, 1, scrollDemo),
@@ -123,6 +123,9 @@
 {#snippet playerDemo(value: string)}<span class="pd" data-dock={value}><i></i><b class="kl-play" data-play={shown('playButtonStyle')}><Icon name="playArrowFilled" /></b><i></i></span>{/snippet}
 {#snippet navDemo(value: string)}<span class="pair"><b class="kl-nav" data-nav={value} data-end="start"><Icon name="skipPreviousFilled" /></b><b class="kl-nav" data-nav={value} data-end="end"><Icon name="skipNextFilled" /></b></span>{/snippet}
 {#snippet playDemo(value: string)}<b class="kl-play" data-play={value}><Icon name="playArrowFilled" /></b>{/snippet}
+{#snippet headerDemo(value: string)}<LyricsSketch kind="header" {value} />{/snippet}
+{#snippet verseDemo(value: string)}<LyricsSketch kind="verse" {value} />{/snippet}
+{#snippet chorusDemo(value: string)}<LyricsSketch kind="chorus" {value} />{/snippet}
 {#snippet scrollDemo(value: string)}<span class="pair"><Icon name={value === 'SKIP' ? 'replay10' : 'remove'} /><Icon name="pauseFilled" /><Icon name={value === 'SKIP' ? 'forward10' : 'add'} /></span>{/snippet}
 
 <div class="customizer" style={draftStyle} data-list={attrs.list} data-slider={attrs.slider} bind:clientWidth={width}>

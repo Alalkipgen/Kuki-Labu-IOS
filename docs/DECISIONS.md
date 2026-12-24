@@ -749,3 +749,20 @@ cites a decision only after naming the feature.
   search-style icons are the same path and stay so; its `autoMirror` (right-to-left only) is not
   needed. The pack rides in the first-paint mirror (`kl.look_custom`) so a reload draws it before
   IndexedDB answers. The shell grows from 166,461 to 171,530 bytes gzip (of 179,200; W-135).
+- **Aa sheet lyrics pickers and audit fixes (W-140, 2026-12-24).** W-134 left Android's lyrics
+  header, verse and chorus pickers out of the Aa sheet's Look; they are ported now
+  (`ReaderSheets.kt`, `LyricsHeaderPicker.kt`, `VerseChorusPickers.kt`). Each is a row of three
+  sketch cards (`LyricsSketch.svelte`, a decorative drawing of the page top, two verses or a chorus
+  between verses on a pale page) in the Customizer's choice tile, with Android's names and captions.
+  The verse and chorus rows show only on the default layout, as Android's `showVerseChorusStyles`.
+  The web keeps its layout cards first, so the pickers sit after them and before the themes: a
+  layout change shows or hides rows below the card just tapped, never above it. A pick saves only
+  its own override over the stored ones (`patchLook`) and redraws the page behind the sheet; the
+  Customizer's Lyrics tab draws the same sketches, as Android's does. Audit fixes in the same
+  change: the Customizer's draft and samples always draw their whole look (`customCss(…, true)`),
+  so Reset previews the style itself rather than inheriting `<html>`'s saved choices, and a
+  non-pill dock resets the dock blur and shadow; the Add to setlist/collection sheet opens its
+  name field by itself only once the lists have loaded and none exist; the boot script and
+  `applyCustomLook` skip a missing list, slider or malformed declaration; History and Setlists
+  drop the deprecated `{@const}` tag (svelte-check and the build now warn about nothing). The shell
+  grows from 171,530 to 173,396 bytes gzip (of 179,200; W-135).
