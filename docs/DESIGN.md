@@ -89,8 +89,15 @@ full-width bar instead. Tab screens scroll beneath it and end with room for it (
   default" clears a pick. Apply saves (`ui_variant_overrides`) and every screen follows at once;
   Reset keeps the lyrics choices and offers Undo; Back with unapplied picks asks first. The look is
   Android's `UiVariantResolver` (`src/theme/variants.ts`) drawn as the style rule's own declarations
-  inline on `<html>`, mirrored for the first paint. Icon packs are SVG sprites: the default is
-  inline, the others load when chosen.
+  inline on `<html>`, mirrored for the first paint.
+- **Icon packs** (W-139, Android's `AppIcons.kt`): the Customizer's Icons tab offers Android's six
+  packs, each tile showing its Library, Search, favourite and Settings icons. As on Android a pack
+  changes only the four tab icons (outlined, the filled twin on the open tab), the Search field's
+  icon and the favourite (outlined to add, filled once saved: the reader dock, the Saved rows and
+  the empty Favourites card); every other icon is shared. Apply swaps them at once; the choice is
+  the `iconPack` override, kept by backups and mirrored for the first render. All six packs are
+  inline Material Symbols paths (`src/theme/iconPacks.ts`), so they draw offline from the first
+  frame; an SVG sprite was dropped because iOS 15 loads `<use>` sprites around the service worker.
 
 ## 4. Fonts
 

@@ -20,7 +20,7 @@ import { loadCorpus, loadEntry } from './data/importer.ts';
 import { pickStyle, readLook, saveOverrides, undoPick } from './data/lookSettings.ts';
 import type { PickUndo, StyleName } from './models/uiStyles.ts';
 import { look } from './state/look.svelte.ts';
-import { applyCustomLook, applyLook } from './platform/look.ts';
+import { applyCustomLook, applyLook, mirroredIconPack } from './platform/look.ts';
 import { customAttrs, customCss } from './theme/customLook.ts';
 import type { UiVariantOverrides } from './domain/uiVariants.ts';
 import { readFontFile } from './data/fontFiles.ts';
@@ -179,7 +179,7 @@ async function drawStoredLook(): Promise<void> {
   const { style, theme, overrides } = await readLook(await userDb());
   applyLook(style, theme);
   const { list, slider } = customAttrs(overrides);
-  applyCustomLook(customCss(style, overrides), list, slider);
+  applyCustomLook(customCss(style, overrides), list, slider, String(overrides.iconPack ?? 'ROUNDED'));
   applyThemeColour();
   look.style = style;
   look.theme = theme;
@@ -194,6 +194,9 @@ const pickLook = async (style: StyleName) => {
 const undoLook = async (undo: PickUndo) => { await undoPick(await userDb(), undo); await drawStoredLook(); };
 
 applyThemeColour();
+// The icon pack's first render follows the mirror until IndexedDB answers (W-139).
+const mirroredPack = mirroredIconPack();
+if (typeof mirroredPack === 'string') look.overrides = { ...look.overrides, iconPack: mirroredPack };
 app.mode = mode;
 app.browser = detectBrowser();
 app.link = `${location.origin}/`;

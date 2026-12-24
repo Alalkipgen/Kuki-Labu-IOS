@@ -8,6 +8,7 @@
   import type { AutoScrollSettings } from '../../models/autoScroll.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import { look } from '../../state/look.svelte.ts';
+  import { packIcon } from '../../theme/iconPacks.ts';
   import Icon from './Icon.svelte';
 
   let { scroll, settings, saving, failed, onduration, hidden, lineHeight, previous, next, previousLabel, nextLabel, onprevious, onnext, onenterfocus, favourite, favouriteBusy, favouriteFailed, onfavourite, canUndo, onundo, autoStart, onadvance, notice = null }: {
@@ -91,7 +92,7 @@
     {#if skip}{@render prev()}
     {:else if running}{@render faster()}
     {:else}
-      <button type="button" class={['side', { loved: favourite }]} aria-label={favourite ? strings.reader_fav_remove : strings.reader_fav_add} aria-pressed={favourite} disabled={favouriteBusy} onclick={onfavourite}><Icon name={favourite ? 'favoriteFilled' : 'favorite'} /></button>
+      <button type="button" class={['side', { loved: favourite }]} aria-label={favourite ? strings.reader_fav_remove : strings.reader_fav_add} aria-pressed={favourite} disabled={favouriteBusy} onclick={onfavourite}><Icon name={packIcon(o.iconPack, 'favourite', favourite)} /></button>
     {/if}
     <div class={['center', { grouped: o.navButtonStyle === 'ACCENT_RING' }]}>
       {#if skip}{@render faster(START)}{:else}{@render prev(START)}{/if}

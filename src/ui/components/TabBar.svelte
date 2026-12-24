@@ -5,15 +5,8 @@
   import { router } from '../../state/router.svelte.ts';
   import { TAB_PATHS, TABS, type Tab } from '../../state/routes.ts';
   import { strings } from '../../strings.gen.ts';
-  import type { SymbolName } from '../../theme/icons.ts';
+  import { packIcon } from '../../theme/iconPacks.ts';
   import Icon from './Icon.svelte';
-
-  const icons: Record<Tab, [SymbolName, SymbolName]> = {
-    library: ['menuBook', 'menuBookFilled'],
-    search: ['search', 'searchFilled'],
-    saved: ['bookmark', 'bookmarkFilled'],
-    settings: ['settings', 'settingsFilled'],
-  };
 
   function open(event: MouseEvent, tab: Tab): void {
     event.preventDefault();
@@ -25,7 +18,7 @@
   {#each TABS as tab (tab)}
     {@const selected = router.tab === tab}
     <a href={TAB_PATHS[tab]} aria-current={selected ? 'page' : undefined} onclick={(event) => open(event, tab)}>
-      <Icon name={icons[tab][selected ? 1 : 0]} />
+      <Icon name={packIcon(look.overrides.iconPack, tab, selected)} />
       <span class={{ unseen: look.overrides.dockStyle === 'ICON_ONLY' }}>{strings[`tab_${tab}`]}</span>
     </a>
   {/each}

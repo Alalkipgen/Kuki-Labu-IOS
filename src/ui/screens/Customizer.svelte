@@ -9,6 +9,7 @@
   import { router } from '../../state/router.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import { baseSpec, customAttrs, customCss, tileBorder } from '../../theme/customLook.ts';
+  import { packIcon, type PackRole } from '../../theme/iconPacks.ts';
   import { cssColor } from '../../theme/tokens.ts';
   import { ACCENTS, BORDERS, CORNERS, presetChoice, resolveSpec } from '../../theme/variants.ts';
   import Icon from '../components/Icon.svelte';
@@ -67,6 +68,8 @@
   const CORNER_OPTIONS = options('cornerRadius', 'corner', (value) => formatString('customizer_corner_value', CORNERS[value]!));
   const WEIGHTS = options('cardBorderWeight', 'border', (value) => formatString('web_border_value', BORDERS[value]!));
   const SLIDERS = options('sliderStyle', 'slider'), DENSITIES = options('listDensity', 'density'), DOCKS = options('dockStyle', 'dock');
+  // A pack's tile shows its Library, Search, favourite and Settings icons, as on Android.
+  const PACK_ICONS: PackRole[] = ['library', 'search', 'favourite', 'settings'];
   const PACKS = options('iconPack', 'icons'), BADGES = options('badgeStyle', 'badge'), NUMBERS = options('lyricsNumberStyle', 'number');
   const PLAYERS = options('lyricsPlayerDockStyle', 'player'), PLAYS = options('playButtonStyle', 'play'), NAVS = options('navButtonStyle', 'nav');
   const SCROLLS = options('autoScrollButtons', 'scroll');
@@ -95,7 +98,7 @@
       ...(spec.surfaceKind === 'EDITORIAL_FLAT' ? [] : [c(strings.customizer_hymn_list, 'hymnListLayout', LIST, 2, listDemo)]),
       c(strings.customizer_book_bar_design, 'bookBarStyle', BARS, 2, barDemo), c(strings.customizer_book_bar_height, 'bookBarHeight', HEIGHTS, 2),
       c(strings.customizer_navigation_dock, 'dockStyle', DOCKS, 2, dockDemo)],
-    [c(strings.customizer_icon_pack, 'iconPack', PACKS, 2), c(strings.customizer_number_badge_style, 'badgeStyle', BADGES, 2, badgeDemo)],
+    [c(strings.customizer_icon_pack, 'iconPack', PACKS, 2, packDemo), c(strings.customizer_number_badge_style, 'badgeStyle', BADGES, 2, badgeDemo)],
     [c(strings.customizer_lyrics_header, 'lyricsHeaderStyle', HEADERS, 3),
       ...(draft.readerLayout === 'CARDED' ? [c(strings.customizer_lyrics_verse, 'lyricsVerseStyle', VERSES, 3), c(strings.customizer_lyrics_chorus, 'lyricsChorusStyle', CHORUSES, 3)] : []),
       ...(draft.lyricsHeaderStyle === 'COMFORTABLE' ? [c(strings.customizer_top_bar_number, 'lyricsNumberStyle', NUMBERS, 2, numberDemo)] : []),
@@ -113,7 +116,8 @@
 {#snippet densityDemo(value: string)}<span class="lines" data-density={value}><i></i><i></i><i></i></span>{/snippet}
 {#snippet listDemo(value: string)}<span class={['stack', { apart: value === 'SEPARATE_CARDS' }]}><i></i><i></i><i></i></span>{/snippet}
 {#snippet barDemo(value: string)}<span class={['bar', { apart: value === 'PILLS' }]}><i class="on"></i><i></i><i></i></span>{/snippet}
-{#snippet dockDemo(value: string)}<span class="scene" style={sample({ dockStyle: value })}><span class="dock" data-dock={value}><Icon name="menuBookFilled" /><Icon name="search" /><Icon name="bookmark" /></span></span>{/snippet}
+{#snippet dockDemo(value: string)}<span class="scene" style={sample({ dockStyle: value })}><span class="dock" data-dock={value}><Icon name={packIcon(draft.iconPack, 'library', true)} /><Icon name={packIcon(draft.iconPack, 'search')} /><Icon name={packIcon(draft.iconPack, 'saved')} /></span></span>{/snippet}
+{#snippet packDemo(value: string)}<span class="pack">{#each PACK_ICONS as role (role)}<Icon name={packIcon(value, role, role === 'favourite')} />{/each}</span>{/snippet}
 {#snippet badgeDemo(value: string)}<span class="scene" style={sample({ badgeStyle: value })}><span class="nb" data-badge={value}>{badgeNumber(value, 7)}</span></span>{/snippet}
 {#snippet numberDemo(value: string)}<span class="tbn" data-number={value}>{topNumber(value, 7)}<Icon name="arrowDropDown" /></span>{/snippet}
 {#snippet playerDemo(value: string)}<span class="pd" data-dock={value}><i></i><b class="kl-play" data-play={shown('playButtonStyle')}><Icon name="playArrowFilled" /></b><i></i></span>{/snippet}
@@ -226,4 +230,6 @@
   .pair .kl-nav { --kl-nav-size: 30px; }
   .pair :global(svg) { width: 18px; height: 18px; }
   .scene .nb { min-height: 26px; }
+  .pack { display: flex; justify-content: space-between; width: 100%; padding: 8px; box-sizing: border-box; border-radius: 10px; background: var(--kl-bg); }
+  .pack :global(svg) { width: 21px; height: 21px; }
 </style>

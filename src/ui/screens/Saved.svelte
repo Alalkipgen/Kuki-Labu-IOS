@@ -4,8 +4,10 @@
   import { corpus } from '../../state/corpus.svelte.ts';
   import { saved } from '../../state/saved.svelte.ts';
   import { backupReminder } from '../../state/backupReminder.svelte.ts';
+  import { look } from '../../state/look.svelte.ts';
   import { router } from '../../state/router.svelte.ts';
   import { formatString, strings } from '../../strings.gen.ts';
+  import { packIcon } from '../../theme/iconPacks.ts';
   import HymnRow from '../components/HymnRow.svelte';
   import Icon from '../components/Icon.svelte';
   import Sheet from '../components/Sheet.svelte';
@@ -101,7 +103,7 @@
       {#if collection}<p class="hint">{strings.web_collection_empty}</p>
       {:else}
         <div class="empty panel">
-          <span class="heart" aria-hidden="true"><Icon name="favorite" /></span>
+          <span class="heart" aria-hidden="true"><Icon name={packIcon(look.overrides.iconPack, 'favourite')} /></span>
           <h2>{strings.favourites_empty_title}</h2><p>{strings.favourites_hint}</p>
           <button type="button" class="cta" onclick={() => router.openTab('library')}>{strings.browse_library}</button>
         </div>
@@ -113,7 +115,7 @@
             {#if row.summary}<HymnRow bookId={row.key.bookId} number={row.key.number} title={display(row.summary.title)}><span class="sub">{bookTitle(row.key.bookId)}</span></HymnRow>
             {:else}<span class="missing">{missingLabel(row.key.bookId, row.key.number)}</span>{/if}
             {#if collection}<button type="button" class="icon" aria-label={removeLabel()} disabled={saved.busy} onclick={() => saved.removeFrom(collection.id, row.key)}><Icon name="remove" /></button>
-            {:else}<button type="button" class="icon heart-on" aria-label={strings.reader_fav_remove} disabled={saved.busy} onclick={() => saved.toggle(row.key)}><Icon name="favoriteFilled" /></button>{/if}
+            {:else}<button type="button" class="icon heart-on" aria-label={strings.reader_fav_remove} disabled={saved.busy} onclick={() => saved.toggle(row.key)}><Icon name={packIcon(look.overrides.iconPack, 'favourite', true)} /></button>{/if}
           </li>
         {/each}
       </ul>

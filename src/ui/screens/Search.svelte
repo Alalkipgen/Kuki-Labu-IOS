@@ -4,10 +4,12 @@
   import { of as groupsOf, visible, type SearchGroup } from '../../domain/searchGroups.ts';
   import { corpus } from '../../state/corpus.svelte.ts';
   import { historyState } from '../../state/history.svelte.ts';
+  import { look } from '../../state/look.svelte.ts';
   import { toRow } from '../../state/library.ts';
   import { recentSearches } from '../../state/recentSearches.svelte.ts';
   import { searchView, snippetParts } from '../../state/search.ts';
   import { formatString, strings } from '../../strings.gen.ts';
+  import { packIcon } from '../../theme/iconPacks.ts';
   import BookBar from '../components/BookBar.svelte';
   import HymnRow from '../components/HymnRow.svelte';
   import Icon from '../components/Icon.svelte';
@@ -42,7 +44,7 @@
   <header>
     <h1>{strings.search_title}</h1>
     <form class="field" onsubmit={(event) => { event.preventDefault(); remember(); }} role="search">
-      <Icon name="search" />
+      <Icon name={packIcon(look.overrides.iconPack, 'search')} />
       <input type="search" inputmode="search" autocapitalize="off" autocorrect="off" spellcheck="false"
         aria-label={strings.search_title} placeholder={strings.search_hint} bind:value={query} />
       {#if query}<button type="button" class="clear" aria-label={strings.search_clear_query} onclick={() => useQuery('')}><Icon name="close" /></button>{/if}
