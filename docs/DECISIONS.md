@@ -662,3 +662,14 @@ cites a decision only after naming the feature.
   sheets, the reader dock and Reading sheet). `main` measured 125,811 bytes before it. The
   default font cap stays 100 KiB (102,400 bytes; Inter measured 94,352 bytes). Only this
   change touches `tools/check-budgets.mjs`; a design PR that goes over the ceiling stops unmerged.
+- **Glass surface: Android's canvas, cards and dock in CSS (W-132, 2026-12-24).** The design
+  parity makeover draws Android's `AmbientStyleBackdrop` as one generated `--kl-backdrop` per style
+  (radial gradients sized in `vw`, as Android sizes orbs by the width) behind every screen, and its
+  `applyGlassOrStyleSurface` as two global classes: `.panel` (the card fill, rim and shadow) and
+  `.glass` (the same plus `-webkit-backdrop-filter`/`backdrop-filter` on glass styles). Blur goes
+  only where content scrolls beneath a surface (tab dock, book bar, search field, Continue card):
+  a backdrop filter on a list hundreds of rows tall would make a layer taller than a phone can
+  composite, and over the smooth canvas it looks the same. The tab dock floats over the tab
+  screens, which end with `--kl-dock-room`; flat-dock styles keep a full-width bar. Shapes
+  (track, segment, field, FAB, dock) come from Android's shape table; chamfered shapes are drawn
+  as near-square corners. Theme CSS grows by about 1.6 KB gzip.

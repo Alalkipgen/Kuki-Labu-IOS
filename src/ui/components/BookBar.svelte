@@ -1,10 +1,12 @@
 <script lang="ts">
-  // The book bar: equal segments; names shorten only when the full ones do not fit.
+  // The book bar: equal segments on a glass track; names shorten only when the full ones do not
+  // fit. Search passes an "All" entry (id '') first, which keeps its name, and names the group.
   import { barLabels } from '../../state/library.ts';
   import type { BookInfo } from '../../models/hymn.ts';
 
-  interface Props { books: BookInfo[]; selected: string; onselect: (id: string) => void }
-  let { books, selected, onselect }: Props = $props();
+  type Option = Pick<BookInfo, 'id' | 'title'>;
+  interface Props { books: Option[]; selected: string; onselect: (id: string) => void; label?: string }
+  let { books, selected, onselect, label }: Props = $props();
   let width = $state(0);
   let bar = $state<HTMLDivElement>();
 
@@ -18,10 +20,10 @@
   });
 </script>
 
-<div class="bar" bind:this={bar} bind:clientWidth={width}>
+<div class="bar" role={label ? 'group' : undefined} aria-label={label} bind:this={bar} bind:clientWidth={width}>
   {#each books as book, i (book.id)}
     <button type="button" aria-pressed={book.id === selected} aria-label={book.title} onclick={() => onselect(book.id)}>
-      {labels[i]}
+      {book.id ? labels[i] : book.title}
     </button>
   {/each}
 </div>
@@ -29,29 +31,36 @@
 <style>
   .bar {
     display: flex;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 999px;
+    gap: 2px;
+    padding: 2px;
+    border: var(--kl-card-border-width) solid var(--kl-pill-inactive-border);
+    border-radius: var(--kl-radius-track);
     background: var(--kl-pill-inactive-bg);
+    box-shadow: var(--kl-shadow);
+    -webkit-backdrop-filter: var(--kl-blur);
+    backdrop-filter: var(--kl-blur);
   }
   button {
     flex: 1;
     min-width: 0;
-    min-height: 40px;
+    min-height: 48px;
     overflow: hidden;
+    padding: 0 6px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--kl-radius-segment);
     background: transparent;
     color: var(--kl-pill-inactive-text);
     font: inherit;
     font-size: 14px;
-    font-weight: 600;
+    font-weight: 500;
     white-space: nowrap;
     text-overflow: ellipsis;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
   button[aria-pressed='true'] {
     background: var(--kl-pill-active-bg);
     color: var(--kl-pill-active-text);
+    font-weight: 600;
   }
 </style>

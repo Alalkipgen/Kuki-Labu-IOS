@@ -1,5 +1,6 @@
 <script lang="ts">
-  // The bottom bar (docs/DESIGN.md §2 and §10): a <nav> with aria-current on the open tab.
+  // The bottom bar (docs/DESIGN.md §2 and §10): a <nav> with aria-current on the open tab, floating
+  // over the screens as Android's dock.
   import { router } from '../../state/router.svelte.ts';
   import { TAB_PATHS, TABS, type Tab } from '../../state/routes.ts';
   import { strings } from '../../strings.gen.ts';
@@ -23,43 +24,63 @@
   {#each TABS as tab (tab)}
     {@const selected = router.tab === tab}
     <a href={TAB_PATHS[tab]} aria-current={selected ? 'page' : undefined} onclick={(event) => open(event, tab)}>
-      <span class="pill"><Icon name={icons[tab][selected ? 1 : 0]} /></span>
+      <Icon name={icons[tab][selected ? 1 : 0]} />
       <span>{strings[`tab_${tab}`]}</span>
     </a>
   {/each}
 </nav>
 
 <style>
+  /* Android's floating dock (W-132): a glass pill above the home indicator; flat-dock styles
+     (Nordic Zen, Kindle) set the margins to zero for a full-width bar. */
   nav {
+    position: absolute;
+    z-index: 2;
+    right: calc(env(safe-area-inset-right) + var(--kl-dock-margin));
+    bottom: var(--kl-dock-lift);
+    left: calc(env(safe-area-inset-left) + var(--kl-dock-margin));
     display: flex;
-    justify-content: space-around;
-    padding: 4px env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    border-top: 1px solid var(--kl-nav-border);
+    gap: 2px;
+    padding: 4px 6px calc(4px + var(--kl-dock-foot));
+    border: 0 solid var(--kl-nav-border);
+    border-width: var(--kl-dock-edge);
+    border-radius: var(--kl-radius-dock);
     background: var(--kl-nav-bg);
+    box-shadow: var(--kl-shadow);
+    -webkit-backdrop-filter: var(--kl-blur);
+    backdrop-filter: var(--kl-blur);
   }
   a {
     flex: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-height: 56px;
     justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 50px;
+    border-radius: var(--kl-radius-dock-item);
     color: var(--kl-nav-inactive-tint);
     font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
     text-decoration: none;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
   }
-  .pill {
-    display: flex;
-    padding: 2px 16px;
-    border-radius: 999px;
+  a :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
   a[aria-current='page'] {
+    background: var(--kl-nav-active-bg);
     color: var(--kl-nav-active-tint);
     font-weight: 600;
-  }
-  a[aria-current='page'] .pill {
-    background: var(--kl-nav-active-bg);
   }
 </style>

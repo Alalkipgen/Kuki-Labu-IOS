@@ -45,6 +45,21 @@ describe('theme CSS', () => {
     });
   });
 
+  it('draws Android\'s backdrop, glass surfaces and floating dock per style', () => {
+    UI_STYLES.forEach((style, i) => {
+      const spec = styleTokens[style].spec, rule = rules[i + 1]!;
+      const glass = spec.surfaceKind === 'GLASS';
+      expect(rule).toMatch(/--kl-backdrop:[^;]*rgba\(/);
+      expect(rule).toContain(`--kl-blur:${glass ? `blur(${spec.glassBlurRadius}px) saturate(160%)` : 'none'};`);
+      expect(rule).toContain(`--kl-glass:${glass ? 'linear-gradient(' : cssColor(spec.cardBg)}`);
+      expect(rule).toContain(spec.dockKind === 'FLAT_EDITORIAL' ? '--kl-dock-margin:0px;' : '--kl-dock-margin:24px;');
+    });
+    const mesh = rules[UI_STYLES.indexOf('LIQUID_GLASS') + 1]!;
+    expect(mesh).toContain(`radial-gradient(circle 65vw at 14% 8%,${cssColor(styleTokens.LIQUID_GLASS.spec.decor.meshOrbs[0])},`);
+    expect(mesh).toContain('--kl-radius-dock:999px;');
+    expect(rules[0]).toBe(`:root{${mesh.slice(mesh.indexOf('{') + 1)}`);
+  });
+
   it('is chosen by the inline boot script, which reads the mirrored look keys', () => {
     for (const key of Object.values(LOOK_STORAGE_KEYS)) expect(indexHtml).toContain(`localStorage.getItem('${key}')`);
     expect(indexHtml).toContain("root.dataset.style = style || 'LIQUID_GLASS'");

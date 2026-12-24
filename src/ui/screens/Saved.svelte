@@ -108,5 +108,5 @@
   form { margin: 12px 0; } input { min-height: 44px; min-width: 0; max-width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; }
   button { min-height: 44px; min-width: 44px; border: 0; border-radius: var(--kl-radius-badge); color: var(--kl-accent); background: transparent; font: inherit; touch-action: manipulation; }
   button:disabled { opacity: .45; } ul { list-style: none; padding: 0; } li { border-bottom: 1px solid var(--kl-card-border); flex-wrap: nowrap; } li :global(a), li > span { flex: 1; min-width: 0; }
-  .undo { position: sticky; bottom: 0; z-index: 2; background: var(--kl-card-bg); padding: 4px 8px; }
+  .undo { position: sticky; bottom: var(--kl-dock-room, 0px); z-index: 2; background: var(--kl-card-bg); padding: 4px 8px; }
 </style>

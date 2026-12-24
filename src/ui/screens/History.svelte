@@ -48,5 +48,5 @@
   header, li, .undo { display: flex; align-items: center; gap: 8px; } h1 { margin: 0; font-size: 28px; } h2 { font-size: 18px; }
   button { min-height: 44px; min-width: 44px; border: 0; border-radius: var(--kl-radius-badge); color: var(--kl-accent); background: transparent; font: inherit; touch-action: manipulation; }
   button:disabled { opacity: .45; } ul { list-style: none; padding: 0; } li { border-bottom: 1px solid var(--kl-card-border); } li :global(a), li > span { flex: 1; min-width: 0; }
-  .undo { position: sticky; bottom: 0; z-index: 2; background: var(--kl-card-bg); padding: 4px 8px; }
+  .undo { position: sticky; bottom: var(--kl-dock-room, 0px); z-index: 2; background: var(--kl-card-bg); padding: 4px 8px; }
 </style>

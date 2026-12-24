@@ -19,7 +19,10 @@ special on iOS. 1 CSS px = 1 Android dp.
 
 ## 2. Navigation
 
-Bottom bar, 4 tabs: **Library · Search · Saved · Settings**. The bar hides in the reader.
+Bottom bar, 4 tabs: **Library · Search · Saved · Settings**. The bar hides in the reader. As on
+Android (`StyledBottomDock`), it is a floating glass pill 24 px from each side and 8 px above the
+home indicator, the open tab in a tinted pill; flat-dock styles (Nordic Zen, Kindle) draw a
+full-width bar instead. Tab screens scroll beneath it and end with room for it (W-132).
 
 | Route | Screen | Android source |
 |---|---|---|
@@ -63,8 +66,14 @@ Bottom bar, 4 tabs: **Library · Search · Saved · Settings**. The bar hides in
   bar is `black-translucent` and the top bar pads by `env(safe-area-inset-top)`.
 - **No `color-mix()`:** alpha variants (14 % pill fill, 55 % bar, scrims) are computed in TypeScript
   as `rgba()`, which also removes an iOS 16.2 dependency.
-- Glass styles (LIQUID_GLASS, SPATIAL_GLASS, IOS_AURA_PASTEL) use `-webkit-backdrop-filter`, with a
-  solid fallback where blur is missing or too slow (iOS < 16).
+- **Canvas and surfaces** (W-132): every screen draws the style's backdrop as Android's
+  `AmbientStyleBackdrop` does (Liquid Glass: the mesh base and four colour orbs; other kinds their
+  aurora, wash, dots or solid colour) from `--kl-backdrop`. Cards are `.panel` or `.glass`: the
+  `--kl-glass` fill (glass styles: the frosted card colour under the sheen), the card border as a
+  1 px rim, `--kl-shadow` (glass: soft shadow and a lit top edge; Neo-Brutal and Clay their own).
+  `.glass` adds `-webkit-backdrop-filter` and `backdrop-filter` (`--kl-blur`, glass styles only)
+  where a surface floats over content: the dock, book bar, search field and Continue card. Long
+  lists stay `.panel`; the fill alone is the frosted colour, so nothing depends on the blur.
 - **Style customizer:** all 23 option sets of Android's `UiVariantModels.kt` (card style, border
   weight, slider, corner radius, accent, icon pack, badge, list density, list layout, book bar style
   and height, dock style, reader layout, lyrics header / verse / chorus / title / number / sol-fa
@@ -96,11 +105,16 @@ Bottom bar, 4 tabs: **Library · Search · Saved · Settings**. The bar hides in
 - **Library:** the book bar (`BookOrder`: Houbungla, Ladeilhen, Lachom, then by title; short names
   HBL, LDL, LCM when large text leaves no room, `BarLabels`, `BookShortName`), the list by number or
   A–Z with titles in Title Case (`TitleCase`), Hymn of the Day (`DailyHymn`, the same pick on every
-  phone), and the keypad.
+  phone), and the keypad. No visible title (the heading is for VoiceOver); a Continue card reopens
+  the last hymn read ("Continue · #12", with the book's name when it is another book); "All hymns"
+  with the count and a joined 1–9 | A–Z toggle; the list is one panel with accent numbers and
+  hairlines; the # button floats above the tab dock.
 - **Keypad:** Android's `NumberPadSheet` as an in-app keypad with the `NumberJump` rules. The iOS
   keyboard never opens for numbers.
 - **Search:** one field over number, title, first line, lyric lines and writer; results grouped with
-  counts; recent searches (10); "Did you mean". The field uses `inputmode="search"`,
+  counts; recent searches (10) as chips; "Did you mean". The book filter is the book bar with All
+  first; before typing, Recently opened lists the last 4 hymns opened in that filter, with their
+  book. Results show the title in Title Case, the book, and the matched lyric line. The field uses `inputmode="search"`,
   `autocapitalize="off"`, `autocorrect="off"`, `spellcheck="false"` and at least 16 px text.
 - **Saved:** Favourites with collections, Setlists (create, rename, reorder with Move up/down, run,
   share as a file), History by day (Today, Yesterday, Earlier).
@@ -205,6 +219,7 @@ Use these names in code, comments, commits, PRs, issues, reports and docs, **bef
 | Name | What it is |
 |---|---|
 | library | Book bar + hymn list (number / A–Z), Hymn of the Day |
+| glass-surface | The style's canvas, glass cards and the floating tab dock, as Android draws them |
 | number-jump | Type a number (or "HB 145" in Search) → that hymn opens |
 | reader | The lyrics page: verses, chorus, chords, text size, focus mode |
 | repeat-marks | The ×n pills and group bars in the reader and on the card |
