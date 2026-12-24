@@ -3,7 +3,7 @@
 Reader-visible changes of Kuki Labu for iPhone. Each line starts with the feature name.
 The version's line in About also names the Android version it matches.
 
-## [Unreleased]
+## [1.0.1]
 
 ### Changes
 - Library: download hymns directly from the empty Library, with progress and retry feedback.
