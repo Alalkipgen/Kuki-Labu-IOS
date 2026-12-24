@@ -4,7 +4,9 @@ import { parseRoute, TAB_PATHS, TABS } from '../../src/state/routes.ts';
 describe('routes', () => {
   it('opens each tab at its path', () => {
     for (const tab of TABS) expect(parseRoute(TAB_PATHS[tab])).toEqual({ screen: tab });
-    expect(parseRoute('/settings/style-customizer')).toEqual({ screen: 'settings' });
+    expect(parseRoute('/settings/style-customizer')).toEqual({ screen: 'customizer' });
+    expect(parseRoute('/settings/style-customizer/')).toEqual({ screen: 'customizer' });
+    expect(parseRoute('/settings/style-customizer/x')).toEqual({ screen: 'settings' });
     expect(parseRoute('/settings/ui-style-studio')).toEqual({ screen: 'studio' });
   });
 

@@ -717,3 +717,21 @@ cites a decision only after naming the feature.
   `AddToCollectionSheet`; the web adds a fallback (no share sheet → copy) and two strings for a
   refused share or copy (`web_share_text_failed`, `web_copy_failed`). Android's long-press tip is
   omitted until a verse long-press exists.
+- **Style Customizer (W-138, 2026-12-24).** The second W-136 PR. Settings → Appearance →
+  Customize theme and the Theme screen open `/settings/style-customizer`, Android's
+  `StyleCustomizerScreen`: four tabs that page with the W-137 attachment, Android's cards and
+  option tiles with its labels (kept in `strings/web.xml`) and its conditions for which cards show.
+  The screen is drawn in the draft look; Apply is the only save (`ui_variant_overrides`, deleted when
+  nothing is customized), Back with unapplied picks asks first, and Reset keeps the reading choices
+  (`readerChoicesOnly`). Unlike Android, Reset offers Undo, as the Theme screen does (W-126).
+  The look is Android's `UiVariantResolver` ported to `src/theme/variants.ts` (accessible accent in
+  Oklab, card architectures with readable mesh, 3:1 borders, corners, blur, number badges and
+  docks) and drawn by `src/theme/customLook.ts` as the style rule's own declarations, set inline on
+  `<html>` so every screen follows at once; list layout and slider look are `data-list` and
+  `data-slider`. The declarations are mirrored to localStorage (`kl.look_custom`) and drawn by the
+  boot script before first paint; IndexedDB stays the truth and a restored backup redraws them. The
+  20 styles' specs reach the app as `virtual:kl-specs`, a build-time module generated from the same
+  tokens as `virtual:kl-themes.css` (fields the web never draws are left out). Both come from the
+  themes plugin in `vite.themes.ts`, which `vitest.config.ts` loads on its own so unit tests never
+  import the font builder (`subset-font`). The icon pack choice is saved here and drawn by the icon
+  packs PR. The shell grows from 144,261 to 166,461 bytes gzip (of 179,200; W-135).

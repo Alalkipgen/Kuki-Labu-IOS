@@ -2,15 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
-import { themeCss } from './src/theme/css.ts';
 import { buildFonts, FILES, FONT_DIR } from './tools/build-fonts.mjs';
-
-// The 20 styles as CSS, generated from the tokens at build time.
-const themes: Plugin = {
-  name: 'kl-themes',
-  resolveId: (id) => (id === 'virtual:kl-themes.css' ? id : undefined),
-  load: (id) => (id === 'virtual:kl-themes.css' ? themeCss() : undefined),
-};
+import { themes } from './vite.themes.ts';
 
 // The Home Screen icon is Android's Lyre artwork, fetched at the pin and never committed (W-63).
 const icon = new URL('./.upstream/android/docs/brand/kuki-labu-lyre-512.png', import.meta.url);

@@ -35,7 +35,7 @@ class Router {
 
   #show(): void {
     this.route = parseRoute(location.pathname, location.search);
-    if (this.route.screen === 'studio') this.tab = 'settings';
+    if (this.route.screen === 'studio' || this.route.screen === 'customizer') this.tab = 'settings';
     else if (this.route.screen !== 'reader') this.tab = this.route.screen;
   }
 }

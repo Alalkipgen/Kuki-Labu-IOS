@@ -1,10 +1,25 @@
 // Theme CSS: one rule per Android style, from the generated tokens (docs/DESIGN.md §3). The build
-// serves it as virtual:kl-themes.css; <html data-style> picks a rule.
+// serves it as virtual:kl-themes.css; <html data-style> picks a rule. A customized look draws the
+// same declarations at run time from the style's spec with the Customizer's choices (W-138).
 import { readerBadgeColors, readerSplitBadgeColors } from '../models/readerBadge.ts';
 import { styleTokens } from './tokens.gen.ts';
 import { cssColor, UI_STYLES, type UiStyle } from './tokens.ts';
+import { dockButtons, hex } from './variants.ts';
 
-type Spec = (typeof styleTokens)[UiStyle]['spec'];
+// The part of Android's AppStyleSpec the web draws (colours #AARRGGBB, sizes in dp).
+export interface ThemeSpec {
+  isDark: boolean; surfaceKind: string; backdropKind: string; dockKind: string; badgeMonospace: boolean;
+  colors: Record<'primary' | 'onPrimary' | 'surface' | 'surfaceContainer' | 'onSurface' | 'onSurfaceVariant' | 'outline' | 'outlineVariant' | 'error' | 'scrim', string>;
+  canvasBg: string; cardBg: string; cardBorder: string; brutalShadow: string | null; glassTint: string;
+  cardBorderWidth: number; cardRadius: number; heroRadius: number; badgeRadius: number; cardElevation: number; glassBlurRadius: number;
+  heroStart: string; heroEnd: string; heroBorder: string; heroTitle: string; heroSubtitle: string; heroArrowBg: string; heroArrowTint: string;
+  pillActiveBg: string; pillActiveText: string; pillInactiveBg: string; pillInactiveText: string; pillInactiveBorder: string;
+  iconButtonBg: string; iconButtonTint: string; iconButtonBorder: string; badgeBg: string; badgeText: string; badgeBorder: string | null;
+  navBg: string; navBorder: string; navActiveBg: string; navActiveTint: string; navInactiveTint: string;
+  chorusBg: string; chorusBorder: string; chorusBarStart: string; chorusBarEnd: string; heartColor: string;
+  decor: { sheetBg: string; sheen: readonly string[]; specularRim: readonly string[]; collapsedShadow: string; auraGlow: string; meshBase: readonly string[]; meshOrbs: readonly string[] };
+}
+type Spec = ThemeSpec;
 // A null colour (badgeBorder on some styles) is no colour at all, as Android draws no border.
 const colours: Record<string, (spec: Spec) => string | null> = {
   bg: (s) => s.canvasBg,
@@ -83,7 +98,8 @@ function shadow(s: Spec): string {
   return s.cardElevation > 0 ? '0 1px 3px rgba(0, 0, 0, 0.08),0 4px 12px rgba(0, 0, 0, 0.06)' : 'none';
 }
 // Shapes from the Android shape table: round ends, a corner radius, or (chamfers) a near-square corner.
-type Shape = { kind: string; radiusPercent?: number; topStartDp?: number };
+export type Shape = { kind: string; radiusPercent?: number; topStartDp?: number };
+export type Shapes = Partial<Record<'track' | 'segment' | 'searchField' | 'fab' | 'circleButton' | 'dockItem' | 'settingsTile' | 'chip' | 'dock', Shape>>;
 const shapeRadius = (shape: Shape, pill = 999): string => (shape.radiusPercent ? `${pill}px` : shape.kind === 'cut' ? '2px' : `${shape.topStartDp}px`);
 const lengths: Record<string, (spec: Spec) => number> = {
   'radius-card': (s) => s.cardRadius,
@@ -92,11 +108,11 @@ const lengths: Record<string, (spec: Spec) => number> = {
   'card-border-width': (s) => s.cardBorderWidth,
 };
 
-function declarations(style: UiStyle): string {
-  const spec = styleTokens[style].spec;
+// The style rule's declarations for a spec; shapes left out are left to the style's own rule.
+export function declarations(spec: Spec, shapes: Shapes): string {
   const badge = readerBadgeColors(spec.canvasBg, spec.colors.primary, spec.colors.onSurface, spec.isDark);
   const splitBadge = readerSplitBadgeColors(spec.canvasBg, spec.cardBg, spec.colors.primary, spec.colors.onSurface, spec.isDark);
-  const cut = spec.surfaceKind === 'CYBER_CUT';
+  const cut = spec.surfaceKind === 'CYBER_CUT', dock = dockButtons(spec);
   const radius = cut ? 0 : spec.surfaceKind === 'SWISS_GRID' ? 3 : spec.surfaceKind === 'BRUTAL' ? 5 : 9999;
   return [
     `color-scheme:${spec.isDark ? 'dark' : 'light'}`,
@@ -125,19 +141,47 @@ function declarations(style: UiStyle): string {
     `--kl-hairline:rgba(${rgb(spec.colors.onSurface)}, ${spec.isDark ? 0.14 : 0.1})`,
     `--kl-accent-soft:rgba(${rgb(spec.colors.primary)}, ${spec.isDark ? 0.18 : 0.1})`,
     `--kl-accent-ring:rgba(${rgb(spec.colors.primary)}, 0.55)`,
+    `--kl-accent-rgb:${rgb(spec.colors.primary)}`,
+    // The reader dock's buttons (W-138): side discs, the Squircle and Studio fills, the orb's rim.
+    `--kl-neighbour:rgba(255, 255, 255, ${spec.isDark ? 0.1 : 0.85})`,
+    `--kl-neighbour-edge:${dock.edge ? cssColor(hex(dock.edge)) : 'transparent'}`,
+    `--kl-squircle:${cssColor(hex(dock.squircle))}`,
+    `--kl-studio:${spec.isDark ? 'rgba(30, 41, 59, 1)' : 'rgba(15, 23, 42, 1)'}`,
+    `--kl-orb-rim:rgba(255, 255, 255, ${spec.isDark ? 0.55 : 0.95})`,
+    `--kl-dock-ink:${spec.isDark ? 'rgba(248, 250, 252, 1)' : 'rgba(15, 23, 42, 1)'}`,
     ...([['track', 'track'], ['segment', 'segment'], ['field', 'searchField'], ['fab', 'fab'], ['circle', 'circleButton'], ['dock-item', 'dockItem'], ['tile', 'settingsTile'], ['chip', 'chip']] as const)
-      .map(([name, shape]) => `--kl-radius-${name}:${shapeRadius(styleTokens[style].shapes[shape])}`),
+      .flatMap(([name, shape]) => (shapes[shape] ? [`--kl-radius-${name}:${shapeRadius(shapes[shape])}`] : [])),
     // The tab dock floats as a pill above the home indicator, or (flat editorial) spans the foot.
     ...(spec.dockKind === 'FLAT_EDITORIAL'
       ? ['--kl-radius-dock:0px', '--kl-dock-margin:0px', '--kl-dock-lift:0px', '--kl-dock-foot:env(safe-area-inset-bottom)', `--kl-dock-edge:${spec.cardBorderWidth}px 0 0`]
-      : [`--kl-radius-dock:${(styleTokens[style].shapes.dock as Shape).topStartDp! >= 28 ? '999px' : shapeRadius(styleTokens[style].shapes.dock)}`,
+      : [`--kl-radius-dock:${shapes.dock!.topStartDp! >= 28 ? '999px' : shapeRadius(shapes.dock!)}`,
         '--kl-dock-margin:24px', '--kl-dock-lift:calc(env(safe-area-inset-bottom) + 8px)', '--kl-dock-foot:0px', `--kl-dock-edge:${spec.cardBorderWidth}px`]),
   ].join(';');
 }
 
 // The plain :root rule is Android's default style, for a missing or unknown stored name.
 export function themeCss(): string {
-  return [`:root{${declarations('LIQUID_GLASS')}}`,
+  const rule = (style: UiStyle) => declarations(styleTokens[style].spec, styleTokens[style].shapes);
+  return [`:root{${rule('LIQUID_GLASS')}}`,
     // data-preview draws the same style on one element: a card on the Theme screen.
-    ...UI_STYLES.map((style) => `:root[data-style="${style}"],[data-preview="${style}"]{${declarations(style)}}`)].join('\n');
+    ...UI_STYLES.map((style) => `:root[data-style="${style}"],[data-preview="${style}"]{${rule(style)}}`)].join('\n');
+}
+
+// What a customized look starts from (virtual:kl-specs, W-138): each style's spec without the
+// fields the web never draws, and its dock shape.
+const UNDRAWN = ['style', 'badgeKind', 'accentDot', 'controlOutline', 'switchOffTrack', 'numberBadgeOverride'];
+const COLOURS = ['primary', 'onPrimary', 'surface', 'surfaceContainer', 'onSurface', 'onSurfaceVariant', 'outline', 'outlineVariant', 'error', 'scrim'];
+const DECOR = ['sheetBg', 'sheen', 'specularRim', 'collapsedShadow', 'auraGlow', 'meshBase', 'meshOrbs'];
+const only = (value: object, keys: string[]) => Object.fromEntries(Object.entries(value).filter(([key]) => keys.includes(key)));
+export function runtimeSpecs(): string {
+  return `export default ${JSON.stringify(Object.fromEntries(UI_STYLES.map((style) => {
+    const { spec, shapes } = styleTokens[style];
+    const kept = Object.fromEntries(Object.entries(spec).filter(([key]) => !UNDRAWN.includes(key)));
+    // Glass draws the sheen and rim, the mesh and aura backdrops their glows; a Glass card on another
+    // style takes its decor from the palette (paletteDecor).
+    const decor = DECOR.filter((key) => (key !== 'sheen' && key !== 'specularRim') || spec.surfaceKind === 'GLASS')
+      .filter((key) => (key !== 'meshBase' && key !== 'meshOrbs') || spec.backdropKind === 'LIQUID_MESH')
+      .filter((key) => key !== 'auraGlow' || spec.backdropKind === 'LINEAR_AURA');
+    return [style, { ...kept, colors: only(spec.colors, COLOURS), decor: only(spec.decor, decor), dock: { kind: shapes.dock.kind, topStartDp: shapes.dock.topStartDp } }];
+  })))};`;
 }

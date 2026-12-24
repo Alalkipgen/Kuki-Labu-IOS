@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Settings: Customize theme, Android's Style Customizer: card style, corners, borders, blur, accent, sliders, list, book bar, dock, number badges and the lyrics page's header, verse, chorus, dock and buttons, with Apply, Reset and Undo.
 - Library, Search and Saved: swipe sideways between books, book filters and tabs, as on Android.
 - Reader: the ⋮ sheet adds Share text, Copy, Add to setlist and Add to collection.
 - Build: raise the v1.0 bundle ceiling to 175 KiB gzip for full Android parity (Style Customizer, icon packs, swipe paging).

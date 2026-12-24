@@ -31,6 +31,7 @@
   import { display as chordName } from '../../domain/chordPalette.ts';
   import LyricLine from '../components/LyricLine.svelte';
   import Icon from '../components/Icon.svelte';
+  import { topNumber } from '../components/variantLabels.ts';
   import AutoScroll from '../components/AutoScroll.svelte';
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
@@ -69,6 +70,10 @@
   let chorusFrame = $state<{ color: string; width?: string } | null>(null);
   const editorial = $derived(layout === 'EDITORIAL_DROP');
   const badged = $derived(layout !== 'CARDED' && !minimal && !editorial);
+  // The Customizer's header, and on the default layout its verse and chorus styles (W-138).
+  const header = $derived(look.overrides.lyricsHeaderStyle as string);
+  const verseStyle = $derived(layout === 'CARDED' ? look.overrides.lyricsVerseStyle : 'INLINE');
+  const chorusStyle = $derived(layout === 'CARDED' ? look.overrides.lyricsChorusStyle : 'BAND');
   let badgePage = $state<{ fill: string; ink: string } | null>(null);
   let fullChorus = $state(true);
   let showSolfa = $state(true);
@@ -296,6 +301,7 @@
 {#if !focus}
   <header class="bar paged">
     <button type="button" class="round back" aria-label={strings.reader_back} onclick={() => router.back()}><Icon name="arrowBack" /></button>
+    {#if status === 'ready' && header === 'COMFORTABLE'}<button type="button" class="top-number" aria-label={numberLabel()} onclick={() => (pad = true)}><span class="tbn" data-number={look.overrides.lyricsNumberStyle}>{topNumber(String(look.overrides.lyricsNumberStyle), number)}<Icon name="arrowDropDown" /></span></button>{/if}
     {#if status === 'ready'}
       <button type="button" class="round aa" aria-label={strings.reader_settings} aria-haspopup="dialog" onclick={() => (readingOpen = true)}>{strings.web_glyph_aa}</button>
       <button type="button" class="round" aria-label={strings.reader_more_options} aria-haspopup="dialog" onclick={() => (more = true)}><Icon name="moreVert" /></button>
@@ -309,9 +315,9 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class={['page', 'paged', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={pointerDown} onpointermove={pointerMove} onpointerup={(event) => pointerEnd(event)} onpointercancel={(event) => pointerEnd(event, true)} ondblclick={toggleFocus} style:transform={swipeOffset ? `translateX(${swipeOffset}px)` : undefined} style:--reader-bottom={saved.undoValue?.kind === 'favourite' ? '240px' : '190px'} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', 'paged', { centered, emphasis, split, variant: layout !== 'CARDED' }]} data-header={header} data-chorus={chorusStyle} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={pointerDown} onpointermove={pointerMove} onpointerup={(event) => pointerEnd(event)} onpointercancel={(event) => pointerEnd(event, true)} ondblclick={toggleFocus} style:transform={swipeOffset ? `translateX(${swipeOffset}px)` : undefined} style:--reader-bottom={saved.undoValue?.kind === 'favourite' ? '240px' : '190px'} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
-      <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}<Icon name="arrowDropDown" /></button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa"><Icon name="musicNote" />{view.solfa}</span>{/if}</div>
+      <div class="meta">{#if header !== 'COMFORTABLE'}<button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}<Icon name="arrowDropDown" /></button>{/if}{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa"><Icon name="musicNote" />{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
       {#if list && run.current}<p>{runLabel()}</p><button type="button" class="run-exit" onclick={() => router.back()}>{strings.reader_setlist_exit}</button>{/if}
       {#if view.meta}<p class="details">{view.meta}</p>{/if}
@@ -323,7 +329,7 @@
     </header>
     {#each view.verses as verse, index}
       <section class="verse" aria-label={verseLabel(index + 1)}>
-        {#if editorial}
+        {#if editorial || verseStyle === 'DROP'}
           <div class="editorial-verse"><span aria-hidden="true" class="editorial-number">{index + 1}</span>
             <div class="editorial-lines">{#each verse as line, lineIndex}<LyricLine {line} hang={!centered} chords={shownChords?.verses[index]?.[lineIndex]} last={lineIndex === verse.length - 1} />{/each}</div>
           </div>
@@ -332,8 +338,9 @@
           {#each verse as line, lineIndex}<LyricLine {line} hang={!centered} chords={shownChords?.verses[index]?.[lineIndex]} last={lineIndex === verse.length - 1} />{/each}
         {:else}
           {#if minimal}<span aria-hidden="true" class="minimal-number">{index + 1}.</span>{/if}
+          {#if verseStyle === 'LABEL'}<span aria-hidden="true" class="verse-label">{verseLabel(index + 1)}</span>{/if}
           {#each verse as line, lineIndex}
-            {#if !minimal && lineIndex === 0}<div class="first"><span aria-hidden="true" class={['verse-number', { 'over-chords': shownChords?.verses[index]?.[0]?.marks.length }]}>{index + 1}.</span><LyricLine {line} hang={false} chords={shownChords?.verses[index]?.[0]} last={verse.length === 1} /></div>
+            {#if !minimal && verseStyle === 'INLINE' && lineIndex === 0}<div class="first"><span aria-hidden="true" class={['verse-number', { 'over-chords': shownChords?.verses[index]?.[0]?.marks.length }]}>{index + 1}.</span><LyricLine {line} hang={false} chords={shownChords?.verses[index]?.[0]} last={verse.length === 1} /></div>
             {:else}<LyricLine {line} hang={!centered} chords={shownChords?.verses[index]?.[lineIndex]} last={lineIndex === verse.length - 1} />{/if}
           {/each}
         {/if}
@@ -343,13 +350,13 @@
         <section class={['chorus', { folded: index > 0 && !fullChorus && !expanded.includes(index) }]} aria-label={strings.reader_chorus}>
           {#if index > 0 && !fullChorus && !expanded.includes(index)}
             <button type="button" class="folded-preview" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>
-              <span class="chorus-mark"><Icon name="repeat" /></span>
+              <span class="chorus-mark"><Icon name={chorusStyle === 'CARD' ? 'musicNote' : 'repeat'} /></span>
               <span class="preview-text" aria-hidden="true"><b>{strings.reader_chorus}</b>{foldedChorusPreview(view.chorus[0]?.source ?? '')}</span>
               <span class="preview-arrow"><Icon name="arrowDown" /></span>
             </button>
           {:else}
             <div class="chorus-card">
-              <span class="chorus-mark"><Icon name="repeat" /></span>
+              <span class="chorus-mark"><Icon name={chorusStyle === 'CARD' ? 'musicNote' : 'repeat'} /></span>
               <div class="chorus-content">
                 <div class={['chorus-header', { foldable: index > 0 && !fullChorus }]}>
                   <span class="chorus-label">{strings.reader_chorus}</span>
@@ -423,6 +430,18 @@
   /* The top bar stays over the page while it scrolls; only its buttons take taps. */
   .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 12px) 6px calc(env(safe-area-inset-left) + 12px); background: linear-gradient(var(--kl-bg) 72%, transparent); pointer-events: none; }
   .bar .back { margin-inline-end: auto; }
+  .top-number { position: absolute; left: 50%; display: flex; align-items: center; min-height: 46px; padding: 0 8px; border: 0; background: none; transform: translateX(-50%); pointer-events: auto; touch-action: manipulation; }
+  /* The Customizer's headers: a title card (the number in the top bar) or a centred big number. */
+  [data-header='COMFORTABLE'] .heading { padding: 14px 16px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--kl-glass); box-shadow: var(--kl-shadow); }
+  [data-header='COMFORTABLE'] .meta > span:first-child { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  [data-header='CLASSIC'] .heading { text-align: center; }
+  [data-header='CLASSIC'] .meta { justify-content: center; }
+  [data-header='CLASSIC'] .number { flex-basis: 100%; justify-content: center; gap: 12px; padding: 0; font-size: clamp(46px, calc(var(--reader-size) * 2.6), 72px); line-height: 1.1; }
+  [data-header='CLASSIC'] .number::before, [data-header='CLASSIC'] .number::after { content: ''; position: static; width: 40px; height: 1px; background: var(--kl-accent); opacity: .35; }
+  [data-header='CLASSIC'] h1::after { content: ''; display: block; width: 6px; height: 6px; margin: 14px auto 0; background: var(--kl-accent); opacity: .45; transform: rotate(45deg); }
+  .verse-label { display: block; margin-bottom: 2px; color: var(--kl-accent); font-size: .8em; font-style: italic; font-weight: 600; }
+  [data-chorus='BRACKET'] .chorus { border-left-width: 2px; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  [data-chorus='CARD'] .chorus { border: var(--kl-card-border-width) solid var(--kl-card-border); background: var(--reader-chorus, var(--kl-card-bg)); }
   .round { display: flex; align-items: center; justify-content: center; width: 46px; min-height: 46px; height: 46px; padding: 0; border: 1px solid var(--kl-nav-border); border-radius: 50%; background: var(--reader-dock, var(--kl-nav-bg)); box-shadow: var(--kl-shadow); color: var(--kl-on-surface); pointer-events: auto; -webkit-backdrop-filter: var(--kl-blur); backdrop-filter: var(--kl-blur); touch-action: manipulation; }
   .round :global(svg) { width: 24px; height: 24px; }
   .aa { font-size: 17px; font-weight: 600; }

@@ -20,7 +20,8 @@
   import { backupReminder } from '../../state/backupReminder.svelte.ts';
   import { look } from '../../state/look.svelte.ts';
   import { router } from '../../state/router.svelte.ts';
-  import { STUDIO_PATH } from '../../state/routes.ts';
+  import { CUSTOMIZER_PATH, STUDIO_PATH } from '../../state/routes.ts';
+  import { hasThemeCustomizations } from '../../domain/uiVariants.ts';
   import { styleName } from '../../models/uiStyles.ts';
   import { layoutLabel, styleLabel } from '../components/styleLabels.ts';
   import { FONT_PRESETS, type FontPreset } from '../../models/fonts.ts';
@@ -144,6 +145,7 @@
   <h2>{strings.settings_group_appearance}</h2>
   <ul class="rows panel">
     <li><SettingRow icon="palette" title={strings.settings_theme} value={styleLabel(styleName(look.style))} onclick={() => router.open(STUDIO_PATH)} /></li>
+    <li><SettingRow icon="tune" title={strings.settings_customize_theme} value={hasThemeCustomizations(look.overrides) ? strings.settings_custom_badge : ''} pill onclick={() => router.open(CUSTOMIZER_PATH)} /></li>
     <li><SettingRow title={strings.settings_font} value={fontLabel(fonts.preset)} onclick={() => { showFonts = true; }}>{strings.web_glyph_aa}</SettingRow></li>
   </ul>
   <h2>{strings.settings_group_reading}</h2>

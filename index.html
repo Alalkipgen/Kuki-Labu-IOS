@@ -17,6 +17,18 @@
         } catch (e) {}
         root.dataset.style = style || 'LIQUID_GLASS';
         root.dataset.theme = theme || 'SYSTEM';
+        // A customized look (W-138): the Customizer's declarations and its list and slider choices.
+        try {
+          var custom = JSON.parse(localStorage.getItem('kl.look_custom') || 'null');
+          if (custom) {
+            String(custom.css || '').split(';').forEach(function (part) {
+              var at = part.indexOf(':');
+              if (at > 0) root.style.setProperty(part.slice(0, at), part.slice(at + 1));
+            });
+            root.dataset.list = custom.list;
+            root.dataset.slider = custom.slider;
+          }
+        } catch (e) {}
       })();
     </script>
     <title>Kuki Labu</title>

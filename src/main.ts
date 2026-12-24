@@ -17,10 +17,12 @@ import { readRecentSearches, writeRecentSearches } from './data/recentSearches.t
 import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readCardChoice, writeCardChoice, readFontPreset, writeFontPreset, readShowChords, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
-import { pickStyle, readLook, undoPick } from './data/lookSettings.ts';
+import { pickStyle, readLook, saveOverrides, undoPick } from './data/lookSettings.ts';
 import type { PickUndo, StyleName } from './models/uiStyles.ts';
 import { look } from './state/look.svelte.ts';
-import { applyLook } from './platform/look.ts';
+import { applyCustomLook, applyLook } from './platform/look.ts';
+import { customAttrs, customCss } from './theme/customLook.ts';
+import type { UiVariantOverrides } from './domain/uiVariants.ts';
 import { readFontFile } from './data/fontFiles.ts';
 import { createFontLoader, useFont } from './platform/fonts.ts';
 import { fonts } from './state/font.svelte.ts';
@@ -105,7 +107,11 @@ const startKeepAwake = () => {
   return () => { stopped = true; release(); };
 };
 const readLocalSettings = async () => readLocalReaderSettings(await userDb());
-const saveLocalSetting = async (key: ReaderLocalKey, value: number | string) => writeLocalReaderSetting(await userDb(), key, value);
+// A layout lives in the Customizer's overrides too, so the look follows it (W-138).
+const saveLocalSetting = async (key: ReaderLocalKey, value: number | string) => {
+  await writeLocalReaderSetting(await userDb(), key, value);
+  if (key === 'layout') await drawStoredLook().catch(() => {});
+};
 const readVisibility = async () => readReaderVisibility(await userDb());
 const saveVisibility = async (key: ReaderVisibilityKey, value: boolean) => writeReaderVisibility(await userDb(), key, value);
 const canKeepScreenOn = supportsHomeScreenWakeLock();
@@ -170,12 +176,16 @@ function applyThemeColour(): void {
 
 // IndexedDB is the truth for the look; <html> and the first-paint mirror follow it.
 async function drawStoredLook(): Promise<void> {
-  const { style, theme } = await readLook(await userDb());
+  const { style, theme, overrides } = await readLook(await userDb());
   applyLook(style, theme);
+  const { list, slider } = customAttrs(overrides);
+  applyCustomLook(customCss(style, overrides), list, slider);
   applyThemeColour();
   look.style = style;
   look.theme = theme;
+  look.overrides = overrides;
 }
+const saveCustom = async (overrides: UiVariantOverrides) => { await saveOverrides(await userDb(), overrides); await drawStoredLook(); };
 const pickLook = async (style: StyleName) => {
   const undo = await pickStyle(await userDb(), style);
   await drawStoredLook();
@@ -189,7 +199,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText } });
+mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, saveCustom, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText } });
 void boot();
 void drawStoredLook().catch(() => {});
 void userDb().then((db) => fonts.connect({ read: () => readFontPreset(db), save: (preset) => writeFontPreset(db, preset),

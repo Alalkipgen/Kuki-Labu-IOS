@@ -11,3 +11,21 @@ export function applyLook(style: string | null, theme: string | null): void {
     localStorage.setItem(LOOK_STORAGE_KEYS.theme, root.dataset.theme);
   } catch { /* Private browsing may refuse storage; the look still applies now. */ }
 }
+
+// A customized look (W-138) as inline declarations on <html>, over the style's rule, with the list
+// and slider choices as data attributes; mirrored for the boot script. The chosen font stays.
+export const CUSTOM_LOOK_KEY = 'kl.look_custom';
+export function applyCustomLook(css: string, list: string, slider: string): void {
+  const root = document.documentElement, style = root.style;
+  for (const name of Array.from(style)) if (name !== '--kl-font') style.removeProperty(name);
+  for (const part of css ? css.split(';') : []) {
+    const at = part.indexOf(':');
+    style.setProperty(part.slice(0, at), part.slice(at + 1));
+  }
+  root.dataset.list = list;
+  root.dataset.slider = slider;
+  try {
+    if (css || list !== 'ONE_PANEL' || slider !== 'SLIM_MINIMAL') localStorage.setItem(CUSTOM_LOOK_KEY, JSON.stringify({ css, list, slider }));
+    else localStorage.removeItem(CUSTOM_LOOK_KEY);
+  } catch { /* The look still applies now. */ }
+}

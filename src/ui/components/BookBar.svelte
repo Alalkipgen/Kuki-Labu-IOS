@@ -2,6 +2,7 @@
   // The book bar: equal segments on a glass track; names shorten only when the full ones do not
   // fit. Search passes an "All" entry (id '') first, which keeps its name, and names the group.
   import { barLabels } from '../../state/library.ts';
+  import { look } from '../../state/look.svelte.ts';
   import type { BookInfo } from '../../models/hymn.ts';
 
   type Option = Pick<BookInfo, 'id' | 'title'>;
@@ -20,7 +21,7 @@
   });
 </script>
 
-<div class="bar" role={label ? 'group' : undefined} aria-label={label} bind:this={bar} bind:clientWidth={width}>
+<div class={["bar", { pills: look.overrides.bookBarStyle === "PILLS", low: look.overrides.bookBarHeight === "COMPACT" }]} role={label ? 'group' : undefined} aria-label={label} bind:this={bar} bind:clientWidth={width}>
   {#each books as book, i (book.id)}
     <button type="button" aria-pressed={book.id === selected} aria-label={book.title} onclick={() => onselect(book.id)}>
       {book.id ? labels[i] : book.title}
@@ -57,6 +58,24 @@
     text-overflow: ellipsis;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+  }
+  /* The Customizer's Pills (each book its own pill) and Compact height (W-138). */
+  .pills {
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .pills button {
+    border: var(--kl-card-border-width) solid var(--kl-pill-inactive-border);
+    border-radius: var(--kl-radius-track);
+    background: var(--kl-pill-inactive-bg);
+  }
+  .low button {
+    min-height: 40px;
   }
   button[aria-pressed='true'] {
     background: var(--kl-pill-active-bg);

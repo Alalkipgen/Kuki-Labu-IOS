@@ -1,16 +1,25 @@
 // Stored look: Android's `ui_style` and `theme` names, unparsed, so restores keep unknown values.
-import { hasCustomizations, keptAcrossPresets, parseOverrides, serializeOverrides } from '../domain/uiVariants.ts';
+import { hasCustomizations, keptAcrossPresets, parseOverrides, serializeOverrides, type UiVariantOverrides } from '../domain/uiVariants.ts';
 import { styleName, type PickUndo, type StyleName } from '../models/uiStyles.ts';
 import { transact } from './db.ts';
 
 const text = (value: unknown) => typeof value === 'string' ? value : null;
 
-export async function readLook(db: IDBDatabase): Promise<{ style: string | null; theme: string | null }> {
+export async function readLook(db: IDBDatabase): Promise<{ style: string | null; theme: string | null; overrides: UiVariantOverrides }> {
   const requests = await transact(db, 'settings', 'readonly', (tx) => {
     const store = tx.objectStore('settings');
-    return { style: store.get('ui_style'), theme: store.get('theme') };
+    return { style: store.get('ui_style'), theme: store.get('theme'), overrides: store.get('ui_variant_overrides') };
   });
-  return { style: text(requests.style.result), theme: text(requests.theme.result) };
+  return { style: text(requests.style.result), theme: text(requests.theme.result), overrides: parseOverrides(text(requests.overrides.result)) };
+}
+
+// The Customizer's Apply (Android's setVariantOverrides): no customization stores nothing.
+export async function saveOverrides(db: IDBDatabase, overrides: UiVariantOverrides): Promise<void> {
+  await transact(db, 'settings', 'readwrite', (tx) => {
+    const store = tx.objectStore('settings');
+    if (hasCustomizations(overrides)) store.put(serializeOverrides(overrides), 'ui_variant_overrides');
+    else store.delete('ui_variant_overrides');
+  });
 }
 
 // Android's selectPresetStyle, then DYNAMIC → SYSTEM, in one transaction. A new style resets the
