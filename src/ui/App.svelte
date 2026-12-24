@@ -21,6 +21,7 @@
   import Library from './screens/Library.svelte';
   import Search from './screens/Search.svelte';
   import Reader from './screens/Reader.svelte';
+  import type { ReadingSaves } from './components/ReadingSheet.svelte';
   import Settings from './screens/Settings.svelte';
   import Studio from './screens/Studio.svelte';
   import type { PickUndo, StyleName } from '../models/uiStyles.ts';
@@ -42,6 +43,7 @@
     saveShowChords: (value) => saveVisibility('show_chords', value),
     readBackground, readLayout, startKeepAwake, loadAutoScroll, saveAutoDuration,
     onBackground: (value) => { readerCanvas = value; } });
+  const saves: ReadingSaves = $derived({ saveTextSize, saveLineSpacing, saveVisibility, saveLocalSetting, pickLook, undoLook });
   const covered = $derived(router.route.screen === 'reader' || router.route.screen === 'studio');
 </script>
 
@@ -70,7 +72,7 @@
       <TabBar />
     </div>
     {#if router.route.screen === 'reader'}
-      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} adapter={readerAdapter} bookId={router.route.bookId} number={router.route.number} setlistId={router.route.setlist} /></PushedScreen>
+      <PushedScreen onback={() => router.back()} background={readerCanvas} focus={readerFocus} bar={false} bind:scroll={readerScroll}><Reader bind:focus={readerFocus} {readerScroll} adapter={readerAdapter} {saves} bookId={router.route.bookId} number={router.route.number} setlistId={router.route.setlist} /></PushedScreen>
     {:else if router.route.screen === 'studio'}
       <PushedScreen onback={() => router.back()}><Studio pick={pickLook} undo={undoLook} /></PushedScreen>
     {/if}

@@ -65,3 +65,51 @@ body {
   width: 22px;
   height: 22px;
 }
+
+/* Parts of a tinted reader page take the page's ink (PushedScreen sets --page-*). */
+.paged {
+  --kl-on-surface: var(--page-ink);
+  --kl-on-surface-variant: var(--page-meta);
+  --kl-accent: var(--page-accent);
+}
+
+/* A styled slider: accent fill on a soft track, a round thumb. */
+.slider {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+.slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--kl-accent-soft);
+}
+.slider::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -9px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kl-accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.slider::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--kl-accent-soft);
+}
+.slider::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--kl-accent);
+}

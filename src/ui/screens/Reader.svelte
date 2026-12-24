@@ -2,9 +2,12 @@
   // Reader: load full text only on demand; discard late results when the route changes.
   import { state as runState } from '../../domain/setlistRun.ts';
   import { setlists } from '../../state/setlists.svelte.ts';
-  import { songKey } from '../../domain/autoScrollMath.ts';
+  import { clampDurationSec, songKey } from '../../domain/autoScrollMath.ts';
+  import type { AutoScrollSettings } from '../../models/autoScroll.ts';
+  import type { StyleName } from '../../models/uiStyles.ts';
+  import { look } from '../../state/look.svelte.ts';
   import { onDestroy } from 'svelte';
-  import { readerTintCardFill } from '../../models/readerBackground.ts';
+  import { readerBackground, readerTintCardFill, type ReaderBackground } from '../../models/readerBackground.ts';
   import type { ReaderAdapter } from '../../models/readerAdapter.ts';
   import { startSwipe, moveSwipe, endSwipe, type ReaderSwipe } from '../../state/readerSwipe.ts';
   import { readerBadgeForPage, readerSplitBadgeForTint } from '../../models/readerBadge.ts';
@@ -31,9 +34,10 @@
   import AutoScroll from '../components/AutoScroll.svelte';
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
+  import ReadingSheet, { type ReadingSaves } from '../components/ReadingSheet.svelte';
 
-  let { bookId, number, setlistId, adapter, focus = $bindable(false), readerScroll }: {
-    bookId: string; number: number; setlistId: number | null; adapter: ReaderAdapter; focus?: boolean; readerScroll?: HTMLElement;
+  let { bookId, number, setlistId, adapter, saves, focus = $bindable(false), readerScroll }: {
+    bookId: string; number: number; setlistId: number | null; adapter: ReaderAdapter; saves: ReadingSaves; focus?: boolean; readerScroll?: HTMLElement;
   } = $props();
   let entry = $state.raw<HymnEntry | null>(null);
   let status = $state<'loading' | 'ready' | 'failed'>('loading');
@@ -201,18 +205,80 @@
 
   $effect(() => adapter.startKeepAwake());
 
+  // The page's look: layout and page tint, as stored; the Aa sheet changes them in place.
+  let backgroundIndex = $state(0);
+  function applyLook(storedLayout: string, background: ReaderBackground | null): void {
+    layout = storedLayout;
+    backgroundIndex = Math.max(0, [0, 1, 2, 3, 4, 5].findIndex((index) => readerBackground(index)?.canvas === background?.canvas));
+    splitFill = background ? readerTintCardFill(background) : undefined;
+    chorusFrame = readerChorusFrame(storedLayout, background);
+    badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background);
+    adapter.onBackground(readerLayoutBackground(storedLayout, background));
+  }
+  // This hymn's auto-scroll times, kept with their hymn so a new page never runs on the old one's.
+  let scrollState = $state.raw<{ key: string; value: AutoScrollSettings } | null>(null);
+  let scrollFailed = $state(false);
+  const scrollSettings = $derived(scrollState?.key === songKey(bookId, number) ? scrollState.value : null);
+  $effect(() => {
+    const key = songKey(bookId, number);
+    let live = true;
+    void adapter.loadAutoScroll(key).then((value) => { if (live) { scrollState = { key, value }; scrollFailed = false; } }).catch(() => { if (live) scrollFailed = true; });
+    return () => { live = false; };
+  });
+
+  // The Aa sheet (Android's Reading sheet): one save at a time; the page follows each.
+  let readingOpen = $state(false), readingBusy = $state(false), readingFailed = $state(false);
+  let themeUndo = $state.raw<Awaited<ReturnType<ReadingSaves['pickLook']>>>(null);
+  const spacings = [1.3, 1.5, 1.8];
+  async function saving(work: () => Promise<void>): Promise<void> {
+    if (readingBusy) return;
+    readingBusy = true;
+    try { await work(); readingFailed = false; } catch { readingFailed = true; } finally { readingBusy = false; }
+  }
+  const setSize = (value: number) => saving(async () => { const size = Math.max(10, Math.min(40, value)); await saves.saveTextSize(size); typography = { ...typography, size }; });
+  const setSpacing = (step: number) => saving(async () => { await saves.saveLineSpacing(step); typography = { ...typography, lineHeight: spacings[step]! }; });
+  const setSolfa = (value: boolean) => saving(async () => { await saves.saveVisibility('show_solfa', value); showSolfa = value; });
+  const setFullChorus = (value: boolean) => saving(async () => { await saves.saveVisibility('repeat_chorus_full', value); fullChorus = value; expanded = []; });
+  const setDuration = (value: number | null) => saving(async () => {
+    const current = scrollState;
+    if (!current) return;
+    const duration = value === null ? current.value.globalDuration : clampDurationSec(value);
+    await adapter.saveAutoDuration(current.key, value === null ? null : duration);
+    if (scrollState === current) scrollState = { key: current.key, value: { ...current.value, duration } };
+  });
+  const setDelay = (delay: number) => saving(async () => { await saves.saveLocalSetting('delay', delay); if (scrollState) scrollState = { key: scrollState.key, value: { ...scrollState.value, delay } }; });
+  const setLayout = (value: string) => saving(async () => { await saves.saveLocalSetting('layout', value); applyLook(value, readerBackground(backgroundIndex)); });
+  const setBackground = (index: number) => saving(async () => { await saves.saveLocalSetting('background', index); applyLook(layout, readerBackground(index)); });
+  async function lookAgain(): Promise<void> {
+    const [background, storedLayout] = await Promise.all([adapter.readBackground(), adapter.readLayout()]);
+    applyLook(storedLayout, background);
+  }
+  const setTheme = (style: StyleName) => saving(async () => { themeUndo = await saves.pickLook(style); await lookAgain(); });
+  const undoTheme = () => saving(async () => { if (themeUndo) await saves.undoLook(themeUndo); themeUndo = null; await lookAgain(); });
+  const readerTheme = $derived(look.theme === 'DYNAMIC' ? null : look.style);
+
   $effect(() => {
     const key = { bookId, number };
     let active = true;
-    status = 'loading'; entry = null; expanded = []; editing = null; askReplace = false; chordNotice = null; more = false; card = false;
+    status = 'loading'; entry = null; expanded = []; editing = null; askReplace = false; chordNotice = null; more = false; card = false; readingOpen = false; themeUndo = null;
     void Promise.all([adapter.readEntry(key), adapter.readFullChorus(), adapter.readSolfaSetting(), adapter.readTypography(), adapter.readBackground(), adapter.readLayout(), adapter.readChords(key)]).then(([value, full, solfa, format, background, storedLayout, own]) => {
       if (!active) return;
-      fullChorus = full; showSolfa = solfa; chordSource = own; typography = format; layout = storedLayout; splitFill = background ? readerTintCardFill(background) : undefined; chorusFrame = readerChorusFrame(storedLayout, background); badgePage = storedLayout === 'SPLIT_CARDS' || storedLayout === 'APPLE_GLOW' ? readerSplitBadgeForTint(background) : readerBadgeForPage(storedLayout, background); adapter.onBackground(readerLayoutBackground(storedLayout, background)); entry = value; status = value ? 'ready' : 'failed'; if (value) historyState.record(key);
+      fullChorus = full; showSolfa = solfa; chordSource = own; typography = format; applyLook(storedLayout, background); entry = value; status = value ? 'ready' : 'failed'; if (value) historyState.record(key);
     }).catch(() => { if (active) status = 'failed'; });
     return () => { active = false; adapter.onBackground(null); };
   });
 </script>
 
+<!-- Android's ReaderTopBar: round glass buttons over the page; hidden in focus mode. -->
+{#if !focus}
+  <header class="bar paged">
+    <button type="button" class="round back" aria-label={strings.reader_back} onclick={() => router.back()}><Icon name="arrowBack" /></button>
+    {#if status === 'ready'}
+      <button type="button" class="round aa" aria-label={strings.reader_settings} aria-haspopup="dialog" onclick={() => (readingOpen = true)}>{strings.web_glyph_aa}</button>
+      <button type="button" class="round" aria-label={strings.reader_more_options} aria-haspopup="dialog" onclick={() => (more = true)}><Icon name="moreVert" /></button>
+    {/if}
+  </header>
+{/if}
 {#if status === 'loading'}
   <p class="notice" role="status">{strings.reader_loading}</p>
 {:else if status === 'failed'}
@@ -220,17 +286,13 @@
 {:else if entry && view}
   <!-- Double-tap has explicit keyboard-accessible entry and exit buttons. -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <article class={['page', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={pointerDown} onpointermove={pointerMove} onpointerup={(event) => pointerEnd(event)} onpointercancel={(event) => pointerEnd(event, true)} ondblclick={toggleFocus} style:transform={swipeOffset ? `translateX(${swipeOffset}px)` : undefined} style:--reader-bottom={saved.undoValue?.kind === 'favourite' ? '240px' : '190px'} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
+  <article class={['page', 'paged', { centered, emphasis, split, variant: layout !== 'CARDED' }]} style:--reader-split-fill={splitFill} style:--reader-chorus-frame={chorusFrame?.color} style:--reader-chorus-frame-width={chorusFrame?.width} style:--reader-verse-fill={badgePage?.fill} style:--reader-verse-ink={badgePage?.ink} style:--reader-verse-frame={badgePage ? 'transparent' : undefined} style:--reader-verse-frame-width={badgePage ? '0px' : undefined} style:--reader-verse-inner-cut={badgePage ? '5px' : undefined} onpointerdown={pointerDown} onpointermove={pointerMove} onpointerup={(event) => pointerEnd(event)} onpointercancel={(event) => pointerEnd(event, true)} ondblclick={toggleFocus} style:transform={swipeOffset ? `translateX(${swipeOffset}px)` : undefined} style:--reader-bottom={saved.undoValue?.kind === 'favourite' ? '240px' : '190px'} style:--reader-size={`${typography.size}px`} style:--reader-line={typography.lineHeight}>
     <header class="heading">
-      <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}</button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa">{view.solfa}</span>{/if}</div>
+      <div class="meta"><button type="button" class="number" aria-label={numberLabel()} onclick={() => (pad = true)}>{number}<Icon name="arrowDropDown" /></button>{#if book}<span>{book.title}</span>{/if}{#if showSolfa && view.solfa}<span class="solfa"><Icon name="musicNote" />{view.solfa}</span>{/if}</div>
       <h1>{view.title}</h1>
       {#if list && run.current}<p>{runLabel()}</p><button type="button" class="run-exit" onclick={() => router.back()}>{strings.reader_setlist_exit}</button>{/if}
       {#if view.meta}<p class="details">{view.meta}</p>{/if}
-      <div class="chord-actions">
-        {#if chords}<button type="button" class="chord-chip" aria-pressed={chordSource.show} disabled={chordBusy} onclick={toggleChords}>{chordLabel()}</button>{/if}
-        <button type="button" class="chord-edit" onclick={() => editChords()}>{chords ? strings.reader_edit_chords : strings.reader_add_chords}</button>
-        <button type="button" class="more" aria-label={strings.reader_more_options} aria-haspopup="dialog" onclick={() => (more = true)}>⋮</button>
-      </div>
+      {#if chords}<div class="chord-actions"><button type="button" class="chord-chip" aria-pressed={chordSource.show} disabled={chordBusy} onclick={toggleChords}>{chordLabel()}</button></div>{/if}
       {#if chordNotice}
         <p class="details" role={chordNotice.alert ? 'alert' : 'status'}>{chordNotice.text}</p>
         {#if chordNotice.undo}<button type="button" class="chord-undo" onclick={chordNotice.undo}>{strings.undo}</button>{/if}
@@ -255,18 +317,14 @@
         {#if manuscript}<div class="manuscript-divider" aria-hidden="true"></div>{/if}
       </section>
       {#if view.chorus && (index === 0 || entry.text.chorusAfterEachVerse)}
-        <section class={['chorus', { folded: layout !== 'CARDED' && index > 0 && !fullChorus && !expanded.includes(index) }]} aria-label={strings.reader_chorus}>
+        <section class={['chorus', { folded: index > 0 && !fullChorus && !expanded.includes(index) }]} aria-label={strings.reader_chorus}>
           {#if index > 0 && !fullChorus && !expanded.includes(index)}
-            {#if layout !== 'CARDED'}
-              <button type="button" class="folded-preview" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>
-                <span class="chorus-mark"><Icon name="repeat" /></span>
-                <span class="preview-text" aria-hidden="true"><b>{strings.reader_chorus}</b>{foldedChorusPreview(view.chorus[0]?.source ?? '')}</span>
-                <span class="preview-arrow"><Icon name="arrowDown" /></span>
-              </button>
-            {:else}
-              <button type="button" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>{strings.reader_chorus_folded}</button>
-            {/if}
-          {:else if layout !== 'CARDED'}
+            <button type="button" class="folded-preview" aria-label={strings.reader_chorus_show} onclick={() => (expanded = [...expanded, index])}>
+              <span class="chorus-mark"><Icon name="repeat" /></span>
+              <span class="preview-text" aria-hidden="true"><b>{strings.reader_chorus}</b>{foldedChorusPreview(view.chorus[0]?.source ?? '')}</span>
+              <span class="preview-arrow"><Icon name="arrowDown" /></span>
+            </button>
+          {:else}
             <div class="chorus-card">
               <span class="chorus-mark"><Icon name="repeat" /></span>
               <div class="chorus-content">
@@ -277,10 +335,6 @@
                 {#each view.chorus as line, lineIndex}<LyricLine {line} hang={!centered} chords={shownChords?.chorus?.[lineIndex]} last={lineIndex === view.chorus.length - 1} />{/each}
               </div>
             </div>
-          {:else}
-            <div class="chorus-label">{strings.reader_chorus}</div>
-            {#each view.chorus as line, lineIndex}<LyricLine {line} hang={!centered} chords={shownChords?.chorus?.[lineIndex]} last={lineIndex === view.chorus.length - 1} />{/each}
-            {#if index > 0 && !fullChorus}<button type="button" aria-label={strings.reader_chorus_fold} onclick={() => (expanded = expanded.filter((item) => item !== index))}>{strings.reader_chorus_fold}</button>{/if}
           {/if}
         </section>
       {/if}
@@ -300,10 +354,10 @@
   </article>
   {#if readerScroll}
     {#key songKey(bookId, number)}
-      <AutoScroll autoStart={autoContinue} onadvance={list && run.next ? () => go(1, true) : null} scroll={readerScroll} key={songKey(bookId, number)} hidden={focus} lineHeight={typography.size * typography.lineHeight} load={adapter.loadAutoScroll} save={adapter.saveAutoDuration} previous={adjacent[0]} next={adjacent[1]} previousLabel={prevLabel()} nextLabel={nextLabel()} onprevious={() => go(-1)} onnext={() => go(1)} onenterfocus={() => { focus = true; }} favourite={saved.contains({ bookId, number })} favouriteBusy={!saved.ready || saved.busy} favouriteFailed={saved.failed} onfavourite={() => saved.toggle({ bookId, number })} canUndo={saved.undoValue?.kind === 'favourite'} onundo={() => saved.undo()} />
+      <AutoScroll autoStart={autoContinue} onadvance={list && run.next ? () => go(1, true) : null} scroll={readerScroll} settings={scrollSettings} saving={readingBusy} failed={scrollFailed || (readingFailed && !readingOpen)} onduration={setDuration} hidden={focus} lineHeight={typography.size * typography.lineHeight} previous={adjacent[0]} next={adjacent[1]} previousLabel={prevLabel()} nextLabel={nextLabel()} onprevious={() => go(-1)} onnext={() => go(1)} onenterfocus={() => { focus = true; }} favourite={saved.contains({ bookId, number })} favouriteBusy={!saved.ready || saved.busy} favouriteFailed={saved.failed} onfavourite={() => saved.toggle({ bookId, number })} canUndo={saved.undoValue?.kind === 'favourite'} onundo={() => saved.undo()} />
     {/key}
   {/if}
-  {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}>✕</button>{/if}
+  {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}><Icon name="close" /></button>{/if}
   {#if more}
     <Sheet title={strings.reader_more_options} closeLabel={strings.jump_close} onclose={() => (more = false)}>
       <div class="ask">
@@ -313,6 +367,12 @@
         <label class="pick-file">{strings.reader_import_chords}<input type="file" onchange={(event) => void importChords(event.currentTarget)} /></label>
       </div>
     </Sheet>
+  {/if}
+  {#if readingOpen}
+    <ReadingSheet size={typography.size} spacing={Math.max(0, spacings.indexOf(typography.lineHeight))} solfa={showSolfa} {fullChorus} chordsLabel={chords ? strings.reader_edit_chords : strings.reader_add_chords}
+      scroll={scrollSettings} {layout} background={backgroundIndex} theme={readerTheme} busy={readingBusy} failed={readingFailed} themeReset={themeUndo !== null}
+      onsize={setSize} onspacing={setSpacing} onsolfa={setSolfa} onfullchorus={setFullChorus} oneditchords={() => { readingOpen = false; editChords(); }} onduration={setDuration}
+      ondelay={setDelay} onlayout={setLayout} onbackground={setBackground} ontheme={setTheme} onundotheme={undoTheme} onclose={() => (readingOpen = false)} />
   {/if}
   {#if card}
     <LyricCardSheet number={entry.number} title={view.title} bookTitle={book?.title ?? null} solfa={view.solfa}
@@ -339,6 +399,12 @@
 {/if}
 
 <style>
+  /* The top bar stays over the page while it scrolls; only its buttons take taps. */
+  .bar { position: sticky; top: 0; z-index: 2; display: flex; gap: 10px; padding: calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 12px) 6px calc(env(safe-area-inset-left) + 12px); background: linear-gradient(var(--kl-bg) 72%, transparent); pointer-events: none; }
+  .bar .back { margin-inline-end: auto; }
+  .round { display: flex; align-items: center; justify-content: center; width: 46px; min-height: 46px; height: 46px; padding: 0; border: 1px solid var(--kl-nav-border); border-radius: 50%; background: var(--reader-dock, var(--kl-nav-bg)); box-shadow: var(--kl-shadow); color: var(--kl-on-surface); pointer-events: auto; -webkit-backdrop-filter: var(--kl-blur); backdrop-filter: var(--kl-blur); touch-action: manipulation; }
+  .round :global(svg) { width: 24px; height: 24px; }
+  .aa { font-size: 17px; font-weight: 600; }
   .page { color: var(--kl-on-surface); position: relative; touch-action: pan-y; padding: 12px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + var(--reader-bottom)) calc(env(safe-area-inset-left) + 20px); }
   .centered .heading, .centered .verse, .centered .chorus { text-align: center; }
   .centered .meta { justify-content: center; flex-wrap: wrap; }
@@ -357,27 +423,32 @@
   .minimal-number { display: block; margin-bottom: 2px; color: var(--kl-on-surface-variant); font-size: 12px; font-weight: 600; line-height: normal; }
   .heading { margin-bottom: 28px; }
   .meta { display: flex; align-items: center; gap: 8px; color: var(--kl-on-surface-variant); }
-  .number { min-width: 44px; min-height: 44px; padding: 2px 9px; border: 1px solid var(--kl-badge-border); border-radius: var(--kl-radius-badge); background: var(--kl-badge-bg); color: var(--kl-badge-text); }
-  .solfa { color: var(--kl-accent); }
+  /* The number chip: accent on its own tint (a layer, so a page accent tints it too), ▾ for the keypad. */
+  .number { position: relative; isolation: isolate; display: inline-flex; align-items: center; min-width: 44px; min-height: 44px; padding: 0 2px 0 12px; border-radius: 12px; color: var(--kl-accent); font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .number::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--kl-accent); opacity: .12; }
+  .number :global(svg) { width: 22px; height: 22px; }
+  .meta { flex-wrap: wrap; row-gap: 2px; font-size: 15px; }
+  .solfa { display: inline-flex; align-items: center; gap: 2px; color: var(--kl-accent); font-weight: 600; }
+  .solfa :global(svg) { width: 18px; height: 18px; }
   .details { color: var(--kl-on-surface-variant); font-size: 14px; margin: 4px 0 0; }
-  h1 { margin: 10px 0 0; font-size: min(42px, calc(var(--reader-size) * 1.15)); line-height: 1.2; overflow-wrap: anywhere; }
+  h1 { margin: 10px 0 0; font-size: min(42px, calc(var(--reader-size) * 1.3)); line-height: 1.2; overflow-wrap: anywhere; }
   .verse, .chorus { margin: 0 4px calc(var(--reader-size) * 1.15); font-size: var(--reader-size); line-height: var(--reader-line); overflow-wrap: anywhere; }
   .first { display: flex; gap: .5em; }
-  .verse-number { color: var(--kl-accent); font-weight: bold; }
+  .verse-number { flex: none; color: var(--kl-accent); font-weight: bold; }
   .verse-number.over-chords { padding-top: .708em; line-height: 1.25; }
   .first :global(.chorded) { flex: 1; min-width: 0; }
   .chord-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
   .centered .chord-actions { justify-content: center; }
   .ask { display: flex; flex-direction: column; gap: 8px; }
-  .more { min-width: 44px; font-size: 22px; }
   .pick-file { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--kl-accent); cursor: pointer; }
   .pick-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
   .pick-file:focus-within { outline: 2px solid var(--kl-accent); border-radius: 8px; }
   .ask .danger { color: var(--kl-error); }
   .chord-chip { min-width: 44px; padding: 0 14px; border: 1px solid var(--kl-badge-border); border-radius: 999px; font-size: 14px; font-weight: 600; }
   .chord-chip[aria-pressed="true"] { background: var(--kl-badge-bg); color: var(--kl-badge-text); }
-  .chorus { padding: 12px; border-left: 3px solid var(--kl-chorus-bar-start); background: var(--reader-chorus, var(--kl-chorus-bg)); }
-  .variant .chorus { margin-left: -6px; margin-right: -6px; padding: 10px 12px 14px 0; border: var(--reader-chorus-frame-width, var(--kl-card-border-width)) solid var(--reader-chorus-frame, var(--kl-chorus-border)); border-radius: var(--kl-radius-card); }
+  /* The default layout's chorus: a frosted card with an accent bar, the repeat mark and CHORUS. */
+  .chorus { padding: 10px 12px 14px 0; border-left: 3px solid var(--kl-accent); border-radius: var(--kl-radius-card); background: var(--reader-chorus, var(--kl-glass)); box-shadow: var(--kl-shadow); -webkit-backdrop-filter: var(--kl-blur); backdrop-filter: var(--kl-blur); }
+  .variant .chorus { margin-left: -6px; margin-right: -6px; background: var(--reader-chorus, var(--kl-chorus-bg)); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border: var(--reader-chorus-frame-width, var(--kl-card-border-width)) solid var(--reader-chorus-frame, var(--kl-chorus-border)); border-radius: var(--kl-radius-card); }
   .chorus-card { display: flex; }
   .chorus-mark { flex: 0 0 42px; box-sizing: border-box; display: flex; align-items: center; height: 28px; padding-left: 16px; color: var(--kl-accent); }
   .chorus-mark :global(svg) { width: 20px; height: 20px; }
@@ -388,20 +459,19 @@
   .fold-icon { position: relative; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; color: var(--kl-on-surface); }
   .fold-icon::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--kl-accent); opacity: .1; }
   .fold-icon :global(svg) { position: relative; width: 22px; height: 22px; opacity: .75; }
-  .variant .chorus.folded { box-sizing: border-box; min-height: 48px; padding: 6px 0; }
+  .chorus.folded { box-sizing: border-box; min-height: 48px; padding: 6px 0; }
   .folded-preview { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0; text-align: start; }
   .preview-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--kl-on-surface-variant); font-size: 15.5px; }
   .preview-text b { color: var(--kl-accent); }
   .preview-arrow { flex: 0 0 auto; display: flex; padding: 0 14px; color: var(--kl-on-surface-variant); }
   .preview-arrow :global(svg) { width: 22px; height: 22px; }
-  .variant .chorus-label { font-size: 12px; line-height: 14px; letter-spacing: 1.2px; text-transform: uppercase; }
-  .chorus-label { color: var(--kl-accent); font-size: .675em; font-weight: bold; }
+  .chorus-label { color: var(--kl-accent); font-size: 12px; line-height: 14px; font-weight: bold; letter-spacing: 1.2px; text-transform: uppercase; }
   .swipe-preview { position: absolute; top: 0; left: calc(100% + 16px); box-sizing: border-box; width: 100%; min-height: 100%; padding: 12px 20px; background: var(--kl-bg); }
   .swipe-preview.previous { left: auto; right: calc(100% + 16px); }
   .swipe-preview h1 { margin-bottom: 28px; }
   button { min-height: 44px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
   .run-exit { min-width: 44px; touch-action: manipulation; }
-  .focus-exit { position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px); width: 44px; border-radius: 50%; background: var(--kl-icon-button-bg); color: var(--kl-icon-button-tint); opacity: .8; transition: opacity 300ms; }
+  .focus-exit { position: fixed; right: calc(env(safe-area-inset-right) + 16px); bottom: calc(env(safe-area-inset-bottom) + 16px); display: flex; align-items: center; justify-content: center; width: 44px; border-radius: 50%; background: var(--kl-icon-button-bg); color: var(--kl-icon-button-tint); opacity: .8; transition: opacity 300ms; }
   .focus-exit.dim { opacity: .4; }
   @media (prefers-reduced-motion: reduce) { .focus-exit { transition: none; } }
   .notice { margin: 20px; color: var(--kl-on-surface-variant); }

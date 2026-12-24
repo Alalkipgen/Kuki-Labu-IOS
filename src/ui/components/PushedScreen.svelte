@@ -7,13 +7,15 @@
   import { strings } from '../../strings.gen.ts';
   import Icon from './Icon.svelte';
 
-  let { onback, children, background = null, focus = false, scroll = $bindable() }: { scroll?: HTMLElement; onback: () => void; children?: Snippet; background?: ReaderCanvas | null; focus?: boolean } = $props();
+  // bar={false}: the screen draws its own top bar (the reader's, with Aa and ⋮).
+  let { onback, children, background = null, focus = false, bar = true, scroll = $bindable() }: { scroll?: HTMLElement; onback: () => void; children?: Snippet; background?: ReaderCanvas | null; focus?: boolean; bar?: boolean } = $props();
   const slide = () => ({ x: globalThis.innerWidth, opacity: 1, duration: prefersReducedMotion.current ? 0 : 300 });
 </script>
 
-<div class="screen" transition:fly={slide()} style:--kl-bg={background?.canvas} style:--kl-on-surface={background?.text}
-  style:--kl-on-surface-variant={background?.meta} style:--kl-accent={background?.accent} style:--reader-chorus={background?.chorus}>
-  {#if !focus}<header>
+<!-- A page tint colours the page parts (class "paged"), not the sheets over it, which keep the theme's colours. -->
+<div class="screen" transition:fly={slide()} style:--kl-bg={background?.canvas} style:--reader-ink={background?.text}
+  style:--reader-meta={background?.meta} style:--reader-accent={background?.accent} style:--reader-chorus={background?.chorus} style:--reader-dock={background?.canvas}>
+  {#if bar && !focus}<header class="paged">
     <button type="button" aria-label={strings.reader_back} onclick={onback}><Icon name="arrowBack" /></button>
   </header>{/if}
   <main bind:this={scroll}>{@render children?.()}</main>
@@ -21,6 +23,9 @@
 
 <style>
   .screen {
+    --page-ink: var(--reader-ink, var(--kl-on-surface));
+    --page-meta: var(--reader-meta, var(--kl-on-surface-variant));
+    --page-accent: var(--reader-accent, var(--kl-accent));
     position: absolute;
     inset: 0;
     display: flex;

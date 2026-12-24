@@ -135,6 +135,28 @@ Ported from Android's `ui/reader/`: header and title styles, verses and chorus s
 layouts, the dock (idle / running / paused), page colours, focus mode, the setlist run, the sol-fa
 chip (`SolfaLine`, "Doh is B♭ · …"), text size and spacing (`ReadingFormat`).
 
+- **Top bar** (W-134): no title bar; three round frosted buttons float over the page: ← on the
+  left, Aa (the Reading sheet) and ⋮ (More) on the right, each 46 px. The page scrolls under a
+  short fade of its own colour. Focus mode hides them.
+- **Header:** the number is a tinted rounded square with ▾ (it opens the keypad), then the book
+  name and the sol-fa with ♪ in the accent; the title is bold at 1.3 × the lyric size. The
+  Chords chip stays when a hymn has chords; Add and Edit chords live in the Reading sheet.
+- **Chorus card:** in the default layout the chorus is a frosted card with a 3 px accent bar on
+  the left, the repeat icon and an uppercase CHORUS label; the other layouts keep their own
+  chorus frame and colour.
+- **Dock:** one floating pill. Idle: ♥, ⏮ (ringed), a 60 px accent ▶, ⏭ (ringed), focus. Running:
+  −, ⏮, ❚❚, ⏭, +. Paused: ♥, ⏮, ▶, ⏭, ■ stop. A thin progress line shows while it runs; the
+  countdown and "Next in" notes sit above the pill.
+- **Reading sheet (Aa):** grab handle, "Reading" and a round ×. Text: −, a slider between a small
+  and a large A, + and a "16 sp" badge; Tight / Normal / Relaxed. Show: Sol-fa and Full chorus
+  toggle pills and an Add/Edit chords row. Auto-scroll: "This hymn only" with the time badge,
+  −10s / slider / +10s, the start delay (Off / 5s / 10s / 15s) and "Reset to 2:30". Look: the
+  reader layout cards, Light / Dark / Sepia / Aura theme cards (Undo when customizations reset)
+  and the background circles (Auto, Sky, Lavender, Cream, Mint, Night). Changes apply at once and
+  are saved where Settings saves them.
+- **Page colours** apply to the page, its bar and dock only (`.paged`); sheets keep the look's
+  own colours, so a Night page never gives a dark-on-dark sheet.
+
 - **Page swipe** (`PageSwipe` thresholds): the page follows the finger and the neighbouring hymn
   comes in beside it. Pointer Events with `touch-action: pan-y`. Every gesture also has a button.
 - **Repeat marks**, sizes from Android `RepeatBadges.kt` (Android D-199, D-200, D-202, D-205):
@@ -207,6 +229,8 @@ chip (`SolfaLine`, "Doh is B♭ · …"), text size and spacing (`ReadingFormat`
   control; on first run the system body size suggests a starting value.
 - **Contrast:** a test checks every style × theme in `theme-tokens.json` for WCAG AA (4.5:1 body
   text, 3:1 large text and pills).
+- **Reader controls:** the top bar and dock buttons are at least 44 px and stay above the page;
+  the Show pills and theme cards carry `aria-pressed`; the dock's glyph buttons have spoken names.
 - Nothing by colour alone; every gesture has a button; `prefers-reduced-motion` is honoured.
 
 ## 11. Writing in the app
