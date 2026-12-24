@@ -37,6 +37,8 @@ const fields: Record<string, Field> = {
 export type UiVariantOverrides = Record<string, Value>;
 export interface SavedCustomTheme { id: string; name: string; baseStyleName: string; overrides: UiVariantOverrides }
 export const MAX_SAVED_THEMES = 12;
+// An option field's names, in Android's order (the Customizer's tiles).
+export const variantChoices = (key: string): readonly string[] => fields[key]?.values ?? [];
 export const defaults = (): UiVariantOverrides => Object.fromEntries(Object.entries(fields).map(([key, field]) => [key, field.default]));
 function decode(node: KotlinJson): UiVariantOverrides {
   if (node.kind !== 'object') throw new TypeError('Expected variant object');

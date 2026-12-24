@@ -14,7 +14,8 @@ test('picks a style, resets customizations and undoes it', async ({ page }) => {
   await layout.click();
   await expect(layout).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: strings.settings_close }).click();
-  await page.getByRole('button', { name: strings.settings_theme }).click();
+  // The row's name starts with Theme; Customize theme is the next row (W-138).
+  await page.getByRole('button', { name: new RegExp(`^${strings.settings_theme}`) }).click();
   await expect(page).toHaveURL(/\/settings\/ui-style-studio$/);
   const cards = page.locator('[data-preview]');
   await expect(cards).toHaveCount(20);

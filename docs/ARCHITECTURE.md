@@ -65,6 +65,7 @@ Kuki-Labu-IOS/
 ├── strings/web.xml            web-only UI strings, Android XML format
 ├── index.html                 iOS meta tags, manifest link, hashed inline theme-boot script
 ├── vite.config.ts             app build; vite.sw.config.ts builds dist/sw.js after it
+├── vite.themes.ts             theme CSS and style specs as virtual modules, shared with Vitest
 ├── playwright.config.ts       the offline reload in e2e/, on the built app
 ├── public/                    manifest.webmanifest, icons, _headers, _redirects, robots.txt
 ├── src/

@@ -1,6 +1,7 @@
 <script lang="ts">
   // The bottom bar (docs/DESIGN.md §2 and §10): a <nav> with aria-current on the open tab, floating
   // over the screens as Android's dock.
+  import { look } from '../../state/look.svelte.ts';
   import { router } from '../../state/router.svelte.ts';
   import { TAB_PATHS, TABS, type Tab } from '../../state/routes.ts';
   import { strings } from '../../strings.gen.ts';
@@ -25,7 +26,7 @@
     {@const selected = router.tab === tab}
     <a href={TAB_PATHS[tab]} aria-current={selected ? 'page' : undefined} onclick={(event) => open(event, tab)}>
       <Icon name={icons[tab][selected ? 1 : 0]} />
-      <span>{strings[`tab_${tab}`]}</span>
+      <span class={{ unseen: look.overrides.dockStyle === 'ICON_ONLY' }}>{strings[`tab_${tab}`]}</span>
     </a>
   {/each}
 </nav>
@@ -46,9 +47,9 @@
     border-width: var(--kl-dock-edge);
     border-radius: var(--kl-radius-dock);
     background: var(--kl-nav-bg);
-    box-shadow: var(--kl-shadow);
-    -webkit-backdrop-filter: var(--kl-blur);
-    backdrop-filter: var(--kl-blur);
+    box-shadow: var(--kl-dock-shadow, var(--kl-shadow));
+    -webkit-backdrop-filter: var(--kl-dock-blur, var(--kl-blur));
+    backdrop-filter: var(--kl-dock-blur, var(--kl-blur));
   }
   a {
     flex: 1;

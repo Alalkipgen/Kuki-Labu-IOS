@@ -74,12 +74,23 @@ full-width bar instead. Tab screens scroll beneath it and end with room for it (
   `.glass` adds `-webkit-backdrop-filter` and `backdrop-filter` (`--kl-blur`, glass styles only)
   where a surface floats over content: the dock, book bar, search field and Continue card. Long
   lists stay `.panel`; the fill alone is the frosted colour, so nothing depends on the blur.
-- **Style customizer:** all 23 option sets of Android's `UiVariantModels.kt` (card style, border
-  weight, slider, corner radius, accent, icon pack, badge, list density, list layout, book bar style
-  and height, dock style, reader layout, lyrics header / verse / chorus / title / number / sol-fa
-  styles, player dock, play and nav buttons, auto-scroll buttons) are settings from the start,
-  because backups carry them; their screens come later (docs/PLAN.md Phase 5). Icon packs are SVG
-  sprites: the default is inline, the others load when chosen.
+- **Style customizer** (W-138, Android's `StyleCustomizerScreen`): all 23 option sets of Android's
+  `UiVariantModels.kt` (card style, border weight, slider, corner radius, accent, icon pack, badge,
+  list density, list layout, book bar style and height, dock style, reader layout, lyrics header /
+  verse / chorus / title / number / sol-fa styles, player dock, play and nav buttons, auto-scroll
+  buttons) are settings, kept by backups. Settings → Appearance → Customize theme and the Theme
+  screen open `/settings/style-customizer`: Android's four tabs (Surface, Sliders, Icons,
+  Lyrics), tapped or swiped, each keeping its scroll place, with Android's cards of option tiles
+  and the glass blur slider (glass cards or the Glass Pill dock only). As on Android the title and
+  sol-fa styles are no longer offered (the lyrics header decides them), the verse and chorus cards
+  show only for the default layout, the top bar number only for the Card header, and the hymn list
+  card not on editorial styles. The screen is drawn in the draft look, so every tile shows what
+  Apply gives; a card left on the preset shows the preset's own option as chosen, and "Use preset
+  default" clears a pick. Apply saves (`ui_variant_overrides`) and every screen follows at once;
+  Reset keeps the lyrics choices and offers Undo; Back with unapplied picks asks first. The look is
+  Android's `UiVariantResolver` (`src/theme/variants.ts`) drawn as the style rule's own declarations
+  inline on `<html>`, mirrored for the first paint. Icon packs are SVG sprites: the default is
+  inline, the others load when chosen.
 
 ## 4. Fonts
 

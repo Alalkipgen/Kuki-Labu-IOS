@@ -8,8 +8,9 @@ export interface PagerOptions { index: number; count: number; onselect: (index: 
 
 // iOS Safari's back swipe starts at the screen edge.
 export const EDGE_PX = 28;
-// Hymn rows are the page itself, so a drag over one still turns it (it never opens the row).
-const CONTROLS = 'input, textarea, select, button, label, summary, dialog, [contenteditable], [role="slider"], a:not([data-row])';
+// Hymn rows and Customizer tiles are the page itself, so a drag over one still turns it (it never
+// opens the row or picks the tile).
+const CONTROLS = 'input, textarea, select, button:not([data-page]), label, summary, dialog, [contenteditable], [role="slider"], a:not([data-row])';
 const SETTLE_MS = 220;
 
 const reduced = (): boolean => globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;

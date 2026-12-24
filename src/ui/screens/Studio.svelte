@@ -3,6 +3,8 @@
   // style's own CSS. A pick that resets customizations offers Undo.
   import { BARE_BADGE, PREVIEW_SHAPE, STYLE_NAMES, styleName, type PickUndo, type StyleName } from '../../models/uiStyles.ts';
   import { look } from '../../state/look.svelte.ts';
+  import { router } from '../../state/router.svelte.ts';
+  import { CUSTOMIZER_PATH } from '../../state/routes.ts';
   import { strings } from '../../strings.gen.ts';
   import Icon from '../components/Icon.svelte';
   import { styleLabel, styleSubtitle } from '../components/styleLabels.ts';
@@ -24,6 +26,7 @@
 
 <div class="studio">
   <h1>{strings.settings_theme}</h1>
+  <button type="button" class="customize" onclick={() => router.open(CUSTOMIZER_PATH)}><Icon name="tune" />{strings.settings_customize_theme}</button>
   {#if failed}<p role="alert">{strings.web_settings_save_failed}</p>{/if}
   <ul>
     {#each STYLE_NAMES as style (style)}
@@ -50,6 +53,7 @@
 <style>
   .studio { --app-accent: var(--kl-accent); padding: 0 calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 14px); }
   h1 { margin: 0 0 12px; font-size: 24px; }
+  .customize { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -4px 0 12px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--kl-accent-soft); color: var(--kl-accent); font: inherit; font-weight: 600; touch-action: manipulation; }
   p { color: var(--kl-on-surface); }
   ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
   li { display: flex; }

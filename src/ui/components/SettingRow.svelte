@@ -5,13 +5,13 @@
   import type { SymbolName } from '../../theme/icons.ts';
   import Icon from './Icon.svelte';
 
-  interface Props { icon?: SymbolName; title: string; value?: string; disabled?: boolean; accept?: string; onclick?: () => void; onfile?: (file: File) => void; children?: Snippet }
-  let { icon, title, value = '', disabled = false, accept, onclick, onfile, children }: Props = $props();
+  interface Props { icon?: SymbolName; title: string; value?: string; pill?: boolean; disabled?: boolean; accept?: string; onclick?: () => void; onfile?: (file: File) => void; children?: Snippet }
+  let { icon, title, value = '', pill = false, disabled = false, accept, onclick, onfile, children }: Props = $props();
 </script>
 
 {#snippet body()}
   <span class="icon-tile" aria-hidden="true">{#if children}{@render children()}{:else if icon}<Icon name={icon} />{/if}</span>
-  <span class="text"><span class="title">{title}</span>{#if value}<span class="value">{value}</span>{/if}</span><span class="chevron"><Icon name="chevronRight" /></span>
+  <span class="text"><span class="title">{title}</span>{#if value}<span class={["value", { pill }]}>{value}</span>{/if}</span><span class="chevron"><Icon name="chevronRight" /></span>
 {/snippet}
 
 {#if onfile}
@@ -67,6 +67,14 @@
   .value {
     max-width: 100%;
     color: var(--kl-on-surface-variant);
+  }
+  .pill {
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--kl-accent-soft);
+    color: var(--kl-accent);
+    font-size: 13px;
+    font-weight: 600;
   }
   .chevron {
     display: flex;

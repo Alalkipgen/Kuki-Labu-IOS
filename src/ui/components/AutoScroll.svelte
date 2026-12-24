@@ -7,6 +7,7 @@
   import { DURATION_STEP_SEC, formatDuration, MAX_DURATION_SEC, MIN_DURATION_SEC, pixelsPerSecond, REDUCED_MOTION_JUMP_LINES, reducedMotionJump, remainingSec, setlistAdvanceHoldSec } from '../../domain/autoScrollMath.ts';
   import type { AutoScrollSettings } from '../../models/autoScroll.ts';
   import { formatString, strings } from '../../strings.gen.ts';
+  import { look } from '../../state/look.svelte.ts';
   import Icon from './Icon.svelte';
 
   let { scroll, settings, saving, failed, onduration, hidden, lineHeight, previous, next, previousLabel, nextLabel, onprevious, onnext, onenterfocus, favourite, favouriteBusy, favouriteFailed, onfavourite, canUndo, onundo, autoStart, onadvance, notice = null }: {
@@ -20,6 +21,10 @@
   const statusText = () => advanceSeconds > 0 ? formatString('reader_setlist_next_in', advanceSeconds) : seconds > 0 ? formatString('reader_autoscroll_starting', seconds) : active ? formatString('reader_autoscroll_left', formatDuration(left)) : formatString('reader_autoscroll_total', formatDuration(settings?.duration ?? 150));
   const fasterLabel = () => formatString('reader_autoscroll_faster', DURATION_STEP_SEC);
   const slowerLabel = () => formatString('reader_autoscroll_slower', DURATION_STEP_SEC);
+  // The Customizer's dock, play and neighbour looks (W-138); skip icons put ⏮ and ⏭ at the ends.
+  const o = $derived(look.overrides);
+  const skip = $derived(running && o.autoScrollButtons === 'SKIP');
+  const START = 'start', END = 'end';
 
   $effect(() => { if (autoStart && settings && !started) { started = true; play(); } });
   function play(): void {
@@ -77,21 +82,27 @@
   {#if canUndo}<div class="note undo"><span>{strings.favourites_removed}</span><button type="button" onclick={onundo}>{strings.undo}</button></div>{/if}
   <!-- Always read out; seen only while counting down. -->
   <div class={['status', seconds > 0 || advanceSeconds > 0 ? 'note' : 'unseen']} aria-live="polite">{statusText()}</div>
-  <div class="dock">
-    {#if active}<span class="progress" aria-hidden="true" style:width={`${progress * 100}%`}></span>{/if}
-    {#if running && settings}
-      <button type="button" class="side" aria-label={fasterLabel()} disabled={saving || settings.duration <= MIN_DURATION_SEC} onclick={() => onduration(settings.duration - DURATION_STEP_SEC)}><Icon name="remove" /></button>
+  {#snippet prev(end?: string)}<button type="button" class="kl-nav" data-nav={o.navButtonStyle} data-end={end} aria-label={previousLabel} disabled={previous === null} onclick={onprevious}><Icon name="skipPreviousFilled" /></button>{/snippet}
+  {#snippet nextB(end?: string)}<button type="button" class="kl-nav" data-nav={o.navButtonStyle} data-end={end} aria-label={nextLabel} disabled={next === null} onclick={onnext}><Icon name="skipNextFilled" /></button>{/snippet}
+  {#snippet faster(end?: string)}<button type="button" class="kl-nav" data-nav={o.navButtonStyle} data-end={end} aria-label={fasterLabel()} disabled={saving || !settings || settings.duration <= MIN_DURATION_SEC} onclick={() => settings && onduration(settings.duration - DURATION_STEP_SEC)}><Icon name={skip ? 'replay10' : 'remove'} /></button>{/snippet}
+  {#snippet slower(end?: string)}<button type="button" class="kl-nav" data-nav={o.navButtonStyle} data-end={end} aria-label={slowerLabel()} disabled={saving || !settings || settings.duration >= MAX_DURATION_SEC} onclick={() => settings && onduration(settings.duration + DURATION_STEP_SEC)}><Icon name={skip ? 'forward10' : 'add'} /></button>{/snippet}
+  <div class="dock" data-dock={o.lyricsPlayerDockStyle} style:--p={progress}>
+    {#if active}<span class="progress" aria-hidden="true"></span>{/if}
+    {#if skip}{@render prev()}
+    {:else if running}{@render faster()}
     {:else}
       <button type="button" class={['side', { loved: favourite }]} aria-label={favourite ? strings.reader_fav_remove : strings.reader_fav_add} aria-pressed={favourite} disabled={favouriteBusy} onclick={onfavourite}><Icon name={favourite ? 'favoriteFilled' : 'favorite'} /></button>
     {/if}
-    <button type="button" class="side ring" aria-label={previousLabel} disabled={previous === null} onclick={onprevious}><Icon name="skipPreviousFilled" /></button>
-    {#if running}<button type="button" class="play" aria-label={strings.reader_autoscroll_pause} onclick={pause}><Icon name="pauseFilled" /></button>
-    {:else}<button type="button" class="play" aria-label={active ? strings.reader_autoscroll_resume_play : strings.reader_autoscroll_play} disabled={!settings} onclick={play}><Icon name="playArrowFilled" /></button>{/if}
-    <button type="button" class="side ring" aria-label={nextLabel} disabled={next === null} onclick={onnext}><Icon name="skipNextFilled" /></button>
-    {#if running && settings}
-      <button type="button" class="side" aria-label={slowerLabel()} disabled={saving || settings.duration >= MAX_DURATION_SEC} onclick={() => onduration(settings.duration + DURATION_STEP_SEC)}><Icon name="add" /></button>
+    <div class={['center', { grouped: o.navButtonStyle === 'ACCENT_RING' }]}>
+      {#if skip}{@render faster(START)}{:else}{@render prev(START)}{/if}
+      {#if running}<button type="button" class="kl-play" data-play={o.playButtonStyle} aria-label={strings.reader_autoscroll_pause} onclick={pause}><Icon name="pauseFilled" /></button>
+      {:else}<button type="button" class="kl-play" data-play={o.playButtonStyle} aria-label={active ? strings.reader_autoscroll_resume_play : strings.reader_autoscroll_play} disabled={!settings} onclick={play}><Icon name="playArrowFilled" /></button>{/if}
+      {#if skip}{@render slower(END)}{:else}{@render nextB(END)}{/if}
+    </div>
+    {#if skip}{@render nextB()}
+    {:else if running}{@render slower()}
     {:else if active}
-      <button type="button" class="side" aria-label={strings.reader_autoscroll_stop} onclick={stop}><Icon name="stopFilled" /></button>
+      <button type="button" class="kl-play" data-play={o.playButtonStyle} style:--kl-play="48px" aria-label={strings.reader_autoscroll_stop} onclick={stop}><Icon name="stopFilled" /></button>
     {:else}
       <button type="button" class="side" aria-label={strings.reader_focus_enter} onclick={onenterfocus}><Icon name="fullscreen" /></button>
     {/if}
@@ -100,21 +111,30 @@
 
 <style>
   /* Only the pill and its notes take taps; the strip around them leaves the page reachable. */
-  .autoscroll { position: fixed; z-index: 3; right: 0; bottom: calc(env(safe-area-inset-bottom) + 12px); left: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 calc(env(safe-area-inset-right) + 8px) 0 calc(env(safe-area-inset-left) + 8px); pointer-events: none; }
+  .autoscroll { position: fixed; z-index: 3; right: 0; bottom: calc(env(safe-area-inset-bottom) + 12px); left: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px); pointer-events: none; }
   .autoscroll[hidden] { display: none; }
   .autoscroll > * { pointer-events: auto; }
   .dock, .note { position: relative; box-sizing: border-box; max-width: 100%; border: 1px solid var(--kl-nav-border); background: var(--reader-dock, var(--kl-nav-bg)); box-shadow: var(--kl-shadow); color: var(--kl-on-surface); -webkit-backdrop-filter: var(--kl-blur); backdrop-filter: var(--kl-blur); }
-  .dock { display: flex; align-items: center; gap: 6px; padding: 8px; border-radius: var(--kl-radius-dock); overflow: hidden; }
+  .dock { display: flex; align-items: center; gap: 6px; width: 100%; height: 72px; padding: 6px 9px 0; border-radius: 36px; overflow: hidden; --inset: 30px; }
   .note { margin: 0; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .undo { display: flex; align-items: center; gap: 6px; padding: 0 4px 0 14px; }
   .undo button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
-  .progress { position: absolute; top: 0; left: 0; height: 3px; background: var(--kl-accent); }
-  button { display: flex; flex: none; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: transparent; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-  .side { width: 48px; height: 48px; color: var(--kl-on-surface); }
-  .side :global(svg) { width: 24px; height: 24px; }
-  .ring { border: 1.5px solid var(--kl-hairline); }
+  .progress { position: absolute; top: 7px; left: var(--inset); width: calc((100% - 2 * var(--inset)) * var(--p)); height: 3px; border-radius: 2px; background: var(--kl-accent); }
+  .center { display: flex; flex: 1; align-items: center; justify-content: space-evenly; min-width: 0; }
+  .grouped { justify-content: center; gap: 4px; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .side { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--kl-on-surface); }
+  .side :global(svg), .kl-nav :global(svg) { width: 24px; height: 24px; }
   .loved { color: var(--kl-heart); }
-  .play { width: 60px; height: 60px; background: var(--kl-accent); color: var(--reader-dock, var(--kl-on-accent)); box-shadow: var(--kl-shadow); }
-  .play :global(svg) { width: 32px; height: 32px; }
   button:disabled { opacity: .4; }
+  /* The Customizer's other docks: a hard-shadowed box, three pods, or no box at all. */
+  .dock[data-dock='NEO_BRUTAL'] { border: 2px solid var(--kl-dock-ink); border-radius: 10px; background: var(--kl-card-bg); box-shadow: 4px 4px 0 var(--kl-dock-ink); -webkit-backdrop-filter: none; backdrop-filter: none; --inset: 0px; }
+  .dock[data-dock='NEO_BRUTAL'] .progress { top: 0; height: 5px; border-radius: 0; }
+  .dock[data-dock='SPLIT_THREE_POD'], .dock[data-dock='FRAMELESS_MINIMAL'] { overflow: visible; padding: 0; border: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dock[data-dock='SPLIT_THREE_POD'] { gap: 8px; height: 64px; --inset: 98px; }
+  .dock[data-dock='SPLIT_THREE_POD'] > button, .dock[data-dock='SPLIT_THREE_POD'] > .center { height: 64px; border: 1px solid var(--kl-nav-border); background: var(--reader-dock, var(--kl-nav-bg)); box-shadow: var(--kl-shadow); -webkit-backdrop-filter: var(--kl-blur); backdrop-filter: var(--kl-blur); }
+  .dock[data-dock='SPLIT_THREE_POD'] > button { width: 64px; border-radius: 50%; }
+  .dock[data-dock='SPLIT_THREE_POD'] > .center { border-radius: 32px; }
+  .dock[data-dock='FRAMELESS_MINIMAL'] { --inset: 14px; }
+  .dock[data-dock='FRAMELESS_MINIMAL'] .progress { top: 0; }
 </style>
