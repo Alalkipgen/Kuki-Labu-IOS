@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Final plan for this repo. Owner decisions recorded: public web edition (W-2) and the permanent origin `kuki-labu.pages.dev` (W-3). iOS floor (OD-4) decided: 15.4 (W-15). Drive sync (OD-5) is out of scope for v1 (W-17). Still open: where the link is shared (OD-7). |
-| **Upstream** | `Alalkipgen/Kuki-Labu` pinned at `4acd24f` = Android **1.0.3** plus shared vectors and the web-edition decision (data schema 2). |
+| **Upstream** | `Alalkipgen/Kuki-Labu` pinned at `73f9be1` = Android **1.0.3** plus shared vectors, the web-edition decision (data schema 2) and the web channel in publish-pack (D-210, W-141). |
 | **Replaces** | Final Plan v3 (monorepo, 2026-12-22) and the owner's "iOS PWA Final Plan V2". |
 | **Date** | 2026-12-22 |
 | **Reference docs** | docs/UPSTREAM.md (Android as source of truth), docs/ARCHITECTURE.md, docs/DESIGN.md, docs/DATA.md, docs/DECISIONS.md. This plan says **what to build, in which order**; those docs say **how it works**. |
@@ -121,7 +121,7 @@ docs/UPSTREAM.md. The Android side needs these PRs, done under Kuki-Labu's own r
 |---|---|---|
 | Web edition record: an Android decision naming the public web edition and the web channel | 0 | rights record beside the data |
 | Shared test vectors, part 1: `fixtures/test-vectors/` + `SharedVectorsTest` (check/update) + README; `normalize.json`, `repeat-marks.json` | 0 | Phase 1 start |
-| Web channel in publish-pack: `--channel web`, key id `web-1`, `tool/keys/web-signing.pub`, web `minAppVersionCode`, tests | 0 | Phase 2 deploy |
+| Web channel in publish-pack: `--channel web`, key id `web-1`, `tool/keys/web-signing.pub`, web `minAppVersionCode`, tests (landed: Kuki-Labu #301, D-210) | 0 | Phase 2 deploy |
 | Shared test vectors, part 2: search, number-jump, chords, backup, setlists, share text, reader and library helpers, ui-variants, manifest policy | 1 | the domain port |
 | Theme tokens export: `theme-tokens.json` | 2 | Phase 3 UI |
 | Lyric card layout vector: `card-layout.json` | 4 | Phase 5 share card |
@@ -152,7 +152,7 @@ Fixture development, tests and preview checks do not wait for production keys, t
 public key or confirmation of the production origin. Fixture builds use throw-away keys only (W-16).
 
 **This repo:**
-1. `upstream-sync`: `upstream.lock.json` initially at `d108c13`, now at `4acd24f`, `tools/upstream-sync.mjs` (`--to`, `--check`,
+1. `upstream-sync`: `upstream.lock.json` initially at `d108c13`, now at `73f9be1`, `tools/upstream-sync.mjs` (`--to`, `--check`,
    fetch), `.gitignore` for `.upstream/`, a first `ci.yml` job that checks the hashes.
 2. `search` spike: a throw-away bm25 scorer over the fixture in `spikes/` (not shipped), run in CI
    against the fixture golden set. Result: parity, or a decision for sqlite-wasm.
