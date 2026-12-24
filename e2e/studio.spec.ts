@@ -6,9 +6,14 @@ import { installFixture } from '../tools/audit-ui-fixture.mjs';
 test('picks a style, resets customizations and undoes it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await installFixture(page); await page.goto('/settings');
-  const layout = page.getByLabel(strings.web_reader_layout);
+  // The reader layout is picked in the Look sheet; the row names it.
+  const look = page.getByRole('button', { name: strings.reader_look });
+  const layout = page.getByRole('dialog', { name: strings.reader_look }).getByRole('button', { name: strings.web_layout_centered, exact: true });
+  await look.click();
   await expect(layout).toBeEnabled();
-  await layout.selectOption('CENTERED');
+  await layout.click();
+  await expect(layout).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: strings.settings_close }).click();
   await page.getByRole('button', { name: strings.settings_theme }).click();
   await expect(page).toHaveURL(/\/settings\/ui-style-studio$/);
   const cards = page.locator('[data-preview]');
@@ -26,7 +31,9 @@ test('picks a style, resets customizations and undoes it', async ({ page }) => {
   await expect(undo).toBeHidden();
   await page.getByRole('button', { name: strings.reader_back, exact: true }).click();
   await expect(page).toHaveURL(/\/settings$/);
-  await expect(layout).toHaveValue('CENTERED');
+  await expect(look).toContainText(strings.web_layout_centered);
+  await look.click();
+  await expect(layout).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('opens from a link and fits small screens with large targets', async ({ page }) => {

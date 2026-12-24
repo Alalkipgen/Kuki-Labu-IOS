@@ -116,11 +116,18 @@ full-width bar instead. Tab screens scroll beneath it and end with room for it (
   first; before typing, Recently opened lists the last 4 hymns opened in that filter, with their
   book. Results show the title in Title Case, the book, and the matched lyric line. The field uses `inputmode="search"`,
   `autocapitalize="off"`, `autocorrect="off"`, `spellcheck="false"` and at least 16 px text.
-- **Saved:** Favourites with collections, Setlists (create, rename, reorder with Move up/down, run,
-  share as a file), History by day (Today, Yesterday, Earlier).
-- **Settings:** looks (style, theme, font, customizer), reading (text size, spacing, auto-scroll,
-  show/hide sol-fa and chords, chorus in full), keep screen on (iOS 18.4+ only), hymn updates,
-  backup, the backup reminder, About, Licences, Reset.
+- **Saved:** a title and Android's three-tab underline bar (Favourites | Setlists | History).
+  Favourites: collection chips (All favourites, each collection, "+ New collection"); naming and
+  renaming happen in a sheet; with no favourites a glass card shows the heart, "No favourites yet"
+  and a Browse Library button. Setlists (create, rename, reorder with Move up/down, run, share as
+  a file) and History by day (Today, Yesterday, Earlier) use the same glass panels and hairlines.
+- **Settings:** uppercase group labels (Appearance, Reading, Backup, App) over glass cards of rows:
+  a tinted square icon, the label, the current value (Liquid Glass, Inter, "16 sp · 1.5×",
+  "2:30 · No delay") and a chevron. Text & spacing, Auto-scroll, Show & hide and Look open bottom
+  sheets with sliders, segmented choices and switches (`role="switch"`); there are no bare form
+  controls: Restore's file input sits inside its row. Keep screen on (iOS 18.4+ only), hymn
+  updates, backup, the backup reminder, About, Licences. Android's Reset row is not on the web
+  yet (W-133).
 
 ## 6. Reader
 

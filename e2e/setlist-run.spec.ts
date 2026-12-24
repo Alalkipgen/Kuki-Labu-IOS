@@ -18,7 +18,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
         tx.oncomplete = () => { db.close(); resolve(); }; tx.onabort = () => reject(tx.error);
       };
     }), [a, b]);
-    await page.reload(); await page.getByRole('button', { name: strings.setlists_title, exact: true }).click();
+    await page.reload(); await page.getByRole('tab', { name: strings.setlists_title, exact: true }).click();
     await page.getByRole('button', { name: 'Synthetic run', exact: true }).click();
     await page.getByRole('button', { name: strings.setlist_play, exact: true }).click();
     await expect(page).toHaveURL(`/reader/${a.bookId}/${a.number}?setlist=10`);

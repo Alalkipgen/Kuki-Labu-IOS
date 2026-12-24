@@ -28,7 +28,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
         tx.oncomplete = () => { db.close(); resolve(); }; tx.onabort = () => reject(tx.error);
       };
     }), [yesterday, earlier]);
-    await page.goto('/saved'); await page.getByRole('button', { name: strings.history_title }).click();
+    await page.goto('/saved'); await page.getByRole('tab', { name: strings.history_title }).click();
     for (const label of [strings.history_today, strings.history_yesterday, strings.history_earlier]) await expect(page.getByRole('heading', { name: label })).toBeVisible();
     await expect(page.locator('.history li')).toHaveCount(3);
     const sizes = await page.locator('.history button').evaluateAll((controls) => controls.map((control) => { const rect = control.getBoundingClientRect(); return { width: rect.width, height: rect.height }; }));

@@ -1,7 +1,7 @@
 <script lang="ts">
   // Local reading preferences: the reader gets the same saved values on its next opening.
   import { DELAY_OPTIONS_SEC, DURATION_STEP_SEC, formatDuration, snapDurationSec } from '../../domain/autoScrollMath.ts';
-  import { READER_LAYOUTS, type ReaderLocalSettings, type ReaderLocalKey } from '../../models/readerLocalSettings.ts';
+  import type { ReaderLocalSettings, ReaderLocalKey } from '../../models/readerLocalSettings.ts';
   import { acceptsTextSizeInput, lineSpacing, parseTextSize } from '../../domain/readingFormat.ts';
   import type { ReaderTypography } from '../../models/readingTypography.ts';
   import type { ReaderVisibility, ReaderVisibilityKey } from '../../models/readerVisibility.ts';
@@ -9,6 +9,11 @@
   import type { Decoded } from '../../domain/backup.ts';
   import type { BackupContents, RestoreCounts } from '../../models/backup.ts';
   import Sheet from '../components/Sheet.svelte';
+  import Icon from '../components/Icon.svelte';
+  import LookPicker from '../components/LookPicker.svelte';
+  import Segmented from '../components/Segmented.svelte';
+  import SettingRow from '../components/SettingRow.svelte';
+  import Toggle from '../components/Toggle.svelte';
   import About from './About.svelte';
   import HymnUpdates from '../components/HymnUpdates.svelte';
   import type { HymnUpdateAdapter } from '../../models/hymnUpdateAdapter.ts';
@@ -17,7 +22,7 @@
   import { router } from '../../state/router.svelte.ts';
   import { STUDIO_PATH } from '../../state/routes.ts';
   import { styleName } from '../../models/uiStyles.ts';
-  import { styleLabel } from '../components/styleLabels.ts';
+  import { layoutLabel, styleLabel } from '../components/styleLabels.ts';
   import { FONT_PRESETS, type FontPreset } from '../../models/fonts.ts';
   import { fonts } from '../../state/font.svelte.ts';
 
@@ -25,6 +30,8 @@
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
     readVisibility: () => Promise<ReaderVisibility>; saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
   let about = $state(false);
+  // The open row sheet (Android's SettingsPopup): every › row opens one.
+  let sheet = $state<'text' | 'scroll' | 'show' | 'look' | null>(null);
   let showFonts = $state(false);
   const fontLabel = (preset: FontPreset) => strings[`web_font_${preset.toLowerCase() as Lowercase<FontPreset>}`];
   const fontSheetTitle = () => strings.settings_font;
@@ -78,8 +85,6 @@
       visibility = await readVisibility();
     } catch { failed = true; } finally { backupBusy = false; }
   }
-  const layouts = [strings.web_layout_carded, strings.web_layout_book_page, strings.web_layout_centered, strings.web_layout_spotify_full, strings.web_layout_apple_glow, strings.web_layout_split_cards, strings.web_layout_minimal_zen, strings.web_layout_editorial_drop, strings.web_layout_stage_pro, strings.web_layout_manuscript];
-  const backgrounds = [strings.background_auto, strings.background_sky, strings.background_lavender, strings.background_cream, strings.background_mint, strings.background_night];
   let local = $state<ReaderLocalSettings>({ duration: 150, delay: 0, background: 0, layout: 'CARDED' });
   let localLoading = $state(true), localBusy = $state(false);
   async function setLocal(key: ReaderLocalKey, value: number | string): Promise<void> {
@@ -103,6 +108,9 @@
   const sizeLabel = () => formatString('settings_text_size_value', size);
   const customLabel = () => formatString('settings_custom_size_label', 10, 40);
   const spacingLabel = (step: number) => formatString('settings_line_spacing_value', lineSpacing(spacings[step]!));
+  const textValue = () => formatString('settings_text_spacing_value', size, spacingLabel(Math.max(0, spacing)));
+  const scrollValue = () => local.delay ? formatString('settings_autoscroll_value_delay', formatDuration(local.duration), local.delay) : formatString('settings_autoscroll_value_no_delay', formatDuration(local.duration));
+  const sheetTitle = () => sheet === 'text' ? strings.settings_text_spacing : sheet === 'scroll' ? strings.settings_autoscroll : sheet === 'show' ? strings.settings_show_hide : strings.reader_look;
   $effect(() => {
     // Picking a style can reset the reader layout, so read the settings again.
     void look.style;
@@ -132,93 +140,93 @@
 
 <div class="settings">
   <h1>{strings.settings_title}</h1>
-  <section>
-    <h2>{strings.settings_group_appearance}</h2>
-    <button type="button" class="row" onclick={() => router.open(STUDIO_PATH)}><span>{strings.settings_theme}</span><span>{styleLabel(styleName(look.style))}</span></button>
-    <button type="button" class="row" onclick={() => { showFonts = true; }}><span>{strings.settings_font}</span><span>{fontLabel(fonts.preset)}</span></button>
-  </section>
-  <section>
-    <h2>{strings.settings_text_spacing}</h2>
-    {#if failed}<p role="alert">{strings.web_settings_save_failed}</p>{/if}
-    <label for="reader-size">{strings.settings_text_size}: {sizeLabel()}</label>
-    <div class="size-control">
-      <button type="button" aria-label={strings.reader_text_smaller} disabled={loading || busy || size <= 10} onclick={() => sizeTo(size - 1)}>−</button>
-      <input id="reader-size" type="range" min="10" max="40" step="1" value={size} disabled={loading || busy}
-        onchange={(event) => sizeTo(Number(event.currentTarget.value))} />
-      <button type="button" aria-label={strings.reader_text_larger} disabled={loading || busy || size >= 40} onclick={() => sizeTo(size + 1)}>+</button>
-    </div>
-    <form onsubmit={(event) => { event.preventDefault(); if (typedSize !== null) void sizeTo(typedSize); }}>
-      <label for="custom-size">{customLabel()}</label>
-      <input id="custom-size" type="text" inputmode="numeric" value={typed} disabled={loading || busy}
-        oninput={(event) => { const next = event.currentTarget.value; if (acceptsTextSizeInput(next)) typed = next; else event.currentTarget.value = typed; }} />
-      <button type="submit" disabled={loading || busy || typedSize === null}>{strings.settings_apply}</button>
-    </form>
-    <fieldset>
-      <legend>{strings.settings_line_spacing}</legend>
-      {#each spacings as _value, index}
-        <button type="button" aria-pressed={spacing === index} disabled={loading || busy} onclick={() => spacingTo(index)}>{spacingLabel(index)}</button>
-      {/each}
-    </fieldset>
-  </section>
-  <section>
-    <h2>{strings.settings_autoscroll}</h2>
-    <p>{strings.settings_duration_caption}</p>
-    <div class="duration">
-      <span>{strings.settings_default_duration} <b>{formatDuration(local.duration)}</b></span>
-      <button type="button" aria-label={strings.settings_duration_less} disabled={localLoading || localBusy || local.duration <= 30} onclick={() => setLocal('duration', snapDurationSec(local.duration - DURATION_STEP_SEC))}>−</button>
-      <button type="button" aria-label={strings.settings_duration_more} disabled={localLoading || localBusy || local.duration >= 600} onclick={() => setLocal('duration', snapDurationSec(local.duration + DURATION_STEP_SEC))}>+</button>
-    </div>
-    <label for="scroll-delay">{strings.settings_autoscroll_delay}</label>
-    <select id="scroll-delay" value={local.delay} disabled={localLoading || localBusy} onchange={(event) => { const value = Number(event.currentTarget.value); event.currentTarget.value = String(local.delay); void setLocal('delay', value); }}>
-      {#if !DELAY_OPTIONS_SEC.includes(local.delay)}<option value={local.delay}>{delayLabel(local.delay)}</option>{/if}
-      {#each DELAY_OPTIONS_SEC as value}<option {value}>{delayLabel(value)}</option>{/each}
-    </select>
-    <p>{strings.settings_delay_caption}</p>
-    <label class="switch"><span>{strings.settings_setlist_auto_advance}</span><input type="checkbox" checked={visibility.setlist_auto_advance}
-      disabled={visibilityLoading || visibilityBusy} onchange={(event) => { const next = event.currentTarget.checked; event.currentTarget.checked = visibility.setlist_auto_advance; void setVisibility('setlist_auto_advance', next); }} /></label>
-    <p>{strings.settings_setlist_auto_advance_caption}</p>
-  </section>
-  <section>
-    <h2>{strings.reader_look}</h2>
-    <label for="reader-layout">{strings.web_reader_layout}</label>
-    <select id="reader-layout" value={local.layout} disabled={localLoading || localBusy} onchange={(event) => { const value = event.currentTarget.value; event.currentTarget.value = local.layout; void setLocal('layout', value); }}>
-      {#each READER_LAYOUTS as value, index}<option {value}>{layouts[index]}</option>{/each}
-    </select>
-    <label for="reader-background">{strings.reader_look_background}</label>
-    <select id="reader-background" value={local.background} disabled={localLoading || localBusy} onchange={(event) => { const value = Number(event.currentTarget.value); event.currentTarget.value = String(local.background); void setLocal('background', value); }}>
-      {#each backgrounds as label, value}<option {value}>{label}</option>{/each}
-    </select>
-  </section>
-  <section>
-    <button type="button" onclick={() => { showHymnUpdates = true; }}>{strings.hymns_title}</button>
-    {#if backupReminder.due}<p>{strings.web_backup_reminder_body}</p>{/if}
-    <label class="switch"><span>{strings.web_backup_reminder_enabled}</span><input type="checkbox" checked={backupReminder.enabled} disabled={!backupReminder.ready || backupReminder.busy} onchange={(event) => {
-      const next = event.currentTarget.checked; event.currentTarget.checked = backupReminder.enabled; void backupReminder.setEnabled(next);
-    }} /></label>
-    {#if backupReminder.failed}<p role="alert">{strings.web_settings_save_failed}</p>{/if}
-    <button type="button" disabled={backupBusy} onclick={prepare}>{strings.settings_backup_save}</button>
-    <label class="backup-file">{strings.settings_backup_restore}<input type="file" accept=".json,.txt,application/json,text/plain" disabled={backupBusy} onchange={(event) => { const file = event.currentTarget.files?.item(0); event.currentTarget.value = ''; if (file) void choose(file); }} /></label>
-    {#if backupMessage}<p role={backupError ? 'alert' : 'status'}>{backupMessage}</p>{/if}
-  </section>
-  <section>
-    <h2>{strings.settings_show_hide}</h2>
-    <h3>{strings.settings_show_hide_lyrics_page}</h3>
-    {#each switches as item (item.key)}
-      <label class="switch"><span>{item.label}</span><input type="checkbox" checked={visibility[item.key]}
-        disabled={visibilityLoading || visibilityBusy} onchange={(event) => {
-          const next = event.currentTarget.checked; event.currentTarget.checked = visibility[item.key]; void setVisibility(item.key, next);
-        }} /></label>
-    {/each}
-  </section>
-  <section><button type="button" onclick={() => { about = true; }}>{strings.settings_about}</button></section>
+  {#if failed}<p role="alert">{strings.web_settings_save_failed}</p>{/if}
+  <h2>{strings.settings_group_appearance}</h2>
+  <ul class="rows panel">
+    <li><SettingRow icon="palette" title={strings.settings_theme} value={styleLabel(styleName(look.style))} onclick={() => router.open(STUDIO_PATH)} /></li>
+    <li><SettingRow title={strings.settings_font} value={fontLabel(fonts.preset)} onclick={() => { showFonts = true; }}>{strings.web_glyph_aa}</SettingRow></li>
+  </ul>
+  <h2>{strings.settings_group_reading}</h2>
+  <ul class="rows panel">
+    <li><SettingRow icon="formatLineSpacing" title={strings.settings_text_spacing} value={loading ? '' : textValue()} onclick={() => { sheet = 'text'; }} /></li>
+    <li><SettingRow icon="schedule" title={strings.settings_autoscroll} value={localLoading ? '' : scrollValue()} onclick={() => { sheet = 'scroll'; }} /></li>
+    <li><SettingRow icon="visibility" title={strings.settings_show_hide} onclick={() => { sheet = 'show'; }} /></li>
+    <li><SettingRow icon="gridView" title={strings.reader_look} value={localLoading ? '' : layoutLabel(local.layout)} onclick={() => { sheet = 'look'; }} /></li>
+  </ul>
+  <h2>{strings.settings_group_backup}</h2>
+  <ul class="rows panel">
+    <li><SettingRow icon="downloadFilled" title={strings.settings_backup_save} disabled={backupBusy} onclick={prepare} /></li>
+    <li><SettingRow icon="uploadFilled" title={strings.settings_backup_restore} disabled={backupBusy} accept=".json,.txt,application/json,text/plain" onfile={choose} /></li>
+    <li><Toggle icon="settingsBackupRestore" label={strings.web_backup_reminder_enabled} checked={backupReminder.enabled} disabled={!backupReminder.ready || backupReminder.busy} onchange={(next) => backupReminder.setEnabled(next)} /></li>
+  </ul>
+  {#if backupReminder.due}<p class="note">{strings.web_backup_reminder_body}</p>{/if}
+  {#if backupReminder.failed}<p class="note" role="alert">{strings.web_settings_save_failed}</p>{/if}
+  {#if backupMessage}<p class="note" role={backupError ? 'alert' : 'status'}>{backupMessage}</p>{/if}
+  <h2>{strings.settings_group_app}</h2>
+  <ul class="rows panel">
+    <li><SettingRow icon="libraryMusic" title={strings.hymns_title} onclick={() => { showHymnUpdates = true; }} /></li>
+    <li><SettingRow icon="info" title={strings.settings_about} onclick={() => { about = true; }} /></li>
+  </ul>
 </div>
 
+{#if sheet}
+  <Sheet title={sheetTitle()} closeLabel={strings.settings_close} onclose={() => { sheet = null; }}>
+    <div class="sheet">
+    {#if sheet === 'text'}
+      <div class="preview panel">
+        <h3>{strings.settings_preview}</h3>
+        <p style:font-size="{size}px" style:line-height={spacings[Math.max(0, spacing)]}>{strings.settings_preview_text}</p>
+      </div>
+      <div class="label"><label for="reader-size">{strings.settings_text_size}</label><span class="badge">{sizeLabel()}</span></div>
+      <div class="stepper">
+        <button type="button" class="round" aria-label={strings.reader_text_smaller} disabled={loading || busy || size <= 10} onclick={() => sizeTo(size - 1)}><Icon name="remove" /></button>
+        <span class="glyph" aria-hidden="true">{strings.web_glyph_a}</span>
+        <input id="reader-size" type="range" min="10" max="40" step="1" value={size} disabled={loading || busy} onchange={(event) => sizeTo(Number(event.currentTarget.value))} />
+        <span class="glyph big" aria-hidden="true">{strings.web_glyph_a}</span>
+        <button type="button" class="round" aria-label={strings.reader_text_larger} disabled={loading || busy || size >= 40} onclick={() => sizeTo(size + 1)}><Icon name="add" /></button>
+      </div>
+      <form class="custom" onsubmit={(event) => { event.preventDefault(); if (typedSize !== null) void sizeTo(typedSize); }}>
+        <label for="custom-size">{customLabel()}</label>
+        <input id="custom-size" type="text" inputmode="numeric" value={typed} disabled={loading || busy}
+          oninput={(event) => { const next = event.currentTarget.value; if (acceptsTextSizeInput(next)) typed = next; else event.currentTarget.value = typed; }} />
+        <button type="submit" class="pill" disabled={loading || busy || typedSize === null}>{strings.settings_apply}</button>
+      </form>
+      <h3>{strings.settings_line_spacing}</h3>
+      <Segmented label={strings.settings_line_spacing} options={[0, 1, 2]} selected={spacing} text={spacingLabel} disabled={loading || busy} onselect={spacingTo} />
+    {:else if sheet === 'scroll'}
+      <h3>{strings.settings_default_duration}</h3>
+      <div class="duration">
+        <button type="button" class="round" aria-label={strings.settings_duration_less} disabled={localLoading || localBusy || local.duration <= 30} onclick={() => setLocal('duration', snapDurationSec(local.duration - DURATION_STEP_SEC))}><Icon name="remove" /></button>
+        <b>{formatDuration(local.duration)}</b>
+        <button type="button" class="round" aria-label={strings.settings_duration_more} disabled={localLoading || localBusy || local.duration >= 600} onclick={() => setLocal('duration', snapDurationSec(local.duration + DURATION_STEP_SEC))}><Icon name="add" /></button>
+      </div>
+      <input type="range" min="30" max="600" step="10" aria-label={strings.settings_default_duration} aria-valuetext={formatDuration(local.duration)} value={local.duration} disabled={localLoading || localBusy} onchange={(event) => setLocal('duration', snapDurationSec(Number(event.currentTarget.value)))} />
+      <div class="ends" aria-hidden="true"><span>{formatDuration(30)}</span><span>{formatDuration(600)}</span></div>
+      <p class="caption">{strings.settings_duration_caption}</p>
+      <h3>{strings.settings_autoscroll_delay}</h3>
+      <Segmented label={strings.settings_autoscroll_delay} options={DELAY_OPTIONS_SEC} selected={local.delay} text={delayLabel} disabled={localLoading || localBusy} onselect={(value) => setLocal('delay', value)} />
+      <p class="caption">{strings.settings_delay_caption}</p>
+      <Toggle label={strings.settings_setlist_auto_advance} checked={visibility.setlist_auto_advance} disabled={visibilityLoading || visibilityBusy} onchange={(next) => setVisibility('setlist_auto_advance', next)} />
+      <p class="caption">{strings.settings_setlist_auto_advance_caption}</p>
+    {:else if sheet === 'show'}
+      <h3>{strings.settings_show_hide_lyrics_page}</h3>
+      <div class="panel toggles">
+        {#each switches as item (item.key)}
+          <Toggle label={item.label} checked={visibility[item.key]} disabled={visibilityLoading || visibilityBusy} onchange={(next) => setVisibility(item.key, next)} />
+        {/each}
+      </div>
+    {:else}
+      <LookPicker layout={local.layout} background={local.background} disabled={localLoading || localBusy} onlayout={(value) => setLocal('layout', value)} onbackground={(value) => setLocal('background', value)} />
+    {/if}
+    </div>
+  </Sheet>
+{/if}
 {#if showFonts}
   <Sheet title={fontSheetTitle()} closeLabel={strings.settings_close} onclose={() => { showFonts = false; }}>
     {#if fontStatus()}<p role={fonts.failed ? 'alert' : 'status'}>{fontStatus()}</p>{/if}
-    <fieldset class="fonts" aria-label={fontSheetTitle()}>
+    <fieldset class="fonts rows panel" aria-label={fontSheetTitle()}>
       {#each FONT_PRESETS as preset (preset)}
-        <label class="switch"><span>{fontLabel(preset)}</span><input type="radio" name="font" value={preset}
+        <label><span>{fontLabel(preset)}</span><input type="radio" name="font" value={preset}
           checked={(fonts.pending ?? fonts.preset) === preset} onchange={() => chooseFont(preset)} /></label>
       {/each}
     </fieldset>
@@ -231,39 +239,54 @@
 
 {#if prepared !== null}
   <Sheet title={strings.settings_backup_save} closeLabel={strings.settings_close} onclose={() => { prepared = null; }}>
-    <button type="button" disabled={backupBusy} onclick={save}>{strings.settings_backup_save}</button>
+    <button type="button" class="pill wide" disabled={backupBusy} onclick={save}>{strings.settings_backup_save}</button>
   </Sheet>
 {/if}
 {#if incoming}
   <Sheet title={strings.backup_restore_title} closeLabel={strings.settings_close} onclose={() => { incoming = null; }}>
     <p>{restoreBody(incoming)}</p>
-    <button type="button" disabled={backupBusy} onclick={restore}>{strings.backup_restore_action}</button>
+    <button type="button" class="pill wide" disabled={backupBusy} onclick={restore}>{strings.backup_restore_action}</button>
   </Sheet>
 {/if}
 
 <style>
-  .settings { padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 16px); }
-  h1 { margin: 0 0 20px; font-size: 28px; }
-  h2 { font-size: 18px; }
-  section { padding: 16px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-card); background: var(--kl-card-bg); }
-  section + section { margin-top: 16px; }
-  h3 { color: var(--kl-on-surface-variant); font-size: 14px; }
-  .backup-file { display: block; min-height: 44px; font: inherit; color: var(--kl-accent); }
-  .backup-file input { display: block; font: inherit; font-size: 16px; min-height: 44px; max-width: 100%; }
-  .switch { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-  .switch input { width: 24px; height: 24px; accent-color: var(--kl-accent); }
-  select { touch-action: manipulation; display: block; box-sizing: border-box; width: 100%; min-height: 44px; font: inherit; font-size: 16px; }
-  .duration { display: flex; align-items: center; gap: 8px; }
-  .duration span { flex: 1; }
-  .size-control { display: flex; align-items: center; }
-  input[type=range] { flex: 1; min-width: 0; accent-color: var(--kl-accent); }
-  input[type=text] { width: 4em; min-height: 44px; font: inherit; }
-  form { display: flex; align-items: center; gap: 8px; }
-  button { touch-action: manipulation; min-width: 44px; min-height: 44px; border: 0; border-radius: var(--kl-radius-badge); background: transparent; color: var(--kl-accent); font: inherit; }
-  button[aria-pressed='true'] { background: var(--kl-pill-active-bg); color: var(--kl-pill-active-text); }
-  button:disabled { opacity: .45; }
-  .row { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 0; text-align: start; color: var(--kl-on-surface); }
-  .row span + span { color: var(--kl-on-surface-variant); }
-  fieldset { border: 0; padding: 12px 0 0; margin: 0; }
+  .settings { padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 14px); }
+  h1 { margin: 0 0 4px 4px; font-size: 28px; }
+  /* Android's GroupLabel: spaced capitals, muted, over each card. */
+  h2 { margin: 24px 8px 10px; color: var(--kl-on-surface-variant); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  .rows > li + li { background-position: 68px 0; background-size: calc(100% - 82px) 1px; }
+  .note { margin: 10px 8px 0; color: var(--kl-on-surface-variant); }
+  .sheet { padding-top: 8px; }
+  .sheet h3 { margin: 20px 4px 8px; color: var(--kl-on-surface-variant); font-size: 13px; font-weight: 600; }
+  .sheet .preview h3 { margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; }
+  .preview { padding: 14px 18px 16px; }
+  .preview p { margin: 0; white-space: pre-line; color: var(--kl-on-surface); }
+  .label { display: flex; align-items: center; justify-content: space-between; margin: 20px 4px 8px; }
+  .label label { color: var(--kl-on-surface-variant); font-size: 13px; font-weight: 600; }
+  .badge { padding: 6px 12px; border-radius: 999px; background: var(--kl-accent-soft); color: var(--kl-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stepper, .duration { display: flex; align-items: center; gap: 10px; }
+  .duration { justify-content: space-between; padding: 0 18px; }
+  .duration b { font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .glyph { color: var(--kl-accent); font-size: 15px; font-weight: 600; }
+  .glyph.big { font-size: 26px; }
+  .round { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--kl-hairline); border-radius: 50%; background: var(--kl-surface); color: var(--kl-accent); }
+  .round:disabled, .pill:disabled { opacity: 0.45; }
+  /* A styled slider: accent fill on a soft track, a round thumb. */
+  input[type=range] { flex: 1; min-width: 0; width: 100%; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--kl-accent-soft); }
+  input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--kl-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); -webkit-appearance: none; appearance: none; }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--kl-accent-soft); }
+  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--kl-accent); }
+  .ends { display: flex; justify-content: space-between; margin: 0 2px; color: var(--kl-on-surface-variant); font-size: 12px; }
+  .caption { margin: 10px 4px 0; color: var(--kl-on-surface-variant); font-size: 14px; }
+  .custom { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .custom label { flex: 1; color: var(--kl-on-surface-variant); font-size: 14px; }
+  .custom input { width: 4.5em; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-field); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: 16px; }
+  .pill { min-width: 44px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--kl-accent); color: var(--kl-on-accent); font: inherit; font-weight: 600; touch-action: manipulation; }
+  .pill.wide { width: 100%; margin-top: 16px; }
+  .toggles { overflow: hidden; }
+  .fonts { margin: 12px 0 0; padding: 0; }
+  .fonts label { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; }
+  .fonts input { width: 22px; height: 22px; margin: 0; accent-color: var(--kl-accent); }
   p { color: var(--kl-on-surface); }
 </style>

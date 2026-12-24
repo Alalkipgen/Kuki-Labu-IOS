@@ -20,9 +20,12 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     const sizes = await page.locator('.saved button, .saved input').evaluateAll((controls) => controls.map((element) => { const rect = element.getBoundingClientRect(); return { width: rect.width, height: rect.height }; }));
     expect(sizes.every((rect) => rect.width >= 44 && rect.height >= 44)).toBe(true);
     await expect(page.locator('.saved li')).toHaveCount(1);
-    const name = page.getByLabel(strings.setlists_name_label);
-    await name.fill('Synthetic group');
+    // A new collection is named in a sheet.
     await page.getByRole('button', { name: strings.collections_new }).click();
+    const create = page.getByRole('dialog', { name: strings.collections_new });
+    await create.getByLabel(strings.setlists_name_label).fill('Synthetic group');
+    await create.getByRole('button', { name: strings.setlists_create, exact: true }).click();
+    await expect(create).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Synthetic group', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await page.getByRole('button', { name: strings.reader_add_to_collection }).click();
     await page.getByRole('button', { name: formatString('chords_add_to', 'Synthetic group') }).click();
@@ -37,7 +40,12 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await page.getByRole('button', { name: 'Synthetic group', exact: true }).click();
     await page.locator('.saved .undo').getByRole('button', { name: strings.undo }).click();
     await expect(page.getByRole('button', { name: formatString('collection_remove_entry', 'Synthetic group') })).toBeVisible();
-    await name.fill('Synthetic renamed'); await page.getByRole('button', { name: strings.collection_rename }).click();
+    await page.getByRole('button', { name: strings.collection_rename }).click();
+    const rename = page.getByRole('dialog', { name: strings.collection_rename });
+    await expect(rename.getByLabel(strings.setlists_name_label)).toHaveValue('Synthetic group');
+    await rename.getByLabel(strings.setlists_name_label).fill('Synthetic renamed');
+    await rename.getByRole('button', { name: strings.setlist_rename, exact: true }).click();
+    await expect(rename).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Synthetic renamed', exact: true })).toBeVisible();
     await page.getByRole('button', { name: strings.collection_delete }).click();
     await page.locator('.saved .undo').getByRole('button', { name: strings.undo }).click();
