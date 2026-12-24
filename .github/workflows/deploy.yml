@@ -1,0 +1,197 @@
+name: Deploy web
+on:
+  workflow_dispatch:
+    inputs:
+      allow_lag:
+        description: W-decision permitting an upstream lag, if any
+        required: false
+        type: string
+permissions:
+  contents: write
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: web
+      url: https://kuki-labu.pages.dev/
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check out Android at the locked commit
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: Alalkipgen/Kuki-Labu
+          ref: 73f9be180a75067dc7e5c72569f750546594803d
+          path: android
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check out private data
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          repository: Alalkipgen/Kuki-Labu-Data
+          ssh-key: ${{ secrets.DATA_DEPLOY_KEY }}
+          path: private-data
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Verify the pin and Android release freshness
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ALLOW_LAG: ${{ inputs.allow_lag }}
+        run: |
+          set -euo pipefail
+          pin=$(node -p "require('./upstream.lock.json').commit")
+          test "$pin" = "$(git -C android rev-parse HEAD)"
+          git -C android merge-base --is-ancestor "$pin" origin/main
+          latest=$(gh api repos/Alalkipgen/Kuki-Labu/releases/latest --jq .tag_name)
+          git -C android rev-parse --verify "refs/tags/$latest^{commit}" >/dev/null
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          lock = json.load(open('upstream.lock.json'))
+          paths = sorted(set(lock['fetched']) | {v['from'] for v in lock['vendored'].values()})
+          tag = subprocess.check_output(['gh', 'api', 'repos/Alalkipgen/Kuki-Labu/releases/latest', '--jq', '.tag_name'], text=True).strip()
+          if not re.fullmatch(r'v\d+\.\d+\.\d+', tag): raise SystemExit('Unexpected latest Android release tag')
+          pin = lock['commit']
+          # When the pin contains the release, it is not behind it.
+          ancestor = subprocess.run(['git', '-C', 'android', 'merge-base', '--is-ancestor', tag, pin]).returncode == 0
+          changed = subprocess.run(['git', '-C', 'android', 'diff', '--quiet', pin, tag, '--', *paths]).returncode
+          if changed not in (0, 1): raise SystemExit('Could not compare watched paths')
+          if not ancestor and changed:
+              decision = os.environ['ALLOW_LAG']
+              if not re.fullmatch(r'W-[1-9]\d*', decision): raise SystemExit('A recorded W-decision is required for this lag')
+              text = open('docs/DECISIONS.md').read()
+              entries = re.split(r'(?m)^- \*\*', text)
+              if not any(re.search(r'\(' + re.escape(decision) + r'\s*,', e) and re.search(r'\b(?:web|iphone)\b.{0,100}\b(?:may|can|is allowed to)\s+lag\b', e, re.I | re.S) and re.search(r'\b(?:pin|upstream|android)\b', e, re.I) for e in entries):
+                  raise SystemExit('The named decision does not record an upstream lag')
+          print('Upstream pin and release freshness verified.')
+          PY
+      - name: Check release tag and notes before deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if git rev-parse --verify --quiet "refs/tags/v$version" >/dev/null; then echo '::error::Release tag already exists.'; exit 1; fi
+          grep -Fx "## [$version]" CHANGELOG.md >/dev/null
+      - name: Install tooling and fetch pinned build inputs
+        run: |
+          npm ci
+          npm run upstream:fetch
+      - name: Validate and compare the release corpus
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/web-release"
+          if ! python3 android/tool/validate_data.py --release --data-root "$GITHUB_WORKSPACE/private-data" >"$RUNNER_TEMP/web-release/data-check.log" 2>&1; then echo '::error::Release validation failed.'; exit 1; fi
+          if ! python3 android/tool/pack_data.py --release --require-real --data-root "$GITHUB_WORKSPACE/private-data" --output "$RUNNER_TEMP/web-release/bundled.json" >"$RUNNER_TEMP/web-release/pack.log" 2>&1; then echo '::error::Release packing failed.'; exit 1; fi
+          if ! python3 android/tool/verify_published.py --channel prod --compare-bundled "$RUNNER_TEMP/web-release/bundled.json" >"$RUNNER_TEMP/web-release/compare.log" 2>&1; then echo '::error::Android production comparison failed.'; exit 1; fi
+          echo 'Data validation and Android production comparison passed.'
+      - name: Verify and compare the current web release
+        env:
+          WEB_PACK_KEY_B64: ${{ secrets.WEB_PACK_KEY_B64 }}
+        run: node tools/verify-live.mjs --preflight
+      - name: Build with masked key halves and check budgets
+        env:
+          WEB_PACK_KEY_B64: ${{ secrets.WEB_PACK_KEY_B64 }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import { randomBytes } from 'node:crypto';
+          import { spawnSync } from 'node:child_process';
+          const source = process.env.WEB_PACK_KEY_B64 || '';
+          if (!/^[A-Za-z0-9+/]{43}=$/.test(source)) throw Error('Invalid web key');
+          const key = Buffer.from(source, 'base64');
+          if (key.length !== 32) throw Error('Invalid web key length');
+          const left = randomBytes(32), right = Buffer.from(key.map((byte, i) => byte ^ left[i]));
+          const a = left.toString('base64'), b = right.toString('base64');
+          console.log(`::add-mask::${a}`); console.log(`::add-mask::${b}`);
+          const env = { ...process.env, WEB_KEY_HALF_LEFT: a, WEB_KEY_HALF_RIGHT: b };
+          delete env.WEB_PACK_KEY_B64;
+          const result = spawnSync('npm', ['run', 'build'], { env, stdio: 'inherit' });
+          if (result.error || result.status !== 0) process.exit(1);
+          JS
+          unset WEB_PACK_KEY_B64
+          node tools/check-budgets.mjs dist
+          node tools/sw-contract.mjs dist/sw.js
+      - name: Stage the signed web pack
+        env:
+          WEB_PACK_KEY_B64: ${{ secrets.WEB_PACK_KEY_B64 }}
+          WEB_SIGNING_KEY: ${{ secrets.WEB_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/web-release"
+          mkdir -p dist/pack
+          if [ -f "$stage/reuse" ]; then
+            cp "$stage/live/"* dist/pack/
+            if [ -d "$stage/retained" ]; then
+              cp "$stage/retained/"* dist/pack/
+              printf '{"present":true}\n' > dist/pack/previous-present.json
+            else
+              printf '{"present":false}\n' > dist/pack/previous-present.json
+            fi
+          else
+            previous=()
+            if [ -f "$stage/live/manifest.json" ]; then
+              previous=(--previous-manifest "$stage/live/manifest.json" --previous-pack "$stage/previous.json")
+            fi
+            mkdir "$stage/published"
+            if ! python3 android/tool/publish_pack.py --channel web --out "$stage/published" --pack-key-env WEB_PACK_KEY_B64 --signing-key-env WEB_SIGNING_KEY --data-root "$GITHUB_WORKSPACE/private-data" "${previous[@]}" >"$stage/publish.log" 2>&1; then echo '::error::Web pack publishing failed.'; exit 1; fi
+            cp "$stage/published/"* dist/pack/
+            if [ -f "$stage/live/manifest.json" ]; then
+              cp "$stage/live/"*.klp dist/pack/
+              cp "$stage/live/manifest.json" dist/pack/previous-manifest.json
+              cp "$stage/live/manifest.json.sig" dist/pack/previous-manifest.json.sig
+              printf '{"present":true}\n' > dist/pack/previous-present.json
+            else
+              printf '{"present":false}\n' > dist/pack/previous-present.json
+            fi
+          fi
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > dist/_headers
+          printf '{"notice":"Hymn data belongs to the Kuki Baptist Convention. Do not extract it."}\n' > dist/pack/hymn-decrypt-key.json
+      - name: Confirm Pages production branch
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          branch=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/kuki-labu" | jq -er .result.production_branch)
+          test "$branch" = main || { echo '::error::Pages production branch is not main.'; exit 1; }
+      - name: Deploy production
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4.177.0 pages deploy dist --project-name kuki-labu --branch main --commit-dirty=true
+      - name: Verify production
+        env:
+          WEB_PACK_KEY_B64: ${{ secrets.WEB_PACK_KEY_B64 }}
+        run: node tools/verify-live.mjs --live
+      - name: Tag the verified release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          python3 - "$version" "$RUNNER_TEMP/release-notes.md" <<'PY'
+          import re, sys
+          text = open('CHANGELOG.md').read()
+          match = re.search(r'^## \[' + re.escape(sys.argv[1]) + r'\]\s*\n(.*?)(?=^## \[|\Z)', text, re.M | re.S)
+          if not match or not match.group(1).strip(): raise SystemExit('Version release notes missing')
+          open(sys.argv[2], 'w').write(match.group(1).strip() + '\n')
+          PY
+          gh release create "v$version" --target "$GITHUB_SHA" --notes-file "$RUNNER_TEMP/release-notes.md" --title "v$version"
+      - name: Remove private release inputs
+        if: always()
+        run: rm -rf "$GITHUB_WORKSPACE/private-data" "$RUNNER_TEMP/web-release"
