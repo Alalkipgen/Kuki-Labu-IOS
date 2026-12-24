@@ -6,6 +6,8 @@
   import { app } from '../../state/app.svelte.ts';
   import { historyState } from '../../state/history.svelte.ts';
   import { bookRows, hymnOfDay, toRow } from '../../state/library.ts';
+  import { downloadLibraryHymns, type LibraryDownloadResult } from '../../state/libraryDownload.ts';
+  import type { HymnUpdateAdapter } from '../../models/hymnUpdateAdapter.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import BookBar from '../components/BookBar.svelte';
   import HymnRow from '../components/HymnRow.svelte';
@@ -16,7 +18,14 @@
   import { router } from '../../state/router.svelte.ts';
 
   // Opt-in, as on Android (D-40); its setting comes with the style customizer (Phase 5).
-  let { showHymnOfDay = false }: { showHymnOfDay?: boolean } = $props();
+  let { showHymnOfDay = false, hymnUpdates }: { showHymnOfDay?: boolean; hymnUpdates: HymnUpdateAdapter } = $props();
+
+  let downloadPhase = $state<LibraryDownloadResult | 'idle' | 'busy'>('idle');
+  async function download(): Promise<void> {
+    if (downloadPhase === 'busy') return;
+    downloadPhase = 'busy';
+    downloadPhase = await downloadLibraryHymns(hymnUpdates);
+  }
 
   let picked = $state<string | null>(null);
   let alpha = $state(false);
@@ -70,7 +79,18 @@
   {/if}
   <div class="list" bind:this={list} {@attach pager(() => ({ index: bookIndex, count: corpus.books.length, onselect: (index) => { const book = corpus.books[index]; if (book) void show(book.id, alpha); } }))}>
     {#if corpus.status !== 'loading' && !corpus.books.length}
-      <p class="empty">{strings.library_no_books}</p>
+      <div class="empty-download">
+        <p class="empty">{strings.library_no_books}</p>
+        <button type="button" class="download" disabled={downloadPhase === 'busy' || downloadPhase === 'unavailable'} onclick={download}>
+          {downloadPhase === 'error' ? strings.web_library_retry : strings.web_library_download}
+        </button>
+        {#if downloadPhase === 'busy'}<p role="status">{strings.web_library_downloading}</p>
+        {:else if downloadPhase === 'unavailable'}<p role="status">{strings.web_hymn_unavailable}</p>
+        {:else if downloadPhase === 'upToDate'}<p role="status">{strings.hymns_up_to_date}</p>
+        {:else if downloadPhase === 'needsAppUpdate'}<p role="status">{strings.hymns_needs_app}</p>
+        {:else if downloadPhase === 'imported'}<p role="status">{strings.hymns_done}</p>
+        {:else if downloadPhase === 'error'}<p role="alert">{strings.web_library_download_failed}</p>{/if}
+      </div>
     {:else if corpus.books.length}
       {#if daily}
         <section class="daily panel">
@@ -259,6 +279,20 @@
     font-weight: 600;
     touch-action: manipulation;
   }
+  .empty-download { display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .empty-download p { color: var(--kl-on-surface-variant); }
+  .download {
+    min-height: 44px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: var(--kl-radius-track);
+    background: var(--kl-pill-active-bg);
+    color: var(--kl-pill-active-text);
+    font: inherit;
+    font-weight: 600;
+    touch-action: manipulation;
+  }
+  .download:disabled { opacity: 0.6; }
   .empty {
     text-align: center;
     color: var(--kl-on-surface-variant);
