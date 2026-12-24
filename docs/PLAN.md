@@ -300,7 +300,7 @@ Drive sync is out of scope for v1 (W-17); no Phase 5 sync spike is required.
 
 | Item | Budget | Measured now |
 |---|---|---|
-| All static JS/CSS chunks, including the service worker | ≤ 125 KiB (128,000 B) gzip, v1.0 hard ceiling (W-114) | 87,895 B (before About and Hymn Updates) |
+| All static JS/CSS chunks, including the service worker | ≤ 145 KiB (148,480 B) gzip, v1.0 hard ceiling (W-131) | 125,811 B (before the design parity makeover) |
 | Default font (Inter, 4 weights) | ≤ 100 KB | about 96 KB |
 | Sealed pack | warn above 1 MB | about 201 KB (769 KB JSON) |
 | First install total | ≤ 0.5 MB | about 0.36 MB (≈ 3 s at 1 Mbps) |
