@@ -646,3 +646,11 @@ cites a decision only after naming the feature.
 - **Icon packs move to v1.1 (W-129, 2026-12-24).** Owner decision: Phase 5 item 10 is not built
   in v1.0. Its picker lives in the deferred Style Customizer (W-125) and the shell ceiling has
   little room left. The `iconPack` override is still kept by backups.
+
+- **Preview deploy (W-130, 2026-12-24).** `preview.yml`, run by hand in the `preview` environment,
+  builds the app, seals Android's synthetic fixture with a throw-away key into `dist/pack/` and
+  deploys to the Pages `preview` branch (`preview.kuki-labu.pages.dev`), refusing if that is the
+  production branch. The app cannot download there (no trust config; the origin guard), so
+  `tools/preview-stage.mjs` adds a preview-only script that installs the same opened fixture into
+  the browser, as the browser tests do. `robots.txt` and `_headers` (noindex) are written only into
+  the preview's `dist/`; without a `404.html`, Pages serves deep links as `index.html`.

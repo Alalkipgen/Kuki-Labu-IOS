@@ -103,8 +103,11 @@ Run by hand from `main`. Environment `web`: the owner approves every run.
     signature, size, hash, opening, counts.
 11. Tag `v<version>` and add the release notes from `CHANGELOG.md`.
 
-Previews (`preview.yml`) build the fixture app with a throw-away key and deploy to a preview URL,
-which is a different origin from production.
+Previews (`preview.yml`, run by hand, environment `preview`) build the app, seal the synthetic
+fixture with a throw-away key into `dist/pack/` and deploy to the Pages `preview` branch,
+`https://preview.kuki-labu.pages.dev/`, a different origin from production, marked noindex. The
+app cannot download there (no trust config, and the origin guard), so `tools/preview-stage.mjs`
+adds a preview-only script that installs the same fixture into the browser (W-130).
 
 ## 6. User data and the backup file (owned by Android)
 

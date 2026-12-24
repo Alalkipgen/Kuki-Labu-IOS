@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Preview: a test copy with made-up hymns can be published from GitHub for checking on phones.
 - Fonts: choose one of Android's 20 fonts in Settings; Inter works offline and others are saved when chosen.
 - Build: review the on-demand font download before any font can be fetched.
 - Settings: pick one of 20 looks on the Theme screen, with Undo when your customizations reset.
