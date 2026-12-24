@@ -7,10 +7,43 @@ body {
 body {
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--kl-bg);
+  background: var(--kl-backdrop, var(--kl-bg));
   color: var(--kl-on-surface);
   font-family: var(--kl-font, Inter), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 16px;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
+}
+/* Surfaces (docs/DESIGN.md §3, W-132): a panel is a card on the style's canvas; glass also blurs
+   what scrolls beneath it. Long lists stay panels: a blur that tall costs too much on a phone. */
+.panel,
+.glass {
+  border: var(--kl-card-border-width) solid var(--kl-card-border);
+  border-radius: var(--kl-radius-card);
+  background: var(--kl-glass);
+  box-shadow: var(--kl-shadow);
+}
+.glass {
+  -webkit-backdrop-filter: var(--kl-blur);
+  backdrop-filter: var(--kl-blur);
+}
+/* A grouped list: one panel, its rows split by inset hairlines. */
+.rows {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+.rows > li + li {
+  background: linear-gradient(var(--kl-hairline), var(--kl-hairline)) 14px 0 / calc(100% - 28px) 1px no-repeat;
+}
+/* Named for assistive technology, not drawn. */
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }

@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Glass surface: Android's glass look on every tab: the style's colour canvas, frosted cards and a floating tab bar; Library gains a Continue card and Search a book bar filter and Recently opened.
 - Build: raise the v1.0 bundle ceiling to 145 KiB gzip for the Android design parity makeover.
 - Preview: a test copy with made-up hymns can be published from GitHub for checking on phones.
 - Fonts: choose one of Android's 20 fonts in Settings; Inter works offline and others are saved when chosen.

@@ -1,5 +1,6 @@
 <script lang="ts">
-  // A hymn in a list: its number and title, a link to the reader.
+  // A hymn in a list: its number in the accent colour and its title, a link to the reader. Lists set
+  // --digits to the widest number so the titles line up (Android's panel row).
   import type { Snippet } from 'svelte';
   import { router } from '../../state/router.svelte.ts';
 
@@ -22,24 +23,24 @@
 <style>
   a {
     display: flex;
-    gap: 12px;
+    gap: 6px;
     align-items: center;
-    min-height: 56px;
-    padding: 6px 12px;
+    min-height: 52px;
+    box-sizing: border-box;
+    padding: 12px 14px;
     color: var(--kl-on-surface);
     text-decoration: none;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a:active {
+    background: var(--kl-hairline);
   }
   .number {
     flex: none;
-    min-width: 44px;
-    padding: 2px 4px;
-    border: 1px solid var(--kl-badge-border);
-    border-radius: var(--kl-radius-badge);
-    background: var(--kl-badge-bg);
-    color: var(--kl-badge-text);
-    text-align: center;
-    font-weight: 600;
+    width: calc(var(--digits, 3) * 0.62em + 8px);
+    color: var(--kl-accent);
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
   .text {
@@ -48,6 +49,11 @@
     min-width: 0;
   }
   .title {
+    display: -webkit-box;
+    overflow: hidden;
     overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
 </style>

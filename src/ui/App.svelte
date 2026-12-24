@@ -87,7 +87,9 @@
     inset: 0;
     overflow: hidden;
   }
+  /* The tab screens run under the floating dock and end with --kl-dock-room of space. */
   .home {
+    --kl-dock-room: calc(env(safe-area-inset-bottom) + 72px);
     position: absolute;
     inset: 0;
     display: flex;

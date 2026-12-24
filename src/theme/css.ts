@@ -50,6 +50,41 @@ const colours: Record<string, (spec: Spec) => string | null> = {
   'hero-arrow-tint': (s) => s.heroArrowTint,
   heart: (s) => s.heartColor,
 };
+// The canvas behind every screen (Android AmbientStyleBackdrop): fixed orbs per backdrop kind,
+// each a radial gradient [colour, x %, y %, radius as % of the width], over a base.
+type Orb = [string, number, number, number];
+const backdrops: Record<string, (s: Spec) => [Orb[], string]> = {
+  LIQUID_MESH: (s) => [s.decor.meshOrbs.map((c, i) => [c, ...([[14, 8, 65], [88, 24, 60], [20, 62, 58], [82, 86, 62]] as const)[i]!] as Orb),
+    `linear-gradient(${s.decor.meshBase.map(cssColor).join(',')})`],
+  SPATIAL_AURORA: () => [[['#AA0284C7', 18, 12, 70], ['#997C3AED', 88, 36, 65], ['#8006B6D4', 22, 82, 65]], '#FF040814'],
+  LINEAR_AURA: (s) => [[[s.decor.auraGlow, 50, 0, 95]], s.canvasBg],
+  SPOTIFY_WASH: () => [[], 'linear-gradient(rgba(14, 79, 85, 1),rgba(18, 39, 41, 1) 28%,rgba(18, 18, 18, 1) 55%)'],
+  SWISS_DOTS: () => [[], 'radial-gradient(circle at 16px 16px,rgba(17, 17, 17, 0.094) 1px,rgba(17, 17, 17, 0) 1.5px) 0 0/16px 16px,#FFF6F6F3'],
+  AMOLED_GLOW: () => [[['#3300F5A0', 50, 0, 85]], '#FF000000'],
+  AURA_PASTEL: () => [[['#88C084FC', 15, 12, 65], ['#80FDBA74', 85, 40, 62]], 'linear-gradient(rgba(245, 233, 255, 1),rgba(255, 241, 230, 1),rgba(253, 242, 248, 1))'],
+  SAKURA_GLASS: () => [[['#88F472B6', 82, 10, 65], ['#70FB7185', 18, 72, 62]], 'linear-gradient(rgba(255, 228, 236, 1),rgba(255, 241, 245, 1),rgba(252, 231, 243, 1))'],
+  EMBER_AURORA: () => [[['#66EA580C', 20, 8, 75], ['#55E11D48', 85, 75, 70]], '#FF150E0C'],
+  SYNTHWAVE_NEON: () => [[['#77EC4899', 82, 14, 68], ['#6622D3EE', 16, 78, 68]], '#FF0B0719'],
+  CHROME_Y2K: () => [[], 'linear-gradient(rgba(220, 228, 238, 1),rgba(241, 245, 249, 1),rgba(213, 223, 236, 1))'],
+};
+const rgb = (argb: string): string => [3, 5, 7].map((i) => parseInt(argb.slice(i, i + 2), 16)).join(', ');
+const base = (value: string): string => (value.startsWith('#') ? cssColor(value) : value.replace(/#[0-9A-F]{8}/g, cssColor));
+function backdrop(s: Spec): string {
+  const [orbs, under] = backdrops[s.backdropKind]?.(s) ?? [[], s.canvasBg];
+  return [...orbs.map(([c, x, y, r]) => `radial-gradient(circle ${r}vw at ${x}% ${y}%,${cssColor(c)},rgba(${rgb(c)}, 0))`), base(under)].join(',');
+}
+// A glass surface: the frosted fill under the sheen, blurred where it floats over content; other
+// surfaces keep their card fill. The 1px rim is the card border, lit from the top.
+const glass = (s: Spec): boolean => s.surfaceKind === 'GLASS';
+function shadow(s: Spec): string {
+  if (s.brutalShadow) return `3.5px 3.5px 0 ${cssColor(s.brutalShadow)}`;
+  if (s.surfaceKind === 'CLAY') return s.isDark ? '-3px -3px 6px rgba(255, 255, 255, 0.133),3px 3px 6px rgba(0, 0, 0, 0.502)' : '-3px -3px 6px rgba(255, 255, 255, 0.851),3px 3px 6px rgba(100, 116, 139, 0.212)';
+  if (glass(s)) return `0 8px 24px ${cssColor(s.decor.collapsedShadow)},inset 0 1px 0 ${cssColor(s.decor.specularRim[0]!)}`;
+  return s.cardElevation > 0 ? '0 1px 3px rgba(0, 0, 0, 0.08),0 4px 12px rgba(0, 0, 0, 0.06)' : 'none';
+}
+// Shapes from the Android shape table: round ends, a corner radius, or (chamfers) a near-square corner.
+type Shape = { kind: string; radiusPercent?: number; topStartDp?: number };
+const shapeRadius = (shape: Shape, pill = 999): string => (shape.radiusPercent ? `${pill}px` : shape.kind === 'cut' ? '2px' : `${shape.topStartDp}px`);
 const lengths: Record<string, (spec: Spec) => number> = {
   'radius-card': (s) => s.cardRadius,
   'radius-hero': (s) => s.heroRadius,
@@ -83,6 +118,20 @@ function declarations(style: UiStyle): string {
       return `--kl-${name}:${colour === null ? 'transparent' : cssColor(colour)}`;
     }),
     ...Object.entries(lengths).map(([name, value]) => `--kl-${name}:${value(spec)}px`),
+    `--kl-backdrop:${backdrop(spec)}`,
+    `--kl-glass:${glass(spec) ? `linear-gradient(${spec.decor.sheen.map(cssColor).join(',')}),` : ''}${cssColor(spec.cardBg)}`,
+    `--kl-blur:${glass(spec) ? `blur(${spec.glassBlurRadius}px) saturate(160%)` : 'none'}`,
+    `--kl-shadow:${shadow(spec)}`,
+    `--kl-hairline:rgba(${rgb(spec.colors.onSurface)}, ${spec.isDark ? 0.14 : 0.1})`,
+    `--kl-accent-soft:rgba(${rgb(spec.colors.primary)}, ${spec.isDark ? 0.18 : 0.1})`,
+    `--kl-accent-ring:rgba(${rgb(spec.colors.primary)}, 0.55)`,
+    ...([['track', 'track'], ['segment', 'segment'], ['field', 'searchField'], ['fab', 'fab'], ['circle', 'circleButton'], ['dock-item', 'dockItem'], ['tile', 'settingsTile'], ['chip', 'chip']] as const)
+      .map(([name, shape]) => `--kl-radius-${name}:${shapeRadius(styleTokens[style].shapes[shape])}`),
+    // The tab dock floats as a pill above the home indicator, or (flat editorial) spans the foot.
+    ...(spec.dockKind === 'FLAT_EDITORIAL'
+      ? ['--kl-radius-dock:0px', '--kl-dock-margin:0px', '--kl-dock-lift:0px', '--kl-dock-foot:env(safe-area-inset-bottom)', `--kl-dock-edge:${spec.cardBorderWidth}px 0 0`]
+      : [`--kl-radius-dock:${(styleTokens[style].shapes.dock as Shape).topStartDp! >= 28 ? '999px' : shapeRadius(styleTokens[style].shapes.dock)}`,
+        '--kl-dock-margin:24px', '--kl-dock-lift:calc(env(safe-area-inset-bottom) + 8px)', '--kl-dock-foot:0px', `--kl-dock-edge:${spec.cardBorderWidth}px`]),
   ].join(';');
 }
 

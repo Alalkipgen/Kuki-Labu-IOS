@@ -1,13 +1,15 @@
 <script lang="ts">
   // library (docs/DESIGN.md §5): the book bar over that book's hymns, by number or A–Z. Each book and
-  // order keeps its own place (Android D-41).
+  // order keeps its own place (Android D-41). Continue reopens the last hymn read, in any book.
   import { tick } from 'svelte';
   import { corpus } from '../../state/corpus.svelte.ts';
   import { app } from '../../state/app.svelte.ts';
-  import { bookRows, hymnOfDay } from '../../state/library.ts';
+  import { historyState } from '../../state/history.svelte.ts';
+  import { bookRows, hymnOfDay, toRow } from '../../state/library.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import BookBar from '../components/BookBar.svelte';
   import HymnRow from '../components/HymnRow.svelte';
+  import Icon from '../components/Icon.svelte';
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
   import { router } from '../../state/router.svelte.ts';
@@ -23,7 +25,18 @@
 
   const bookId = $derived(picked ?? corpus.books[0]?.id ?? '');
   const rows = $derived(bookRows(corpus.summaries, bookId, alpha));
+  const digits = $derived(String(rows.reduce((most, row) => Math.max(most, row.number), 0)).length);
   const daily = $derived(showHymnOfDay ? hymnOfDay(corpus.summaries, new Date()) : null);
+  const resume = $derived.by(() => {
+    const last = historyState.rows[0];
+    const found = last && corpus.summaries.find((item) => item.bookId === last.bookId && item.number === last.number);
+    return found ? toRow(found) : null;
+  });
+  // The book is named only when the last hymn is in another book (Android).
+  function resumeText(row: { bookId: string; number: number }): string {
+    const other = row.bookId === bookId ? undefined : corpus.books.find((book) => book.id === row.bookId);
+    return other ? formatString('library_continue_book', other.title, row.number) : formatString('library_continue', row.number);
+  }
 
   async function show(nextBook: string, nextAlpha: boolean): Promise<void> {
     places.set(`${bookId}:${alpha}`, list?.scrollTop ?? 0);
@@ -39,32 +52,46 @@
     pad = false;
     router.open(`/reader/${book}/${number}`);
   }
+
+  function reopen(event: MouseEvent): void {
+    event.preventDefault();
+    if (resume) open(resume.bookId, resume.number);
+  }
 </script>
 
 <div class="library">
-  <header>
-    <h1>{strings.app_name}</h1>
-    {#if corpus.books.length}
+  <h1 class="unseen">{strings.app_name}</h1>
+  {#if corpus.books.length}
+    <header>
       <BookBar books={corpus.books} selected={bookId} onselect={(id) => show(id, alpha)} />
-    {/if}
-  </header>
+    </header>
+  {/if}
   <div class="list" bind:this={list}>
     {#if corpus.status !== 'loading' && !corpus.books.length}
       <p class="empty">{strings.library_no_books}</p>
     {:else if corpus.books.length}
       {#if daily}
-        <section class="daily">
+        <section class="daily panel">
           <h2>{strings.library_hymn_of_day}</h2>
           <HymnRow {...daily} />
         </section>
       {/if}
+      {#if resume}
+        <a class="continue glass" href={`/reader/${resume.bookId}/${resume.number}`} onclick={reopen}>
+          <span class="mark"><Icon name="history" /></span>
+          <span class="resume"><span class="label">{resumeText(resume)}</span><span class="title">{resume.title}</span></span>
+          <span class="go"><Icon name="arrowForward" /></span>
+        </a>
+      {/if}
       <div class="heading">
         <h2>{strings.library_all_hymns} <span class="count">{rows.length}</span></h2>
-        <button type="button" aria-label={strings.library_sort_by_number} aria-pressed={!alpha} onclick={() => show(bookId, false)}>{strings.library_sort_number}</button>
-        <button type="button" aria-label={strings.library_sort_by_title} aria-pressed={alpha} onclick={() => show(bookId, true)}>{strings.library_sort_alpha}</button>
+        <div class="sort">
+          <button type="button" aria-label={strings.library_sort_by_number} aria-pressed={!alpha} onclick={() => show(bookId, false)}>{strings.library_sort_number}</button>
+          <button type="button" aria-label={strings.library_sort_by_title} aria-pressed={alpha} onclick={() => show(bookId, true)}>{strings.library_sort_alpha}</button>
+        </div>
       </div>
       {#if rows.length}
-        <ul>
+        <ul class="rows panel" style:--digits={digits}>
           {#each rows as row (row.number)}
             <li><HymnRow {...row} /></li>
           {/each}
@@ -95,72 +122,136 @@
     padding: calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) 6px
       calc(env(safe-area-inset-left) + 14px);
   }
-  h1 {
-    margin: 0 0 8px;
-    font-size: 28px;
-  }
   .list {
     flex: 1;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 6px calc(env(safe-area-inset-right) + 14px) 88px calc(env(safe-area-inset-left) + 14px);
+    padding: 6px calc(env(safe-area-inset-right) + 14px) calc(var(--kl-dock-room) + 84px)
+      calc(env(safe-area-inset-left) + 14px);
   }
   h2 {
     margin: 0;
     font-size: 16px;
+    font-weight: 600;
   }
+  /* Continue: the history mark, "Continue · #12" over the title, and a round go button. */
+  .continue {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: 64px;
+    margin-bottom: 6px;
+    padding: 10px 12px;
+    border-radius: min(var(--kl-radius-hero), 26px);
+    color: var(--kl-on-surface);
+    text-decoration: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mark,
+  .go {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--kl-radius-circle);
+  }
+  .mark {
+    background: var(--kl-accent-soft);
+    color: var(--kl-accent);
+  }
+  .go {
+    background: var(--kl-pill-active-bg);
+    color: var(--kl-pill-active-text);
+  }
+  .resume {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .label {
+    overflow: hidden;
+    color: var(--kl-accent);
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .title {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+  /* "All hymns 517" and the joined 1–9 | A–Z toggle. */
   .heading {
     display: flex;
-    gap: 4px;
+    gap: 8px;
     align-items: center;
-    margin-bottom: 4px;
+    padding: 8px 0 10px 4px;
   }
   .heading h2 {
     flex: 1;
+    min-width: 0;
   }
   .count {
+    margin-left: 3px;
     color: var(--kl-on-surface-variant);
     font-weight: 400;
   }
-  .heading button {
-    min-width: 48px;
-    min-height: 40px;
-    border: 1px solid var(--kl-pill-inactive-border);
-    border-radius: 999px;
+  .sort {
+    display: flex;
+    flex: none;
+    padding: 2px;
+    border: var(--kl-card-border-width) solid var(--kl-pill-inactive-border);
+    border-radius: var(--kl-radius-track);
     background: var(--kl-pill-inactive-bg);
+  }
+  .sort button {
+    min-width: 52px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--kl-radius-segment);
+    background: transparent;
     color: var(--kl-pill-inactive-text);
     font: inherit;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 500;
     touch-action: manipulation;
   }
-  .heading button[aria-pressed='true'] {
+  .sort button[aria-pressed='true'] {
     background: var(--kl-pill-active-bg);
     color: var(--kl-pill-active-text);
+    font-weight: 600;
   }
-  ul,
   .daily {
     margin: 0 0 10px;
     padding: 4px 0;
-    border: var(--kl-card-border-width) solid var(--kl-card-border);
-    border-radius: var(--kl-radius-card);
-    background: var(--kl-card-bg);
-    list-style: none;
   }
   .daily h2 {
-    padding: 4px 12px;
+    padding: 4px 14px;
     color: var(--kl-accent);
   }
+  /* The # button floats over the list, above the tab dock. */
   .jump {
     position: absolute;
-    right: calc(env(safe-area-inset-right) + 16px);
-    bottom: 16px;
+    right: calc(env(safe-area-inset-right) + 20px);
+    bottom: calc(var(--kl-dock-room) + 12px);
     width: 56px;
     height: 56px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--kl-radius-fab);
     background: var(--kl-pill-active-bg);
     color: var(--kl-pill-active-text);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     font: inherit;
     font-size: 24px;
     font-weight: 600;

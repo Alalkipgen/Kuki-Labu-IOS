@@ -24,7 +24,7 @@ export function bookRows(summaries: readonly HymnSummary[], bookId: string, alph
 }
 
 // Full titles, else the chosen one full and the others short, else all short.
-export function barLabels(books: readonly BookInfo[], selected: number, fits: (names: readonly string[]) => boolean): readonly string[] {
+export function barLabels(books: readonly Pick<BookInfo, 'id' | 'title'>[], selected: number, fits: (names: readonly string[]) => boolean): readonly string[] {
   return choose(books.map((book) => book.title), books.map((book) => shortName(book.id, book.title)), selected, fits);
 }
 
