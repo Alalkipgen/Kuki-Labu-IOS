@@ -52,7 +52,7 @@ network isolation; Phase 3 introduces production search and UI boundaries and te
 The original app-shell checks (W-59, before W-113): only `src/sw.ts` may fetch and only `src/platform/env.ts` may read the
 user agent. Once the worker exists, or at phase 2, its suite and `tools/sw-contract.mjs` on the
 built `dist/sw.js` must pass (shell precached, `/pack/*` never cached, other origins untouched),
-`tools/check-budgets.mjs` must pass on `dist/` (all static JS/CSS chunks, including the service worker, total at most 145 KiB (148,480 B) gzip (W-131); the default font remains at most 100 KiB), and `e2e/offline-reload.spec.ts` must run in WebKit
+`tools/check-budgets.mjs` must pass on `dist/` (all static JS/CSS chunks, including the service worker, total at most 175 KiB (179,200 B) gzip (W-135); the default font remains at most 100 KiB), and `e2e/offline-reload.spec.ts` must run in WebKit
 and go offline. `data/hymnUpdates.ts` stays failing until its W-113 verification exists.
 The source audit permits only two exact HTTPS destinations as literal `href` values on anchors in
 `src/ui/screens/About.svelte`: `https://github.com/Alalkipgen/Kuki-Labu` and

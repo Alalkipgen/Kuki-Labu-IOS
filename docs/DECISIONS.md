@@ -694,3 +694,16 @@ cites a decision only after naming the feature.
   its dock (`.paged`) instead of overriding the theme's `--kl-*`, so sheets opened over a Night
   page keep readable colours. Android's collapsed scroll pill and its Lyrics header/verse/chorus
   pickers are not ported yet; the layout cards stand in for them.
+- **Static bundle ceiling for full Android parity (W-135, 2026-12-24).** Replaces the W-131
+  figure. The owner approves 175 KiB (179,200 bytes) gzip for all static JS/CSS chunks, including
+  the service worker, as the v1.0 hard ceiling, to make room for the work W-136 brings back into
+  v1.0. `main` measured 139,695 bytes after the design parity makeover (e81340f). The default font
+  cap stays 100 KiB (102,400 bytes; Inter measured 94,352 bytes). Only this change touches
+  `tools/check-budgets.mjs`; a feature PR that goes over the ceiling stops unmerged.
+- **Full Android parity in v1.0 (W-136, 2026-12-24).** Owner decision (option A), replacing W-125
+  and W-129: Phase 5 item 8 (the Style Customizer, all 23 option sets, from Settings → Appearance
+  → Customize theme and the Theme screen) and item 10 (icon packs, picked in the customizer and
+  kept in the existing `iconPack` setting and backups) ship in v1.0. With them come Android's
+  horizontal paging (swipe between books in Library and Search, and between the Saved tabs) and
+  the reader ⋮ actions the web still lacks (share text, copy lyrics, add to setlist, add to
+  collection). They land as three feature PRs after this gate change, each under the W-135 ceiling.
