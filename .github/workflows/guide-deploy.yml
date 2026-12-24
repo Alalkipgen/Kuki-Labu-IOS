@@ -1,0 +1,64 @@
+# TEMPORARY, on branch tmp/guide-deploy only (deleted after use): Direct Upload of the standalone
+# iPhone & iPad install guide to the Cloudflare Pages project "kuki-labu-guide". It never touches
+# the app's project "kuki-labu". Diagnostics are written as annotations (no secrets are printed).
+name: Install guide deploy
+on:
+  push:
+    branches: [tmp/guide-deploy]
+permissions:
+  contents: read
+concurrency:
+  group: guide-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      url: https://kuki-labu-guide.pages.dev/
+    env:
+      PROJECT: kuki-labu-guide
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Stage the site (index.html + icon-512.png only)
+        run: |
+          set -euo pipefail
+          mkdir site
+          cp install-guide/index.html site/index.html
+          base64 -d install-guide/icon-512.png.b64 > site/icon-512.png
+          echo "a23e3992cc186a3561feb81eacf5ccd6  site/icon-512.png" | md5sum -c
+          echo "::notice::staged $(wc -c < site/index.html) B index.html, $(wc -c < site/icon-512.png) B icon-512.png"
+      - name: Create the Pages project if it does not exist
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -uo pipefail
+          [ "$PROJECT" = kuki-labu-guide ] || { echo "::error::wrong project"; exit 1; }
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+          code=$(curl -sS -o p.json -w '%{http_code}' -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/$PROJECT")
+          if [ "$code" = 404 ]; then
+            if ! npx --yes wrangler@4.177.0 pages project create "$PROJECT" --production-branch=main > out.txt 2>&1; then
+              echo "::error::project create failed: $(tail -c 600 out.txt | tr '\n' ' ')"; exit 1
+            fi
+            echo "::notice::created project $PROJECT"
+          elif [ "$code" = 200 ]; then
+            echo "::notice::project exists: $(jq -c '{name: .result.name, subdomain: .result.subdomain, production_branch: .result.production_branch, source: (.result.source.type // "direct_upload")}' p.json)"
+          else
+            echo "::error::project lookup HTTP $code: $(jq -c '.errors' p.json 2>/dev/null)"; exit 1
+          fi
+      - name: Deploy to the production branch (Direct Upload)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -uo pipefail
+          if ! npx --yes wrangler@4.177.0 pages deploy site --project-name="$PROJECT" --branch=main --commit-dirty=true > out.txt 2>&1; then
+            echo "::error::deploy failed: $(tail -c 800 out.txt | tr '\n' ' ')"; exit 1
+          fi
+          echo "::notice::$(grep -Eo 'https://[a-z0-9.-]+\.pages\.dev' out.txt | tail -1)"
+          sub=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/$PROJECT" | jq -r .result.subdomain)
+          echo "::notice::live=https://$sub/"

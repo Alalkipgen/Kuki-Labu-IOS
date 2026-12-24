@@ -1,0 +1,909 @@
+<!doctype html>
+<html lang="my" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#eef4ff" id="themeColor" />
+  <title>Kuki Labu — iPhone &amp; iPad ထည့်သွင်းနည်း</title>
+  <meta name="description" content="App Store မလိုဘဲ Safari ကနေ Kuki Labu ကို iPhone / iPad Home Screen ပေါ် ထည့်ပြီး Offline သုံးနည်း။ How to install the free, offline Kuki Labu hymn book on iPhone and iPad." />
+  <link rel="icon" type="image/png" href="/icon-512.png" />
+  <link rel="apple-touch-icon" href="/icon-512.png" />
+  <!-- Social previews. og:image must be an absolute URL: if this guide's Cloudflare Pages project
+       is not named "kuki-labu-guide", or it gets a custom domain, change the host below. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kuki Labu" />
+  <meta property="og:title" content="Kuki Labu — iPhone &amp; iPad ထည့်သွင်းနည်း · Install Guide" />
+  <meta property="og:description" content="App Store မလိုပါ — Safari ကနေ Home Screen ပေါ်ထည့်ပြီး 100% Offline သုံးပါ။ Free offline hymn book: add it to your Home Screen from Safari, no App Store needed." />
+  <meta property="og:image" content="https://kuki-labu-guide.pages.dev/icon-512.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta property="og:image:alt" content="Kuki Labu app icon: a glowing lyre over an open book" />
+  <meta property="og:locale" content="my_MM" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary" />
+  <script>
+    // Before first paint: the saved (or system) theme and language, so nothing flashes.
+    (function () {
+      var root = document.documentElement, theme = null, lang = null;
+      try { theme = localStorage.getItem('kl_guide_theme'); lang = localStorage.getItem('kl_guide_lang'); } catch (e) {}
+      try {
+        var asked = new URLSearchParams(location.search).get('lang');
+        if (asked === 'my' || asked === 'en') lang = asked;
+      } catch (e) {}
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      root.setAttribute('data-theme', theme);
+      root.setAttribute('lang', lang === 'en' ? 'en' : 'my');
+      var meta = document.getElementById('themeColor');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#070d1c' : '#eef4ff');
+    })();
+  </script>
+  <style>
+    :root {
+      --base: #eef4ff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #1d4ed8;
+      --accent-strong: #1e40af;
+      --on-accent: #ffffff;
+      --accent-soft: rgba(29, 78, 216, 0.1);
+      --accent-ring: rgba(29, 78, 216, 0.35);
+      --orb-1: rgba(96, 165, 250, 0.42);
+      --orb-2: rgba(168, 85, 247, 0.26);
+      --orb-3: rgba(56, 189, 248, 0.3);
+      --orb-4: rgba(129, 140, 248, 0.3);
+      --glass: rgba(255, 255, 255, 0.58);
+      --glass-strong: rgba(255, 255, 255, 0.78);
+      --glass-edge: rgba(255, 255, 255, 0.75);
+      --glass-shine: rgba(255, 255, 255, 0.95);
+      --shadow: 0 12px 32px rgba(30, 58, 138, 0.1), 0 2px 6px rgba(15, 23, 42, 0.05);
+      --hairline: rgba(15, 23, 42, 0.1);
+      --mock-bg: rgba(255, 255, 255, 0.86);
+      --mock-bar: #f1f4f9;
+      --mock-ink: #1f2937;
+      --mock-muted: #6b7280;
+      --warn-bg: rgba(254, 243, 199, 0.82);
+      --warn-edge: #f59e0b;
+      --warn-ink: #78350f;
+      --warn-icon: #d97706;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --ok-edge: rgba(22, 163, 74, 0.35);
+      --toast-bg: rgba(15, 23, 42, 0.92);
+      --toast-ink: #f8fafc;
+      color-scheme: light;
+    }
+    :root[data-theme="dark"] {
+      --base: #070d1c;
+      --ink: #f1f5f9;
+      --muted: #a5b4c8;
+      --accent: #60a5fa;
+      --accent-strong: #93c5fd;
+      --on-accent: #06122b;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --accent-ring: rgba(96, 165, 250, 0.45);
+      --orb-1: rgba(96, 165, 250, 0.22);
+      --orb-2: rgba(168, 85, 247, 0.2);
+      --orb-3: rgba(56, 189, 248, 0.14);
+      --orb-4: rgba(129, 140, 248, 0.18);
+      --glass: rgba(15, 26, 51, 0.62);
+      --glass-strong: rgba(20, 32, 62, 0.82);
+      --glass-edge: rgba(148, 163, 184, 0.2);
+      --glass-shine: rgba(255, 255, 255, 0.12);
+      --shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+      --hairline: rgba(241, 245, 249, 0.12);
+      --mock-bg: rgba(30, 41, 59, 0.9);
+      --mock-bar: #0f172a;
+      --mock-ink: #e2e8f0;
+      --mock-muted: #94a3b8;
+      --warn-bg: rgba(120, 53, 15, 0.4);
+      --warn-edge: rgba(251, 191, 36, 0.55);
+      --warn-ink: #fde68a;
+      --warn-icon: #fbbf24;
+      --ok-bg: rgba(34, 197, 94, 0.18);
+      --ok-ink: #86efac;
+      --ok-edge: rgba(74, 222, 128, 0.35);
+      --toast-bg: rgba(241, 245, 249, 0.95);
+      --toast-ink: #0f172a;
+      color-scheme: dark;
+    }
+
+    /* Myanmar script: letter-spacing breaks glyph shaping and medials, so it stays 0 everywhere. */
+    *, *::before, *::after { box-sizing: border-box; letter-spacing: 0; }
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; background-color: var(--base); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--ink);
+      background-color: var(--base);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      letter-spacing: 0;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Burmese stacks glyphs above and below the line: give it room so nothing is clipped. */
+    :root[lang="my"] body { line-height: 1.8; }
+    /* The ambient mesh: four soft orbs fixed behind the page. */
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 8% 4%, var(--orb-1) 0, rgba(96, 165, 250, 0) 46%),
+        radial-gradient(circle at 96% 18%, var(--orb-2) 0, rgba(168, 85, 247, 0) 42%),
+        radial-gradient(circle at 6% 78%, var(--orb-3) 0, rgba(56, 189, 248, 0) 44%),
+        radial-gradient(circle at 92% 96%, var(--orb-4) 0, rgba(129, 140, 248, 0) 46%),
+        var(--base);
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding:
+        max(14px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(28px, calc(env(safe-area-inset-bottom) + 20px))
+        max(16px, env(safe-area-inset-left));
+    }
+    .skip {
+      position: absolute; left: 12px; top: -60px; z-index: 30;
+      padding: 10px 16px; border-radius: 12px;
+      background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none;
+    }
+    .skip:focus { top: max(12px, env(safe-area-inset-top)); }
+    :focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+
+    .glass {
+      background: var(--glass);
+      border: 1px solid var(--glass-edge);
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 var(--glass-shine), var(--shadow);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+      .glass { background: var(--glass-strong); }
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    /* Brand flexes down to ~136px so the top bar stays on one row from 375px up; below that it wraps. */
+    .brand { display: flex; flex: 1 1 0; align-items: center; gap: 10px; min-width: 136px; }
+    .logo {
+      flex: none;
+      display: block;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: #070a1f url("data:image/png;base64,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") center / cover no-repeat;
+      box-shadow: 0 4px 12px rgba(76, 29, 149, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .brand-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+    .brand-title { font-size: 17px; font-weight: 700; }
+    .brand-sub { font-size: 12.5px; color: var(--muted); }
+    .nw { white-space: nowrap; }
+    .controls { display: flex; flex: none; align-items: center; gap: 6px; margin-left: auto; }
+    .lang {
+      display: flex;
+      padding: 2px;
+      border-radius: 999px;
+    }
+    .lang button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .lang button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+    .round {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      color: var(--ink);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .round svg { width: 21px; height: 21px; }
+    .round .sun { display: none; }
+    :root[data-theme="dark"] .round .sun { display: block; }
+    :root[data-theme="dark"] .round .moon { display: none; }
+
+    /* Hero */
+    .card { padding: 22px 20px; }
+    .hero { text-align: center; padding: 26px 20px 22px; }
+    .badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-ring);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.6;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 30px;
+      font-size: clamp(25px, 6.4vw, 36px);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    :root[lang="my"] h1 { font-size: 25px; font-size: clamp(22px, 5.6vw, 31px); line-height: 1.6; }
+    .lead { margin: 0 auto 20px; max-width: 34em; color: var(--muted); font-size: 16.5px; }
+    .cta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    .btn {
+      display: inline-flex;
+      flex: 1 1 200px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 10px 20px;
+      border-radius: 16px;
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn svg { flex: none; width: 19px; height: 19px; }
+    .btn-primary {
+      border: 0;
+      background: var(--accent);
+      color: var(--on-accent);
+      box-shadow: 0 8px 20px var(--accent-ring), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    }
+    .btn-primary:active { background: var(--accent-strong); }
+    .btn-secondary {
+      border: 1px solid var(--accent-ring);
+      background: var(--glass-strong);
+      color: var(--accent);
+    }
+    .url {
+      display: inline-block;
+      max-width: 100%;
+      margin-top: 16px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: 1px dashed var(--accent-ring);
+      background: var(--accent-soft);
+      color: var(--ink);
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+      -webkit-user-select: all;
+      user-select: all;
+    }
+
+    /* In-app browser callout */
+    .warn {
+      display: flex;
+      gap: 12px;
+      margin: 16px 0 0;
+      padding: 16px 16px 16px 14px;
+      border: 1px solid var(--warn-edge);
+      border-left-width: 5px;
+      border-radius: 18px;
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+    }
+    .warn.active { box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35); }
+    .warn-icon { flex: none; width: 24px; height: 24px; color: var(--warn-icon); margin-top: 2px; }
+    .warn p { margin: 0; }
+    .warn-title { font-weight: 700; margin-bottom: 4px !important; }
+    .warn-body { font-size: 15px; }
+    .warn-now { margin-top: 8px !important; font-size: 14.5px; font-weight: 600; }
+    .warn-now[hidden] { display: none; }
+
+    /* Steps */
+    h2 {
+      margin: 30px 4px 12px;
+      font-size: 21px;
+      font-weight: 800;
+      line-height: 1.4;
+    }
+    :root[lang="my"] h2 { font-size: 19px; line-height: 1.7; }
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .step { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 4px 14px; padding: 18px 18px 18px 16px; }
+    .num {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 17px;
+      line-height: 1;
+      box-shadow: 0 6px 14px rgba(99, 102, 241, 0.35);
+    }
+    h3 { margin: 4px 0 4px; font-size: 18px; font-weight: 700; line-height: 1.4; }
+    :root[lang="my"] h3 { font-size: 17px; line-height: 1.7; }
+    .step p { margin: 0; color: var(--muted); font-size: 15.5px; }
+    .step p strong, .warn strong, .faq-a strong { color: var(--ink); font-weight: 700; }
+    .warn strong { color: inherit; }
+    .tip { margin-top: 6px !important; font-size: 14.5px !important; }
+    code {
+      font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92em;
+      padding: 1px 6px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    /* Safari mockups (decorative; the text above each one says the same) */
+    .mock {
+      grid-column: 2;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--mock-bg);
+      border: 1px solid var(--hairline);
+      color: var(--mock-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif;
+      line-height: 1.3;
+    }
+    .mock svg { flex: none; width: 20px; height: 20px; }
+    .addr {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 12px;
+      background: var(--mock-bar);
+      font-size: 14px;
+    }
+    .aa { font-weight: 700; font-size: 15px; white-space: nowrap; }
+    .aa small { font-size: 11px; }
+    .addr .host { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; min-width: 0; font-weight: 500; }
+    .addr .host span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .addr .host svg { width: 13px; height: 13px; color: var(--mock-muted); }
+    .addr > svg { color: var(--mock-muted); width: 18px; height: 18px; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      min-height: 52px;
+      padding: 0 6px;
+      border-radius: 12px;
+      background: var(--mock-bar);
+      color: #2563eb;
+    }
+    :root[data-theme="dark"] .toolbar { color: #60a5fa; }
+    .toolbar .dim { opacity: 0.4; }
+    .hl {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent);
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 0 var(--accent-ring); }
+      50% { box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px rgba(0, 0, 0, 0); }
+    }
+    .sheet { display: flex; flex-direction: column; border-radius: 12px; overflow: hidden; background: var(--mock-bar); }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+      padding: 0 14px;
+      font-size: 15px;
+    }
+    .row + .row { border-top: 1px solid var(--hairline); }
+    .row svg { color: var(--mock-muted); }
+    .row.hl { border-radius: 10px; margin: 3px; padding: 0 11px; font-size: 15px; justify-content: space-between; }
+    .row.hl svg { color: var(--accent); }
+    .row.hl + .row, .row + .row.hl { border-top: 0; }
+    .home { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 16px; }
+    .tile { display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 12px; font-weight: 500; }
+    .tile .logo { width: 56px; height: 56px; border-radius: 14px; }
+    .ok {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-edge);
+      color: var(--ok-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Pyidaungsu", "Noto Sans Myanmar", "Myanmar Text", sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    /* FAQ */
+    .faq { padding: 6px 8px; }
+    .faq-item + .faq-item { border-top: 1px solid var(--hairline); }
+    .faq-q {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      min-height: 56px;
+      padding: 10px 10px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.5;
+      text-align: left;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .chev { flex: none; width: 20px; height: 20px; color: var(--accent); transition: transform 0.2s ease; }
+    .faq-q[aria-expanded="true"] .chev { transform: rotate(180deg); }
+    .faq-a { margin: 0; padding: 0 10px 16px; color: var(--muted); font-size: 15.5px; }
+    .faq-a[hidden] { display: none; }
+
+    footer {
+      margin-top: 28px;
+      padding: 0 8px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+      z-index: 40;
+      width: max-content;
+      max-width: calc(100% - 32px);
+      padding: 12px 18px;
+      border-radius: 16px;
+      background: var(--toast-bg);
+      color: var(--toast-ink);
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.6;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translate(-50%, 12px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast:empty { padding: 0; }
+
+    @media (min-width: 720px) {
+      .wrap { padding-top: max(28px, env(safe-area-inset-top)); }
+      .hero { padding: 36px 40px 30px; }
+      .card.step { padding: 22px 24px 22px 20px; }
+      .mock { max-width: 420px; }
+    }
+    @media (max-width: 359px) {
+      .card, .hero { padding-left: 16px; padding-right: 16px; }
+      .step { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+      .step .num { margin-bottom: 4px; }
+      .mock { grid-column: 1; }
+      .lang button { padding: 0 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hl { animation: none; }
+      .toast, .chev { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#steps" data-i18n="skip">အဆင့်များသို့ ကျော်ရန်</a>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" role="img" aria-label="Kuki Labu"></span>
+        <div class="brand-text">
+          <span class="brand-title">Kuki Labu</span>
+          <span class="brand-sub" lang="en"><span class="nw">iPhone &amp; iPad</span> <span class="nw">Web App</span></span>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="lang glass" role="group" aria-label="ဘာသာစကား / Language">
+          <button type="button" id="langMy" lang="my" aria-pressed="true">မြန်မာ</button>
+          <button type="button" id="langEn" lang="en" aria-pressed="false">English</button>
+        </div>
+        <button type="button" class="round glass" id="themeBtn" aria-pressed="false" aria-label="အမှောင်ပုံစံသို့ ပြောင်းရန်">
+          <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7z"/></svg>
+          <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="glass hero" aria-labelledby="title">
+        <span class="badge" data-i18n="badge">iOS 15.4+ • 100% Offline • အခမဲ့</span>
+        <h1 id="title" data-i18n="heroTitle">iPhone ပေါ်မှာ Kuki Labu ထည့်သွင်းနည်း</h1>
+        <p class="lead" data-i18n="heroLead">App Store မလိုပါဘူး။ Safari ကနေ Home Screen ပေါ် ထည့်လိုက်ရုံနဲ့ သီချင်းစာအုပ်တွေကို အင်တာနက်မလိုဘဲ (100% Offline) အချိန်မရွေး ဖွင့်သုံးနိုင်ပါတယ်။</p>
+        <div class="cta">
+          <a class="btn btn-primary" href="https://kuki-labu.pages.dev" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4.5A1.5 1.5 0 0 1 16.5 20h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></svg>
+            <span data-i18n="openBtn">Kuki Labu ဖွင့်ရန်</span>
+          </a>
+          <button type="button" class="btn btn-secondary" id="copyBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg>
+            <span data-i18n="copyBtn">Link ကူးယူရန်</span>
+          </button>
+        </div>
+        <code class="url" id="appUrl" lang="en">https://kuki-labu.pages.dev</code>
+      </section>
+
+      <aside class="warn" id="inAppWarn" aria-labelledby="warnTitle">
+        <svg class="warn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9L2.4 17.6A2 2 0 0 0 4.1 20.6h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17.3h.01"/></svg>
+        <div>
+          <p class="warn-title" id="warnTitle" data-i18n="warnTitle">Facebook / Messenger / Telegram / Viber ထဲကနေ ဖွင့်ထားရင် Safari နဲ့ အရင်ဖွင့်ပါ</p>
+          <p class="warn-body" data-i18n="warnBody">ဒီ app တွေထဲက browser မှာ <strong>Add to Home Screen</strong> မပါပါဘူး။ ညာဘက်အောက်ထောင့်က Safari (Compass) ပုံ သို့မဟုတ် <strong>•••</strong> → <strong>Open in Safari</strong> ကို အရင်နှိပ်ပါ။</p>
+          <p class="warn-now" id="warnNow" hidden></p>
+        </div>
+      </aside>
+
+      <h2 id="steps" tabindex="-1" data-i18n="stepsHeading">ထည့်သွင်းပုံ အဆင့် (၄) ဆင့်</h2>
+      <ol class="steps">
+        <li class="glass step">
+          <span class="num" aria-hidden="true" data-i18n="n1">၁</span>
+          <div>
+            <h3 data-i18n="s1Title">Safari မှာ kuki-labu.pages.dev ကို ဖွင့်ပါ</h3>
+            <p data-i18n="s1Body"><strong>Safari</strong> ကိုဖွင့်ပြီး <code>kuki-labu.pages.dev</code> ကို ရိုက်ထည့်ပါ (သို့မဟုတ် အပေါ်က Link ကို ကူးပြီး Paste ချပါ)။ ကျန်တဲ့အဆင့်တွေကို ဒီလမ်းညွှန်စာမျက်နှာမှာ မဟုတ်ဘဲ Kuki Labu app စာမျက်နှာပေါ်မှာ လုပ်ပါ။</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="addr">
+              <span class="aa"><small>A</small>A</span>
+              <span class="host">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
+                <span>kuki-labu.pages.dev</span>
+              </span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg>
+            </div>
+          </div>
+        </li>
+
+        <li class="glass step">
+          <span class="num" aria-hidden="true" data-i18n="n2">၂</span>
+          <div>
+            <h3 data-i18n="s2Title">အောက်ခြေက Share ခလုတ်ကို နှိပ်ပါ</h3>
+            <p data-i18n="s2Body">Safari အောက်ခြေအလယ်က လေးထောင့်ကွက်ထဲက မြားအပေါ်ထောင်နေတဲ့ <strong>Share</strong> ပုံကို နှိပ်ပါ။ iPad မှာတော့ ညာဘက်အပေါ်မှာ ရှိပါတယ်။ Share ကို မမြင်ရရင် <strong>•••</strong> ကို အရင်နှိပ်ပါ။</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="toolbar">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              <svg class="dim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+              <span class="hl">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 9.5H7A2 2 0 0 0 5 11.5v8A2 2 0 0 0 7 21.5h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1.5"/><path d="M12 14.5V2.5"/><path d="M8.5 6L12 2.5 15.5 6"/></svg>
+                <span>Share</span>
+              </span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12.5" height="12.5" rx="2.5"/><path d="M16 8V6A2.5 2.5 0 0 0 13.5 3.5H6A2.5 2.5 0 0 0 3.5 6v7.5A2.5 2.5 0 0 0 6 16h2"/></svg>
+            </div>
+          </div>
+        </li>
+
+        <li class="glass step">
+          <span class="num" aria-hidden="true" data-i18n="n3">၃</span>
+          <div>
+            <h3 data-i18n="s3Title">Add to Home Screen ကို နှိပ်ပါ</h3>
+            <p data-i18n="s3Body">ပေါ်လာတဲ့ Share menu ကို အောက်ကို ဆွဲချပြီး <strong>Add to Home Screen</strong> ကို နှိပ်ပါ။ <strong>Open as Web App</strong> ပေါ်လာရင် ဖွင့်ထားပါ။</p>
+            <p class="tip" data-i18n="s3Tip">မတွေ့ရင် menu အောက်ဆုံးက <strong>Edit Actions</strong> ကနေ ထည့်နိုင်ပါတယ်။</p>
+          </div>
+          <div class="mock" aria-hidden="true">
+            <div class="sheet">
+              <div class="row"><span>Copy</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></svg></div>
+              <div class="row"><span>Add to Reading List</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="14" r="3.5"/><circle cx="17.5" cy="14" r="3.5"/><path d="M10 14h4"/></svg></div>
+              <div class="row hl"><span>Add to Home Screen</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg></div>
+            </div>
+          </div>
+        </li>
+
+        <li class="glass step">
+          <span class="num" aria-hidden="true" data-i18n="n4">၄</span>
+          <div>
+            <h3 data-i18n="s4Title">Add ကိုနှိပ်ပြီး Home Screen ကနေ ဖွင့်ပါ</h3>
+            <p data-i18n="s4Body">ညာဘက်အပေါ်ထောင့်က <strong>Add</strong> ကို နှိပ်ပါ။ ပြီးရင် Home Screen ပေါ်က Kuki Labu icon ကို အင်တာနက်ရှိတုန်း တစ်ကြိမ်ဖွင့်ပြီး သီချင်းတွေ ဒေါင်းလုဒ်ပြီးတဲ့အထိ စောင့်ပါ။ အဲဒီနောက် အင်တာနက်မလိုဘဲ အမြဲသုံးနိုင်ပါပြီ။</p>
+          </div>
+          <div class="mock">
+            <div class="home">
+              <span class="tile" aria-hidden="true"><span class="logo"></span><span>Kuki Labu</span></span>
+              <span class="ok" data-i18n="offlineReady">✓ Offline အသင့်သုံးနိုင်ပြီ</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+
+      <h2 id="faqTitle" data-i18n="faqHeading">အမေးများသော မေးခွန်းများ</h2>
+      <section class="glass faq" aria-labelledby="faqTitle">
+        <div class="faq-item">
+          <h3 style="margin:0;font-size:inherit;line-height:inherit"><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq1" id="faqq1"><span data-i18n="q1">အင်တာနက်မရှိဘဲ (Offline) သုံးလို့ရလား?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <p class="faq-a" id="faq1" role="region" aria-labelledby="faqq1" hidden data-i18n="a1">ရပါတယ်။ Home Screen ကနေ ပထမဆုံးအကြိမ် ဖွင့်တဲ့အခါ သီချင်းစာအုပ်တွေကို ဖုန်းထဲမှာ သိမ်းထားပေးပါတယ်။ အဲဒီနောက် Airplane Mode မှာဖြစ်ဖြစ်၊ ဘုရားကျောင်းထဲ လိုင်းမမိရင်ဖြစ်ဖြစ် အပြည့်အဝ သုံးနိုင်ပါတယ်။ Safari tab နဲ့ Home Screen app က သိမ်းဆည်းမှု သီးခြားစီ ဖြစ်လို့ Home Screen icon ကနေပဲ ဖွင့်သုံးပါ။</p>
+        </div>
+        <div class="faq-item">
+          <h3 style="margin:0;font-size:inherit;line-height:inherit"><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq2" id="faqq2"><span data-i18n="q2">iPhone မှာ Chrome မဟုတ်ဘဲ ဘာလို့ Safari သုံးရတာလဲ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <p class="faq-a" id="faq2" role="region" aria-labelledby="faqq2" hidden data-i18n="a2">iOS 15.4 ကနေ 16.3 အထိ Web App ကို Home Screen ပေါ် ထည့်လို့ရတာ Safari တစ်ခုတည်းပါ။ iOS 16.4 နောက်ပိုင်းမှာ Chrome ဒါမှမဟုတ် Edge မှာလည်း ပါလာနိုင်ပေမယ့် menu နေရာတွေ မတူကြပါဘူး။ Safari က iOS version တိုင်းမှာ အလုပ်လုပ်လို့ အစိတ်ချရဆုံးပါ။</p>
+        </div>
+        <div class="faq-item">
+          <h3 style="margin:0;font-size:inherit;line-height:inherit"><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq3" id="faqq3"><span data-i18n="q3">Android နဲ့ iPhone ကြား Favourites နဲ့ Setlists တွေ ပြောင်းလို့ရလား?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <p class="faq-a" id="faq3" role="region" aria-labelledby="faqq3" hidden data-i18n="a3">ရပါတယ်။ Android က Kuki Labu ရဲ့ <strong>Settings → Save a backup</strong> ကနေ backup (.json) ဖိုင်ထုတ်ပြီး Telegram, Viber ဒါမှမဟုတ် Email နဲ့ iPhone ဆီပို့ကာ Files ထဲမှာ သိမ်းပါ။ ပြီးရင် iPhone က Kuki Labu ရဲ့ <strong>Settings → Restore a backup</strong> ကနေ အဲဒီဖိုင်ကို ရွေးပါ။ ဖုန်းထဲမှာ မရှိသေးတာတွေကိုပဲ ထပ်ထည့်ပေးပြီး ဘာမှ မဖျက်ပါဘူး။ iPhone ကနေ Android ကိုလည်း ဒီအတိုင်း ပြောင်းနိုင်ပါတယ်။</p>
+        </div>
+        <div class="faq-item">
+          <h3 style="margin:0;font-size:inherit;line-height:inherit"><button type="button" class="faq-q" aria-expanded="false" aria-controls="faq4" id="faqq4"><span data-i18n="q4">App နဲ့ သီချင်းအသစ်တွေ ဘယ်လို Update ဖြစ်မလဲ?</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+          <p class="faq-a" id="faq4" role="region" aria-labelledby="faqq4" hidden data-i18n="a4">App Store မလိုပါဘူး။ အင်တာနက်ရှိချိန် Kuki Labu ကိုဖွင့်ရင် version အသစ်ကို နောက်ကွယ်မှာ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ပါတယ်။ <strong>Update ready</strong> ပေါ်လာရင် <strong>Reload</strong> ကို နှိပ်ရုံပါပဲ။ သီချင်းစာအုပ် update တွေကိုတော့ <strong>Settings → Hymn updates</strong> ကို နှိပ်မှသာ စစ်ပါတယ်။ Favourites, Setlists နဲ့ Settings တွေ မပျောက်ပါဘူး။</p>
+        </div>
+      </section>
+    </main>
+
+    <footer data-i18n="footer">Kuki Labu PWA • iPhone &amp; iPad အတွက် အခမဲ့ Offline သီချင်းစာအုပ်</footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+      var APP_URL = 'https://kuki-labu.pages.dev';
+      var root = document.documentElement;
+      var I18N = {
+        my: {
+          title: 'Kuki Labu — iPhone & iPad ထည့်သွင်းနည်း',
+          skip: 'အဆင့်များသို့ ကျော်ရန်',
+          toDark: 'အမှောင်ပုံစံသို့ ပြောင်းရန်',
+          toLight: 'အလင်းပုံစံသို့ ပြောင်းရန်',
+          badge: 'iOS 15.4+ • 100% Offline • အခမဲ့',
+          heroTitle: 'iPhone ပေါ်မှာ Kuki Labu ထည့်သွင်းနည်း',
+          heroLead: 'App Store မလိုပါဘူး။ Safari ကနေ Home Screen ပေါ် ထည့်လိုက်ရုံနဲ့ သီချင်းစာအုပ်တွေကို အင်တာနက်မလိုဘဲ (100% Offline) အချိန်မရွေး ဖွင့်သုံးနိုင်ပါတယ်။',
+          openBtn: 'Kuki Labu ဖွင့်ရန်',
+          copyBtn: 'Link ကူးယူရန်',
+          copied: 'Link ကူးယူပြီးပါပြီ — Safari မှာ Paste ချဖွင့်ပါ',
+          copyFailed: 'ကူးယူလို့ မရပါ — အောက်က Link ကို ဖိထားပြီး Copy လုပ်ပါ',
+          warnTitle: 'Facebook / Messenger / Telegram / Viber ထဲကနေ ဖွင့်ထားရင် Safari နဲ့ အရင်ဖွင့်ပါ',
+          warnBody: 'ဒီ app တွေထဲက browser မှာ <strong>Add to Home Screen</strong> မပါပါဘူး။ ညာဘက်အောက်ထောင့်က Safari (Compass) ပုံ သို့မဟုတ် <strong>•••</strong> → <strong>Open in Safari</strong> ကို အရင်နှိပ်ပါ။',
+          warnInApp: 'ယခု app တစ်ခုထဲက browser နဲ့ ဖွင့်ထားပုံရပါတယ် — Safari နဲ့ အရင်ဖွင့်ပါ။',
+          warnOther: 'Safari မဟုတ်တဲ့ browser နဲ့ ဖွင့်ထားပုံရပါတယ် — Safari နဲ့ ဖွင့်တာ အစိတ်ချရဆုံးပါ။',
+          stepsHeading: 'ထည့်သွင်းပုံ အဆင့် (၄) ဆင့်',
+          n1: '၁', n2: '၂', n3: '၃', n4: '၄',
+          s1Title: 'Safari မှာ kuki-labu.pages.dev ကို ဖွင့်ပါ',
+          s1Body: '<strong>Safari</strong> ကိုဖွင့်ပြီး <code>kuki-labu.pages.dev</code> ကို ရိုက်ထည့်ပါ (သို့မဟုတ် အပေါ်က Link ကို ကူးပြီး Paste ချပါ)။ ကျန်တဲ့အဆင့်တွေကို ဒီလမ်းညွှန်စာမျက်နှာမှာ မဟုတ်ဘဲ Kuki Labu app စာမျက်နှာပေါ်မှာ လုပ်ပါ။',
+          s2Title: 'အောက်ခြေက Share ခလုတ်ကို နှိပ်ပါ',
+          s2Body: 'Safari အောက်ခြေအလယ်က လေးထောင့်ကွက်ထဲက မြားအပေါ်ထောင်နေတဲ့ <strong>Share</strong> ပုံကို နှိပ်ပါ။ iPad မှာတော့ ညာဘက်အပေါ်မှာ ရှိပါတယ်။ Share ကို မမြင်ရရင် <strong>•••</strong> ကို အရင်နှိပ်ပါ။',
+          s3Title: 'Add to Home Screen ကို နှိပ်ပါ',
+          s3Body: 'ပေါ်လာတဲ့ Share menu ကို အောက်ကို ဆွဲချပြီး <strong>Add to Home Screen</strong> ကို နှိပ်ပါ။ <strong>Open as Web App</strong> ပေါ်လာရင် ဖွင့်ထားပါ။',
+          s3Tip: 'မတွေ့ရင် menu အောက်ဆုံးက <strong>Edit Actions</strong> ကနေ ထည့်နိုင်ပါတယ်။',
+          s4Title: 'Add ကိုနှိပ်ပြီး Home Screen ကနေ ဖွင့်ပါ',
+          s4Body: 'ညာဘက်အပေါ်ထောင့်က <strong>Add</strong> ကို နှိပ်ပါ။ ပြီးရင် Home Screen ပေါ်က Kuki Labu icon ကို အင်တာနက်ရှိတုန်း တစ်ကြိမ်ဖွင့်ပြီး သီချင်းတွေ ဒေါင်းလုဒ်ပြီးတဲ့အထိ စောင့်ပါ။ အဲဒီနောက် အင်တာနက်မလိုဘဲ အမြဲသုံးနိုင်ပါပြီ။',
+          offlineReady: '✓ Offline အသင့်သုံးနိုင်ပြီ',
+          faqHeading: 'အမေးများသော မေးခွန်းများ',
+          q1: 'အင်တာနက်မရှိဘဲ (Offline) သုံးလို့ရလား?',
+          a1: 'ရပါတယ်။ Home Screen ကနေ ပထမဆုံးအကြိမ် ဖွင့်တဲ့အခါ သီချင်းစာအုပ်တွေကို ဖုန်းထဲမှာ သိမ်းထားပေးပါတယ်။ အဲဒီနောက် Airplane Mode မှာဖြစ်ဖြစ်၊ ဘုရားကျောင်းထဲ လိုင်းမမိရင်ဖြစ်ဖြစ် အပြည့်အဝ သုံးနိုင်ပါတယ်။ Safari tab နဲ့ Home Screen app က သိမ်းဆည်းမှု သီးခြားစီ ဖြစ်လို့ Home Screen icon ကနေပဲ ဖွင့်သုံးပါ။',
+          q2: 'iPhone မှာ Chrome မဟုတ်ဘဲ ဘာလို့ Safari သုံးရတာလဲ?',
+          a2: 'iOS 15.4 ကနေ 16.3 အထိ Web App ကို Home Screen ပေါ် ထည့်လို့ရတာ Safari တစ်ခုတည်းပါ။ iOS 16.4 နောက်ပိုင်းမှာ Chrome ဒါမှမဟုတ် Edge မှာလည်း ပါလာနိုင်ပေမယ့် menu နေရာတွေ မတူကြပါဘူး။ Safari က iOS version တိုင်းမှာ အလုပ်လုပ်လို့ အစိတ်ချရဆုံးပါ။',
+          q3: 'Android နဲ့ iPhone ကြား Favourites နဲ့ Setlists တွေ ပြောင်းလို့ရလား?',
+          a3: 'ရပါတယ်။ Android က Kuki Labu ရဲ့ <strong>Settings → Save a backup</strong> ကနေ backup (.json) ဖိုင်ထုတ်ပြီး Telegram, Viber ဒါမှမဟုတ် Email နဲ့ iPhone ဆီပို့ကာ Files ထဲမှာ သိမ်းပါ။ ပြီးရင် iPhone က Kuki Labu ရဲ့ <strong>Settings → Restore a backup</strong> ကနေ အဲဒီဖိုင်ကို ရွေးပါ။ ဖုန်းထဲမှာ မရှိသေးတာတွေကိုပဲ ထပ်ထည့်ပေးပြီး ဘာမှ မဖျက်ပါဘူး။ iPhone ကနေ Android ကိုလည်း ဒီအတိုင်း ပြောင်းနိုင်ပါတယ်။',
+          q4: 'App နဲ့ သီချင်းအသစ်တွေ ဘယ်လို Update ဖြစ်မလဲ?',
+          a4: 'App Store မလိုပါဘူး။ အင်တာနက်ရှိချိန် Kuki Labu ကိုဖွင့်ရင် version အသစ်ကို နောက်ကွယ်မှာ အလိုအလျောက် ဒေါင်းလုဒ်လုပ်ပါတယ်။ <strong>Update ready</strong> ပေါ်လာရင် <strong>Reload</strong> ကို နှိပ်ရုံပါပဲ။ သီချင်းစာအုပ် update တွေကိုတော့ <strong>Settings → Hymn updates</strong> ကို နှိပ်မှသာ စစ်ပါတယ်။ Favourites, Setlists နဲ့ Settings တွေ မပျောက်ပါဘူး။',
+          footer: 'Kuki Labu PWA • iPhone &amp; iPad အတွက် အခမဲ့ Offline သီချင်းစာအုပ်'
+        },
+        en: {
+          title: 'Kuki Labu — iPhone & iPad Install Guide',
+          skip: 'Skip to the steps',
+          toDark: 'Switch to dark mode',
+          toLight: 'Switch to light mode',
+          badge: 'iOS 15.4+ • 100% Offline • Free',
+          heroTitle: 'How to Install Kuki Labu on iPhone',
+          heroLead: 'No App Store needed. Add Kuki Labu to your Home Screen from Safari and your hymn books open anytime — 100% offline, no internet required.',
+          openBtn: 'Open Kuki Labu',
+          copyBtn: 'Copy App Link',
+          copied: 'Link copied — paste it into Safari',
+          copyFailed: 'Couldn’t copy — press and hold the link below to copy it',
+          warnTitle: 'In Facebook, Messenger, Telegram or Viber? Open Safari first',
+          warnBody: 'Their built-in browsers hide <strong>Add to Home Screen</strong>. Tap the Safari (compass) icon at the bottom right, or <strong>•••</strong> → <strong>Open in Safari</strong>, before you start.',
+          warnInApp: 'It looks like you’re in an in-app browser right now — open this in Safari first.',
+          warnOther: 'It looks like you’re not using Safari — Safari is the most reliable way to install.',
+          stepsHeading: 'Install in 4 steps',
+          n1: '1', n2: '2', n3: '3', n4: '4',
+          s1Title: 'Open kuki-labu.pages.dev in Safari',
+          s1Body: 'Open <strong>Safari</strong> and go to <code>kuki-labu.pages.dev</code> (or copy the link above and paste it in). Do the next steps on the Kuki Labu app page — not on this guide.',
+          s2Title: 'Tap the Share button',
+          s2Body: 'Tap <strong>Share</strong> — the square with an arrow pointing up — in the middle of Safari’s bottom bar. On iPad it’s at the top right. Don’t see it? Tap <strong>•••</strong> first.',
+          s3Title: 'Tap Add to Home Screen',
+          s3Body: 'Scroll down the Share menu and tap <strong>Add to Home Screen</strong>. If you see <strong>Open as Web App</strong>, leave it on.',
+          s3Tip: 'Not there? Tap <strong>Edit Actions</strong> at the bottom of the menu to add it.',
+          s4Title: 'Tap Add, then open it from your Home Screen',
+          s4Body: 'Tap <strong>Add</strong> at the top right. Then open Kuki Labu from your Home Screen once while you’re online, and wait for the hymns to finish downloading. After that it works offline for good.',
+          offlineReady: '✓ Ready for Offline Use',
+          faqHeading: 'Frequently asked questions',
+          q1: 'Does it work without internet?',
+          a1: 'Yes. The first time you open it from your Home Screen, the hymn books are saved on your iPhone. After that it works fully in Airplane Mode or in a church with no signal. Safari tabs and the Home Screen app keep separate storage, so always open it from the Home Screen icon.',
+          q2: 'Why Safari instead of Chrome on iPhone?',
+          a2: 'On iOS 15.4 to 16.3, only Safari can add a web app to the Home Screen. From iOS 16.4, Chrome or Edge may offer it too, but their menus differ. Safari works on every supported iOS version, so it’s the most reliable choice.',
+          q3: 'Can I move Favourites & Setlists between Android and iPhone?',
+          a3: 'Yes. In Kuki Labu on Android, tap <strong>Settings → Save a backup</strong> to make a backup (.json) file, send it to your iPhone by Telegram, Viber or email, and save it to Files. Then in Kuki Labu on iPhone, tap <strong>Settings → Restore a backup</strong> and pick the file. Anything missing is added and nothing is removed. It works the same way from iPhone to Android.',
+          q4: 'How do app and hymn updates work?',
+          a4: 'No App Store needed. When you open Kuki Labu online, a new version downloads quietly in the background — tap <strong>Reload</strong> when <strong>Update ready</strong> appears. Hymn book updates are checked only when you tap <strong>Settings → Hymn updates</strong>. Your Favourites, Setlists and settings stay as they are.',
+          footer: 'Kuki Labu PWA • Free Offline Hymn Book for iPhone &amp; iPad'
+        }
+      };
+
+      function load(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+      function save(key, value) { try { localStorage.setItem(key, value); } catch (e) {} }
+      function $(id) { return document.getElementById(id); }
+
+      var themeBtn = $('themeBtn'), langMy = $('langMy'), langEn = $('langEn');
+      var lang = root.getAttribute('lang') === 'en' ? 'en' : 'my';
+
+      // Where this page is open: in-app browsers hide Add to Home Screen.
+      var ua = navigator.userAgent || '';
+      var where = /FBAN|FBAV|FB_IAB|FBIOS|Messenger|Instagram|Line\/|MicroMessenger|Viber|Telegram/i.test(ua) ? 'warnInApp'
+        : (/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA\//.test(ua) ? 'warnOther' : null);
+
+      function themeLabel() {
+        var dark = root.getAttribute('data-theme') === 'dark';
+        themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+        themeBtn.setAttribute('aria-label', I18N[lang][dark ? 'toLight' : 'toDark']);
+      }
+
+      function setLang(next, remember) {
+        lang = next === 'en' ? 'en' : 'my';
+        var t = I18N[lang];
+        root.setAttribute('lang', lang);
+        var nodes = document.querySelectorAll('[data-i18n]');
+        for (var i = 0; i < nodes.length; i++) {
+          var value = t[nodes[i].getAttribute('data-i18n')];
+          if (typeof value === 'string') nodes[i].innerHTML = value;
+        }
+        document.title = t.title;
+        langMy.setAttribute('aria-pressed', lang === 'my' ? 'true' : 'false');
+        langEn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+        var now = $('warnNow');
+        if (where) { now.textContent = t[where]; now.hidden = false; } else { now.hidden = true; }
+        themeLabel();
+        if (remember) save('kl_guide_lang', lang);
+      }
+
+      function setTheme(theme, remember) {
+        root.setAttribute('data-theme', theme);
+        var meta = $('themeColor');
+        if (meta) meta.setAttribute('content', theme === 'dark' ? '#070d1c' : '#eef4ff');
+        themeLabel();
+        if (remember) save('kl_guide_theme', theme);
+      }
+
+      langMy.addEventListener('click', function () { setLang('my', true); });
+      langEn.addEventListener('click', function () { setLang('en', true); });
+      themeBtn.addEventListener('click', function () {
+        setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+      });
+
+      // With no saved choice, follow the system's light or dark setting as it changes.
+      if (window.matchMedia) {
+        var query = window.matchMedia('(prefers-color-scheme: dark)');
+        var follow = function (event) {
+          var saved = load('kl_guide_theme');
+          if (saved !== 'light' && saved !== 'dark') setTheme(event.matches ? 'dark' : 'light', false);
+        };
+        if (query.addEventListener) query.addEventListener('change', follow);
+        else if (query.addListener) query.addListener(follow);
+      }
+
+      // Toast: one polite status message at a time.
+      var toast = $('toast'), toastTimer = 0;
+      function say(message) {
+        clearTimeout(toastTimer);
+        toast.classList.remove('show');
+        toast.textContent = '';
+        setTimeout(function () {
+          toast.textContent = message;
+          toast.classList.add('show');
+          toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 3200);
+        }, 60);
+      }
+
+      function legacyCopy(text) {
+        var area = document.createElement('textarea');
+        area.value = text;
+        area.setAttribute('readonly', '');
+        area.setAttribute('aria-hidden', 'true');
+        area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;';
+        document.body.appendChild(area);
+        var ok = false;
+        try {
+          area.focus();
+          area.select();
+          area.setSelectionRange(0, text.length);
+          ok = document.execCommand('copy');
+        } catch (e) { ok = false; }
+        document.body.removeChild(area);
+        return ok;
+      }
+      function copy(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+        }
+        return Promise.resolve(legacyCopy(text));
+      }
+      function selectUrl() {
+        try {
+          var range = document.createRange();
+          range.selectNodeContents($('appUrl'));
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+        } catch (e) {}
+      }
+      $('copyBtn').addEventListener('click', function () {
+        copy(APP_URL).then(function (ok) {
+          if (ok) { say(I18N[lang].copied); } else { selectUrl(); say(I18N[lang].copyFailed); }
+        });
+      });
+
+      // FAQ: each question opens and closes its own answer.
+      var questions = document.querySelectorAll('.faq-q');
+      for (var q = 0; q < questions.length; q++) {
+        questions[q].addEventListener('click', function () {
+          var open = this.getAttribute('aria-expanded') === 'true';
+          this.setAttribute('aria-expanded', open ? 'false' : 'true');
+          $(this.getAttribute('aria-controls')).hidden = open;
+        });
+      }
+
+      if (where) $('inAppWarn').classList.add('active');
+      setLang(lang, false);
+    })();
+  </script>
+</body>
+</html>
