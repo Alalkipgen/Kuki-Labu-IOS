@@ -39,22 +39,28 @@
     if (!ready || !sections[chosen]) return;
     const input = { number, title, subtitle: subtitle(bookTitle, label(chosen)), solfa, lines: sections[chosen]!.lines, style, aspect,
       badge: (times: number) => formatString('reader_repeat_badge', times), wordmark: strings.app_name };
+    const size = ASPECTS[aspect];
     let live = true, url = '';
     image = null; failed = false;
-    const canvas = document.createElement('canvas');
-    canvas.width = ASPECTS[aspect].width; canvas.height = ASPECTS[aspect].height;
-    try {
-      drawCard(canvas.getContext('2d')!, input, () => document.createElement('canvas'));
-      canvas.toBlob((blob) => {
-        // Free the large backing store at once; iOS keeps canvas memory until it is shrunk.
-        canvas.width = 0; canvas.height = 0;
-        if (!live) return;
-        if (!blob) { failed = true; return; }
-        const file = new File([blob], `kuki_labu_card.png`, { type: 'image/png' });
-        url = URL.createObjectURL(file);
-        image = { url, file };
-      }, 'image/png');
-    } catch { canvas.width = 0; canvas.height = 0; failed = true; }
+    const draw = (): void => {
+      if (!live) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = size.width; canvas.height = size.height;
+      try {
+        drawCard(canvas.getContext('2d')!, input, () => document.createElement('canvas'));
+        canvas.toBlob((blob) => {
+          // Free the large backing store at once; iOS keeps canvas memory until it is shrunk.
+          canvas.width = 0; canvas.height = 0;
+          if (!live) return;
+          if (!blob) { failed = true; return; }
+          const file = new File([blob], `kuki_labu_card.png`, { type: 'image/png' });
+          url = URL.createObjectURL(file);
+          image = { url, file };
+        }, 'image/png');
+      } catch { canvas.width = 0; canvas.height = 0; failed = true; }
+    };
+    // Canvas text takes only fonts that are already loaded: wait for Inter's bold.
+    void document.fonts.load('bold 16px Inter').then(draw, draw);
     return () => { live = false; if (url) URL.revokeObjectURL(url); };
   });
 

@@ -18,11 +18,20 @@
   import { STUDIO_PATH } from '../../state/routes.ts';
   import { styleName } from '../../models/uiStyles.ts';
   import { styleLabel } from '../components/styleLabels.ts';
+  import { FONT_PRESETS, type FontPreset } from '../../models/fonts.ts';
+  import { fonts } from '../../state/font.svelte.ts';
 
   let { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
     readVisibility: () => Promise<ReaderVisibility>; saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
   let about = $state(false);
+  let showFonts = $state(false);
+  const fontLabel = (preset: FontPreset) => strings[`web_font_${preset.toLowerCase() as Lowercase<FontPreset>}`];
+  const fontSheetTitle = () => strings.settings_font;
+  const fontStatus = () => fonts.pending ? formatString('web_font_downloading', fonts.done) : fonts.failed ? strings.web_font_failed : '';
+  async function chooseFont(preset: FontPreset): Promise<void> {
+    if (await fonts.pick(preset)) showFonts = false;
+  }
   let showHymnUpdates = $state(false);
   let prepared = $state<string | null>(null), incoming = $state.raw<BackupContents | null>(null);
   let backupBusy = $state(false), backupMessage = $state(''), backupError = $state(false);
@@ -126,6 +135,7 @@
   <section>
     <h2>{strings.settings_group_appearance}</h2>
     <button type="button" class="row" onclick={() => router.open(STUDIO_PATH)}><span>{strings.settings_theme}</span><span>{styleLabel(styleName(look.style))}</span></button>
+    <button type="button" class="row" onclick={() => { showFonts = true; }}><span>{strings.settings_font}</span><span>{fontLabel(fonts.preset)}</span></button>
   </section>
   <section>
     <h2>{strings.settings_text_spacing}</h2>
@@ -203,6 +213,17 @@
   <section><button type="button" onclick={() => { about = true; }}>{strings.settings_about}</button></section>
 </div>
 
+{#if showFonts}
+  <Sheet title={fontSheetTitle()} closeLabel={strings.settings_close} onclose={() => { showFonts = false; }}>
+    {#if fontStatus()}<p role={fonts.failed ? 'alert' : 'status'}>{fontStatus()}</p>{/if}
+    <fieldset class="fonts" aria-label={fontSheetTitle()}>
+      {#each FONT_PRESETS as preset (preset)}
+        <label class="switch"><span>{fontLabel(preset)}</span><input type="radio" name="font" value={preset}
+          checked={(fonts.pending ?? fonts.preset) === preset} onchange={() => chooseFont(preset)} /></label>
+      {/each}
+    </fieldset>
+  </Sheet>
+{/if}
 {#if about}<About onclose={() => { about = false; }} />{/if}
 {#if showHymnUpdates}
   <HymnUpdates adapter={hymnUpdates} {storageEstimate} onclose={() => { showHymnUpdates = false; }} />

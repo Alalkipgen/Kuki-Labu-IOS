@@ -257,8 +257,8 @@ fixtures. The corresponding real-iPhone round trip remains a Phase 6 pre-launch 
 7. UI style studio.
 8. `style-customizer` screens (23 option sets). **Moved to v1.1** (W-125); the settings
    already exist from Phase 1.
-9. Fonts on demand (`tools/build-fonts.py`, font cache).
-10. Icon packs.
+9. Fonts on demand (`tools/build-fonts.mjs`, font cache; W-128).
+10. Icon packs. **Moved to v1.1** (W-129), with the style customizer that holds their picker.
 
 Drive sync is out of scope for v1 (W-17); no Phase 5 sync spike is required.
 

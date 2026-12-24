@@ -1,6 +1,7 @@
 // Composition root (docs/ARCHITECTURE.md §5): the one module that joins data/ and platform/ to
 // the screens. The boot outcome is also reported as data attributes on <html> (no UI text).
 import 'virtual:kl-themes.css';
+import 'virtual:kl-fonts.css';
 import './theme/base.css';
 import { mount } from 'svelte';
 import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
@@ -13,13 +14,16 @@ import { readSetlists, createSetlist, renameSetlist, deleteSetlist, addSetlistEn
 import { readHistory, recordHistory, clearHistory, restoreHistory, removeHistory } from './data/history.ts';
 import { addFavourite, addToCollection, createCollection, deleteCollection, readSaved, removeFavourite, removeFromCollection, renameCollection, undoSaved } from './data/favourites.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
-import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readCardChoice, writeCardChoice, readShowChords, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
+import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readCardChoice, writeCardChoice, readFontPreset, writeFontPreset, readShowChords, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
 import { pickStyle, readLook, undoPick } from './data/lookSettings.ts';
 import type { PickUndo, StyleName } from './models/uiStyles.ts';
 import { look } from './state/look.svelte.ts';
 import { applyLook } from './platform/look.ts';
+import { readFontFile } from './data/fontFiles.ts';
+import { createFontLoader, useFont } from './platform/fonts.ts';
+import { fonts } from './state/font.svelte.ts';
 import { createHymnUpdateFlow } from './data/hymnUpdateFlow.ts';
 import { storageEstimate } from './platform/storageEstimate.ts';
 import type { EntryKey } from './models/hymn.ts';
@@ -74,7 +78,10 @@ const readCard = async () => {
   catch { return { style: null, aspect: null }; }
 };
 const saveCard = async (style: string, aspect: string) => writeCardChoice(await userDb(), style, aspect);
+// The reader waits up to 300 ms for the chosen font, so its lines do not move under the eye.
+const fontsSettled = () => Promise.race([fonts.ready, new Promise<void>((resolve) => setTimeout(resolve, 300))]);
 const readTypography = async () => {
+  await fontsSettled();
   try { return await readReaderTypography(await userDb()); }
   catch { return readerTypography(null, null, null); }
 };
@@ -124,6 +131,7 @@ const applyBackup = async (contents: BackupContents) => {
   await Promise.all([saved.refresh(), historyState.refresh(), setlists.refresh()]);
   recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items));
   await drawStoredLook().catch(() => {});
+  void fonts.restore();
   return result;
 };
 // Production trust is intentionally not configured until owner approval of the separate release stage.
@@ -183,6 +191,8 @@ router.start();
 mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
 void boot();
 void drawStoredLook().catch(() => {});
+void userDb().then((db) => fonts.connect({ read: () => readFontPreset(db), save: (preset) => writeFontPreset(db, preset),
+  load: createFontLoader(readFontFile), use: useFont })).catch(() => fonts.unavailable());
 void userDb().then((db) => setlists.connect({
   read: () => readSetlists(db), create: (name) => createSetlist(db, name, Date.now(), crypto.randomUUID()),
   rename: (id, name) => renameSetlist(db, id, name), remove: (id) => deleteSetlist(db, id),

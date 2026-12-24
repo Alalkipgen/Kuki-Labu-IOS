@@ -102,4 +102,27 @@
     <string name="web_style_cyberpunk_synth_subtitle">Ultraviolet + neon rim</string>
     <string name="web_style_retro_y2k">Retro Arcade Y2K</string>
     <string name="web_style_retro_y2k_subtitle">Chrome bevel + cobalt lime</string>
+    <!-- Fonts on demand (W-128): Android FontPreset labels, then the download states. -->
+    <string name="web_font_inter">Inter</string>
+    <string name="web_font_plus_jakarta_sans">Plus Jakarta Sans</string>
+    <string name="web_font_dm_sans">DM Sans</string>
+    <string name="web_font_roboto">Roboto</string>
+    <string name="web_font_poppins">Poppins</string>
+    <string name="web_font_lora">Lora</string>
+    <string name="web_font_merriweather">Merriweather</string>
+    <string name="web_font_playfair_display">Playfair Display</string>
+    <string name="web_font_lexend">Lexend</string>
+    <string name="web_font_jetbrains_mono">JetBrains Mono</string>
+    <string name="web_font_manrope">Manrope</string>
+    <string name="web_font_space_grotesk">Space Grotesk</string>
+    <string name="web_font_outfit">Outfit</string>
+    <string name="web_font_nunito">Nunito</string>
+    <string name="web_font_montserrat">Montserrat</string>
+    <string name="web_font_open_sans">Open Sans</string>
+    <string name="web_font_source_serif_4">Source Serif 4</string>
+    <string name="web_font_libre_baskerville">Libre Baskerville</string>
+    <string name="web_font_fraunces">Fraunces</string>
+    <string name="web_font_ibm_plex_sans">IBM Plex Sans</string>
+    <string name="web_font_downloading">Downloading the font… %1$d of 4</string>
+    <string name="web_font_failed">This font could not be downloaded. Connect to the internet and try again. The current font stays.</string>
 </resources>

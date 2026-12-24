@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { themeCss } from './src/theme/css.ts';
+import { buildFonts, FILES, FONT_DIR } from './tools/build-fonts.mjs';
 
 // The 20 styles as CSS, generated from the tokens at build time.
 const themes: Plugin = {
@@ -23,8 +25,21 @@ function homeScreenIcon(): Plugin {
   };
 }
 
+// Android's fonts (W-128). Inter is part of the shell; the other presets are served from /fonts/
+// and downloaded only when chosen, so they are left out of the precached assets.
+const fonts: Plugin = {
+  name: 'kl-fonts',
+  buildStart: buildFonts,
+  resolveId: (id) => (id === 'virtual:kl-fonts.css' ? join(FONT_DIR, 'inter.css') : undefined),
+  generateBundle() {
+    for (const file of FILES.filter((name) => !name.startsWith('inter_'))) {
+      this.emitFile({ type: 'asset', fileName: `fonts/${file}.woff2`, source: readFileSync(join(FONT_DIR, `${file}.woff2`)) });
+    }
+  },
+};
+
 // The app. The service worker is a second build (vite.sw.config.ts), run after this one.
 export default defineConfig({
-  plugins: [themes, svelte(), homeScreenIcon()],
+  plugins: [themes, fonts, svelte(), homeScreenIcon()],
   build: { target: 'safari15.4' },
 });
