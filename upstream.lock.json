@@ -1,13 +1,17 @@
 {
   "schema": 1,
   "repo": "Alalkipgen/Kuki-Labu",
-  "commit": "757b3b54102fd57b715e2f112d6419e999519177",
+  "commit": "73f9be180a75067dc7e5c72569f750546594803d",
   "androidVersion": "1.0.3",
-  "syncedAt": "2026-12-22",
+  "syncedAt": "2026-12-24",
   "vendored": {
     "upstream/strings.xml": {
       "from": "app/src/main/res/values/strings.xml",
       "sha256": "dff709a2b6eb59e5809ebedf778cafb2ac37bfac2e91dc6b6d4a48fbed4a2b60"
+    },
+    "upstream/keys/web-signing.pub": {
+      "from": "tool/keys/web-signing.pub",
+      "sha256": "882a2e8ebd7d36d5e14d74b0423e93a387bddb5e5bee288d00a8ab4812cbe6ae"
     },
     "upstream/vectors/auto-scroll-math.json": {
       "from": "fixtures/test-vectors/auto-scroll-math.json",
@@ -145,7 +149,7 @@
       "gitSha": "4847a02226d825f2e177c046557fbd0cdba686c7"
     },
     "tool": {
-      "gitSha": "7cc5e0b15b95e426755082ec196e36f2e97e83c3"
+      "gitSha": "28df3bf6a3de016df8563e068c1659fa92c22bf8"
     },
     "app/src/main/java/com/kukilabu/domain/Backup.kt": {
       "gitSha": "56cb51117ca7f7c324309f28703ea2f719ce2bce"

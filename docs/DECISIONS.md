@@ -766,3 +766,10 @@ cites a decision only after naming the feature.
   `applyCustomLook` skip a missing list, slider or malformed declaration; History and Setlists
   drop the deprecated `{@const}` tag (svelte-check and the build now warn about nothing). The shell
   grows from 171,530 to 173,396 bytes gzip (of 179,200; W-135).
+- **Web channel pin (W-141, 2026-12-24).** The pin moves from `757b3b5` to `73f9be1` (Kuki-Labu
+  #301, Android D-210): `publish_pack.py --channel web` (key id `web-1`, tag `data-v<N>`, settled
+  books only, a web `minAppVersionCode` without Android's D-198 floor) and the web signing public
+  key, vendored as `upstream/keys/web-signing.pub`. Only the fetched `tool` tree and that key
+  change; strings, vectors, fonts and the icon are byte-identical, so no port changes. The
+  private half and the `web-1` pack key live only in this repo's `web` environment (docs/DATA.md
+  §7). Android version stays 1.0.3.

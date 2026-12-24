@@ -49,8 +49,9 @@ commit and nothing else.
 }
 ```
 
-The initial pin predates the shared vectors and the web signing public key, so those optional
-entries are absent until their upstream PRs land. `gitSha` is the Git tree or blob object ID;
+The initial pin predated the shared vectors and the web signing public key, so those optional
+entries were absent until their upstream PRs landed; both are vendored now (the web signing key
+since the `73f9be1` pin, W-141). `gitSha` is the Git tree or blob object ID;
 vendored files separately use SHA-256. No fetched files are committed.
 
 - `commit` must be on Kuki-Labu `main` (CI and the deploy check this).
