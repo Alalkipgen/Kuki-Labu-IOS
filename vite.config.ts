@@ -31,8 +31,23 @@ const fonts: Plugin = {
   },
 };
 
+// Build-time only: ordinary CI and preview builds have no production trust.
+const left = process.env.WEB_KEY_HALF_LEFT, right = process.env.WEB_KEY_HALF_RIGHT;
+if (Boolean(left) !== Boolean(right)) throw new Error('Both web key halves are required');
+const version = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
+const parts = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
+if (!parts || parts.slice(1).some((part: string) => Number(part) > 99)) throw new Error('Invalid web version');
+const webTrust = left && right ? {
+  publicKey: readFileSync(new URL('./upstream/keys/web-signing.pub', import.meta.url), 'utf8').trim(),
+  left, right, appVersion: Number(parts[1]) * 10000 + Number(parts[2]) * 100 + Number(parts[3]),
+} : null;
+if (webTrust && (Buffer.from(left!, 'base64').length !== 32 || Buffer.from(right!, 'base64').length !== 32)) {
+  throw new Error('Invalid web key halves');
+}
+
 // The app. The service worker is a second build (vite.sw.config.ts), run after this one.
 export default defineConfig({
   plugins: [themes, fonts, svelte(), homeScreenIcon()],
+  define: { __WEB_TRUST__: JSON.stringify(webTrust) },
   build: { target: 'safari15.4' },
 });

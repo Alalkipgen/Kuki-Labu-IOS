@@ -141,8 +141,14 @@ const applyBackup = async (contents: BackupContents) => {
   void fonts.restore();
   return result;
 };
-// Production trust is intentionally not configured until owner approval of the separate release stage.
-const hymnUpdates = createHymnUpdateFlow({ trust: null, appVersion: 0, db: hymnsDb, installed: async () => {
+// Only the approved production build receives the two masked key halves.
+declare const __WEB_TRUST__: { publicKey: string; left: string; right: string; appVersion: number } | null;
+const webTrust = __WEB_TRUST__;
+const left = webTrust ? Uint8Array.from(atob(webTrust.left), c => c.charCodeAt(0)) : null;
+const right = webTrust ? Uint8Array.from(atob(webTrust.right), c => c.charCodeAt(0)) : null;
+const trust = webTrust && left && right ? { publicKey: webTrust.publicKey, keyId: 'web-1',
+  packKey: Uint8Array.from(left, (byte, i) => byte ^ right[i]) } : null;
+const hymnUpdates = createHymnUpdateFlow({ trust, appVersion: webTrust?.appVersion ?? 0, db: hymnsDb, installed: async () => {
   const loaded = await loadCorpus(await hymnsDb());
   return { dataVersion: loaded?.meta.dataVersion ?? 0, contentHash: loaded?.meta.contentHash ?? null };
 },
