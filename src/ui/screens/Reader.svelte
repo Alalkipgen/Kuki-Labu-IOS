@@ -275,6 +275,7 @@
     if (scrollState === current) scrollState = { key: current.key, value: { ...current.value, duration } };
   });
   const setDelay = (delay: number) => saving(async () => { await saves.saveLocalSetting('delay', delay); if (scrollState) scrollState = { key: scrollState.key, value: { ...scrollState.value, delay } }; });
+  const setLyrics = (field: string, value: string) => saving(() => saves.patchLook({ [field]: value }));
   const setLayout = (value: string) => saving(async () => { await saves.saveLocalSetting('layout', value); applyLook(value, readerBackground(backgroundIndex)); });
   const setBackground = (index: number) => saving(async () => { await saves.saveLocalSetting('background', index); applyLook(layout, readerBackground(index)); });
   async function lookAgain(): Promise<void> {
@@ -398,9 +399,9 @@
   {/if}
   {#if readingOpen}
     <ReadingSheet size={typography.size} spacing={Math.max(0, spacings.indexOf(typography.lineHeight))} solfa={showSolfa} {fullChorus} chordsLabel={chords ? strings.reader_edit_chords : strings.reader_add_chords}
-      scroll={scrollSettings} {layout} background={backgroundIndex} theme={readerTheme} busy={readingBusy} failed={readingFailed} themeReset={themeUndo !== null}
+      scroll={scrollSettings} {layout} lyrics={look.overrides} background={backgroundIndex} theme={readerTheme} busy={readingBusy} failed={readingFailed} themeReset={themeUndo !== null}
       onsize={setSize} onspacing={setSpacing} onsolfa={setSolfa} onfullchorus={setFullChorus} oneditchords={() => { readingOpen = false; editChords(); }} onduration={setDuration}
-      ondelay={setDelay} onlayout={setLayout} onbackground={setBackground} ontheme={setTheme} onundotheme={undoTheme} onclose={() => (readingOpen = false)} />
+      ondelay={setDelay} onlayout={setLayout} onlyrics={setLyrics} onbackground={setBackground} ontheme={setTheme} onundotheme={undoTheme} onclose={() => (readingOpen = false)} />
   {/if}
   {#if card}
     <LyricCardSheet number={entry.number} title={view.title} bookTitle={book?.title ?? null} solfa={view.solfa}

@@ -102,6 +102,59 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
   });
 }
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
+  test(`the Aa sheet's Look picks the lyrics header, verse and chorus as on Android at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await installFixture(page);
+    await page.goto('/reader/houbungla/39');
+    const article = page.locator('article.page');
+    await expect(article).toHaveAttribute('data-header', 'COMPACT');
+    await page.getByRole('button', { name: strings.reader_settings }).click();
+    const reading = page.getByRole('dialog', { name: strings.reader_sheet_reading });
+    const header = reading.getByRole('radiogroup', { name: strings.customizer_lyrics_header });
+    const verse = reading.getByRole('radiogroup', { name: strings.customizer_lyrics_verse });
+    const chorus = reading.getByRole('radiogroup', { name: strings.customizer_lyrics_chorus });
+    // Three sketch cards each, side by side, each a 44px target; the stored choice is checked.
+    for (const group of [header, verse, chorus]) {
+      const boxes = await group.getByRole('radio').evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON() as DOMRect));
+      expect(boxes).toHaveLength(3);
+      expect(boxes.every((box) => box.width >= 44 && box.height >= 44 && Math.abs(box.top - boxes[0]!.top) < 1)).toBe(true);
+      expect(boxes[2]!.right).toBeLessThanOrEqual(viewport.width);
+    }
+    await expect(header.getByRole('radio', { name: strings.header_compact })).toHaveAttribute('aria-checked', 'true');
+    await expect(verse.getByRole('radio', { name: strings.verse_inline })).toHaveAttribute('aria-checked', 'true');
+    await expect(chorus.getByRole('radio', { name: strings.chorus_band })).toHaveAttribute('aria-checked', 'true');
+    // Each pick redraws the page behind the sheet.
+    await header.getByRole('radio', { name: strings.header_classic }).click();
+    await expect(article).toHaveAttribute('data-header', 'CLASSIC');
+    await expect(header.getByRole('radio', { name: strings.header_classic })).toHaveAttribute('aria-checked', 'true');
+    await verse.getByRole('radio', { name: strings.verse_label }).click();
+    await expect(article.locator('.verse-label').first()).toHaveText(formatString('reader_verse', 1));
+    await chorus.getByRole('radio', { name: strings.chorus_card }).click();
+    await expect(article).toHaveAttribute('data-chorus', 'CARD');
+    // Verse and chorus styles belong to the default layout: other layouts hide their pickers.
+    const layouts = reading.getByRole('group', { name: strings.web_reader_layout });
+    await layouts.getByRole('button', { name: strings.web_layout_centered }).click();
+    await expect(article).toHaveClass(/centered/);
+    await expect(verse).toHaveCount(0);
+    await expect(chorus).toHaveCount(0);
+    await expect(header.getByRole('radio', { name: strings.header_classic })).toHaveAttribute('aria-checked', 'true');
+    await layouts.getByRole('button', { name: strings.web_layout_carded }).click();
+    await expect(chorus.getByRole('radio', { name: strings.chorus_card })).toHaveAttribute('aria-checked', 'true');
+    await reading.getByRole('button', { name: strings.reader_close }).click();
+
+    await page.reload();
+    await expect(article).toHaveAttribute('data-header', 'CLASSIC');
+    await expect(article).toHaveAttribute('data-chorus', 'CARD');
+    await expect(article.locator('.verse-label').first()).toHaveText(formatString('reader_verse', 1));
+    // The same choices as the Style Customizer's Lyrics tab.
+    await page.goto('/settings/style-customizer');
+    await page.locator('.customizer').getByRole('button', { name: strings.customizer_tab_lyrics }).click();
+    await expect(page.locator('.customizer').getByRole('radiogroup', { name: strings.customizer_lyrics_verse }).getByRole('radio', { name: strings.verse_label })).toHaveAttribute('aria-checked', 'true');
+  });
+}
+
 test('the Aa sheet holds Add chords and the reader keeps its number chip and chorus card', async ({ page }) => {
   await installFixture(page);
   await page.goto('/reader/houbungla/2');

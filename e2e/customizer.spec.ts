@@ -7,6 +7,15 @@ import { installFixture } from '../tools/audit-ui-fixture.mjs';
 
 const rootVar = (page: Page, name: string) => page.evaluate((key) => getComputedStyle(document.documentElement).getPropertyValue(key).trim(), name);
 const draftVar = (page: Page, name: string) => page.locator('.customizer').evaluate((node, key) => getComputedStyle(node).getPropertyValue(key).trim(), name);
+// A colour as the browser draws it, whether written as hex or rgba().
+const drawn = (page: Page, colour: string) => page.evaluate((value) => {
+  const probe = document.createElement('i');
+  probe.style.color = value;
+  document.body.append(probe);
+  const result = getComputedStyle(probe).color;
+  probe.remove();
+  return result;
+}, colour);
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
   test.describe(`${viewport.width}x${viewport.height}`, () => {
@@ -46,6 +55,11 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
       await expect(pill).toHaveText(strings.settings_custom_badge);
       await page.goto('/settings/style-customizer');
       await expect(page.locator('.customizer').getByRole('radio', { name: strings.web_accent_teal })).toHaveAttribute('aria-checked', 'true');
+      // Reset draws the style's own look at once, though the page under it is still customized (W-140).
+      await page.locator('.customizer').getByRole('button', { name: strings.customizer_reset, exact: true }).click();
+      const plain = await drawn(page, before);
+      await expect.poll(async () => drawn(page, await draftVar(page, '--kl-accent'))).toBe(plain);
+      expect(await rootVar(page, '--kl-accent')).toBe(after);
     });
 
     test('a restored backup brings its customizations back', async ({ page }) => {

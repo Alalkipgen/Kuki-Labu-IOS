@@ -21,7 +21,7 @@ export function applyCustomLook(css: string, list: string, slider: string, pack:
   for (const name of Array.from(style)) if (name !== '--kl-font') style.removeProperty(name);
   for (const part of css ? css.split(';') : []) {
     const at = part.indexOf(':');
-    style.setProperty(part.slice(0, at), part.slice(at + 1));
+    if (at > 0) style.setProperty(part.slice(0, at), part.slice(at + 1));
   }
   root.dataset.list = list;
   root.dataset.slider = slider;

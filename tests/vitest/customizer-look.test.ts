@@ -2,7 +2,7 @@
 // borders readable, and draws as plain CSS declarations iOS 15.4 reads.
 import { describe, expect, it } from 'vitest';
 import { defaults, variantChoices, type UiVariantOverrides } from '../../src/domain/uiVariants.ts';
-import { UI_STYLES } from '../../src/theme/tokens.ts';
+import { cssColor, UI_STYLES } from '../../src/theme/tokens.ts';
 import { baseSpec, customAttrs, customCss, tileBorder } from '../../src/theme/customLook.ts';
 import { ACCENTS, contrast, numberBadge, over, parse, presetChoice, resolveSpec } from '../../src/theme/variants.ts';
 
@@ -40,6 +40,15 @@ describe('customized look', () => {
         expect(contrast(stroke, canvas), `${style} ${weight}`).toBeGreaterThanOrEqual(3);
       }
     }
+  });
+
+  it('draws a whole draft at the defaults, so the Customizer shows a reset look over a customized page', () => {
+    for (const style of UI_STYLES) {
+      const css = declared(customCss(style, defaults(), true));
+      expect(css['--kl-accent'], style).toBe(cssColor(baseSpec(style).colors.primary));
+      expect(css).toMatchObject({ '--kl-dock-blur': 'var(--kl-blur)', '--kl-dock-shadow': 'var(--kl-shadow)', '--kl-row-pad': '12px' });
+    }
+    expect(declared(customCss('LIQUID_GLASS', custom({ dockStyle: 'STANDARD_PILL' }), true))['--kl-dock-blur']).toBe('none');
   });
 
   it('draws plain declarations: no color-mix, eight-digit hex, NaN or undefined', () => {

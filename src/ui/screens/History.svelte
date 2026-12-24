@@ -36,8 +36,7 @@
         {#if index === 0}<button type="button" class="clear" disabled={historyState.busy} onclick={() => historyState.clear()}>{strings.history_clear}</button>{/if}
       </div>
       <ul class="rows panel" style:--digits={digits}>
-        {#each bucket.items as row (`${row.bookId}:${row.number}`)}
-          {@const item = summary(row.bookId, row.number)}
+        {#each bucket.items.map((row) => ({ row, item: summary(row.bookId, row.number) })) as { row, item } (`${row.bookId}:${row.number}`)}
           <li>
             {#if item}<HymnRow bookId={row.bookId} number={row.number} title={display(item.title)}><span class="sub">{bookTitle(row.bookId)}</span></HymnRow>
             {:else}<span class="missing">{missing(row.bookId, row.number)}</span>{/if}

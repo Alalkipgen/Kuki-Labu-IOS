@@ -186,6 +186,12 @@ async function drawStoredLook(): Promise<void> {
   look.overrides = overrides;
 }
 const saveCustom = async (overrides: UiVariantOverrides) => { await saveOverrides(await userDb(), overrides); await drawStoredLook(); };
+// The Aa sheet changes one or two choices; the rest stay as stored (W-140).
+const patchLook = async (patch: UiVariantOverrides) => {
+  const db = await userDb();
+  await saveOverrides(db, { ...(await readLook(db)).overrides, ...patch });
+  await drawStoredLook();
+};
 const pickLook = async (style: StyleName) => {
   const undo = await pickStyle(await userDb(), style);
   await drawStoredLook();
@@ -202,7 +208,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, saveCustom, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText } });
+mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, saveCustom, patchLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText } });
 void boot();
 void drawStoredLook().catch(() => {});
 void userDb().then((db) => fonts.connect({ read: () => readFontPreset(db), save: (preset) => writeFontPreset(db, preset),

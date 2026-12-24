@@ -176,9 +176,11 @@ chip (`SolfaLine`, "Doh is B♭ · …"), text size and spacing (`ReadingFormat`
   and a large A, + and a "16 sp" badge; Tight / Normal / Relaxed. Show: Sol-fa and Full chorus
   toggle pills and an Add/Edit chords row. Auto-scroll: "This hymn only" with the time badge,
   −10s / slider / +10s, the start delay (Off / 5s / 10s / 15s) and "Reset to 2:30". Look: the
-  reader layout cards, Light / Dark / Sepia / Aura theme cards (Undo when customizations reset)
+  reader layout cards, then Android's lyrics header, verse and chorus pickers (W-140: three sketch
+  cards each, a drawing of the page in that style with its name and caption; verse and chorus only
+  on the default layout), Light / Dark / Sepia / Aura theme cards (Undo when customizations reset)
   and the background circles (Auto, Sky, Lavender, Cream, Mint, Night). Changes apply at once and
-  are saved where Settings saves them.
+  are saved where Settings saves them; the Customizer's Lyrics tab draws the same sketches.
 - **More (⋮)** (W-137, Android's `MoreSheet`): the hymn as a 56 px accent number tile with its
   title (two lines) and book, then rows with a tinted icon and ›: Add to setlist, Add to
   collection, Lyric card, Share text, Copy, Share chords (when the hymn has chords) and Import

@@ -13,15 +13,18 @@ const base = defaults();
 
 export const baseSpec = (style: string | null) => specs[style ?? ''] ?? specs.LIQUID_GLASS!;
 
-export function customCss(style: string | null, o: UiVariantOverrides): string {
-  if (DRAWN.every((key) => o[key] === base[key])) return '';
+// <html> carries nothing at the defaults; the Customizer's draft and samples (whole) always draw
+// theirs, so a reset draft does not inherit <html>'s saved choices (W-140).
+export function customCss(style: string | null, o: UiVariantOverrides, whole = false): string {
+  if (!whole && DRAWN.every((key) => o[key] === base[key])) return '';
   const start = baseSpec(style), spec = resolveSpec(start, o), dock = o.dockStyle as string | null;
   const pill = dock === 'GLASS_PILL' || dock === 'STANDARD_PILL';
   const css = [declarations(spec, { dock: pill ? { kind: 'rounded', topStartDp: 28 } : start.dock, ...(pill ? { dockItem: { kind: 'rounded', topStartDp: 22 } } : {}) })];
   const pad = PADS[o.listDensity as string] ?? 12;
   css.push(`--kl-row-pad:${pad}px`, `--kl-row-min:${pad * 2 + 28}px`);
   if (dock === 'GLASS_PILL') css.push(`--kl-dock-blur:blur(${spec.glassBlurRadius}px) saturate(160%)`, `--kl-dock-shadow:0 8px 24px ${cssColor(spec.decor.collapsedShadow)}`);
-  if (dock === 'STANDARD_PILL') css.push('--kl-dock-blur:none', '--kl-dock-shadow:0 1px 3px rgba(0, 0, 0, 0.08),0 4px 12px rgba(0, 0, 0, 0.06)');
+  else if (dock === 'STANDARD_PILL') css.push('--kl-dock-blur:none', '--kl-dock-shadow:0 1px 3px rgba(0, 0, 0, 0.08),0 4px 12px rgba(0, 0, 0, 0.06)');
+  else css.push('--kl-dock-blur:var(--kl-blur)', '--kl-dock-shadow:var(--kl-shadow)');
   const kind = o.badgeStyle as string | null;
   if (kind) {
     const badge = numberBadge(spec, kind);
