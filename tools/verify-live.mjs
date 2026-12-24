@@ -88,7 +88,14 @@ if (mode === '--preflight') {
   console.log(`Verified: dataVersion ${live.parsed.dataVersion}; songCount ${live.parsed.songCount}; keyId web-1; signature valid; sha256 ${live.parsed.sha256}; contentHash ${live.parsed.contentHash}; size ${live.parsed.size}.`);
 } else throw Error('Use --preflight or --live');
 
-} catch {
-  console.error('Web release verification failed.');
+} catch (err) {
+  const safeMessages = new Set([
+    'Missing runner directory or web key', 'Invalid web key', 'Invalid app version',
+    'Resource too large', 'Manifest signature or policy failed', 'Pack verification failed',
+    'Live data would be downgraded or replaced at the same version', 'Previous pack marker invalid',
+    'Previous manifest invalid', 'Previous pack invalid', 'Live manifest missing',
+    'Live deployment differs from staged assets', 'Use --preflight or --live',
+  ]);
+  console.error(err instanceof Error && safeMessages.has(err.message) ? err.message : 'Web release verification failed.');
   process.exitCode = 1;
 }
