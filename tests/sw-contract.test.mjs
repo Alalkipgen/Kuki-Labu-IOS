@@ -30,6 +30,11 @@ test('handling or caching another origin fails', async () => {
     assert.ok(problems.includes(problem), problem);
   }
 });
+test('dropping the chosen font on update fails', async () => {
+  const dropAll = `self.addEventListener('activate', (event) => event.waitUntil(
+    caches.keys().then((names) => Promise.all(names.map((name) => caches.delete(name))))));`;
+  assert.ok((await checkServiceWorker(worker(good) + dropAll)).includes('drops the font cache on update'));
+});
 test('a worker that precaches nothing, throws or is an ES module fails', async () => {
   assert.ok((await checkServiceWorker(worker(good, '[]'))).includes('install does not precache index.html'));
   assert.match((await checkServiceWorker("throw new Error('boom')"))[0], /threw: boom/);

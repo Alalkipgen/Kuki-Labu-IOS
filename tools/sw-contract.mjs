@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Service-worker contract, run on the built classic script (iOS 15.4 has no module workers):
-// it precaches the app shell, never caches /pack/*, and leaves other origins alone.
+// it precaches the app shell, never caches /pack/*, leaves other origins alone, and keeps the
+// on-demand font cache across updates.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -48,7 +49,9 @@ function workerScope(listeners, stored, fetched) {
 
 export async function checkServiceWorker(code) {
   const listeners = {};
-  const stored = new Map();
+  // A font the reader chose earlier, cached by the app: an update must not drop it.
+  const chosenFont = `${ORIGIN}/fonts/lora_regular.woff2`;
+  const stored = new Map([['fonts-v1', new Map([[chosenFont, new Response('wOF2')]])]]);
   const fetched = [];
   const problems = new Set();
   let scope;
@@ -73,6 +76,7 @@ export async function checkServiceWorker(code) {
       problems.add('install does not precache index.html');
     }
     await dispatch('activate');
+    if (!stored.get('fonts-v1')?.has(chosenFont)) problems.add('drops the font cache on update');
     for (let pass = 0; pass < 2; pass++) {
       await dispatch('fetch', get('/', 'navigate'));
       for (const path of ['/pack/manifest.json', '/pack/manifest.json.sig', '/pack/hymns-v1-00000000.klp']) {

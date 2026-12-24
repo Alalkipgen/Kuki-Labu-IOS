@@ -623,3 +623,10 @@ cites a decision only after naming the feature.
   becomes SYSTEM. Labels and subtitles are Android's `UiStyle` names, kept in
   `strings/web.xml`. Unlike Android's snackbar, Undo stays until the reader leaves, as the
   other web Undo bars do. "Customize theme" waits for the style customizer (W-125).
+
+- **Gate for fonts on demand (W-127, 2026-12-23).** Phase 5 item 9 needs a second network file.
+  `tools/audit-source.mjs` allows `src/data/fontFiles.ts` only as the exact source in
+  `tools/font-network-contract.mjs` (same-origin `/fonts/*.woff2`, no credentials or redirects,
+  WOFF2 bytes only, at most 1 MiB, kept in the `fonts-v1` cache), and the worker contract fails
+  an update that drops that cache. The service worker itself does not change.
+
