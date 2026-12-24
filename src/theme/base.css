@@ -47,3 +47,21 @@ body {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
 }
+/* The 40px soft accent tile at the start of a Settings row (Android's IconTile). */
+.icon-tile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--kl-radius-tile);
+  background: var(--kl-accent-soft);
+  color: var(--kl-accent);
+  font-size: 17px;
+  font-weight: 600;
+}
+.icon-tile svg {
+  width: 22px;
+  height: 22px;
+}

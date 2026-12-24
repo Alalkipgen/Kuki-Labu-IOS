@@ -19,13 +19,18 @@ test('reader visibility switches persist and control synthetic sol-fa', async ({
     };
   }), entry.songId);
   await page.goto('/settings');
-  const solfa = page.getByLabel(strings.settings_show_solfa);
-  const chorus = page.getByLabel(strings.settings_full_chorus);
+  // Show & hide opens as a sheet of switches.
+  const sheet = page.getByRole('dialog', { name: strings.settings_show_hide });
+  const solfa = sheet.getByRole('switch', { name: strings.settings_show_solfa });
+  const chorus = sheet.getByRole('switch', { name: strings.settings_full_chorus });
+  await page.getByRole('button', { name: strings.settings_show_hide }).click();
   await expect(solfa).toBeChecked();
   await solfa.click(); await expect(solfa).not.toBeChecked();
   await chorus.click(); await expect(chorus).not.toBeChecked();
-  await expect(page.getByLabel(strings.settings_keep_screen_on)).toHaveCount(0);
+  await expect(sheet.getByRole('switch', { name: strings.settings_show_chords })).toBeChecked();
+  await expect(sheet.getByLabel(strings.settings_keep_screen_on)).toHaveCount(0);
   await page.reload();
+  await page.getByRole('button', { name: strings.settings_show_hide }).click();
   await expect(solfa).not.toBeChecked(); await expect(chorus).not.toBeChecked();
   await page.goto(`/reader/${entry.bookId}/${entry.number}`);
   await expect(page.locator('article.page')).toBeVisible();
@@ -44,10 +49,12 @@ test('supported keep-screen-on switch saves and prevents wake requests when off'
   const entry = rows.entries[0];
   await installFixture(page);
   await page.goto('/settings');
-  const keepOn = page.getByLabel(strings.settings_keep_screen_on);
+  const open = page.getByRole('button', { name: strings.settings_show_hide });
+  const keepOn = page.getByRole('dialog', { name: strings.settings_show_hide }).getByRole('switch', { name: strings.settings_keep_screen_on });
+  await open.click();
   await expect(keepOn).toBeChecked();
   await keepOn.click(); await expect(keepOn).not.toBeChecked();
-  await page.reload(); await expect(keepOn).not.toBeChecked();
+  await page.reload(); await open.click(); await expect(keepOn).not.toBeChecked();
   await page.goto(`/reader/${entry.bookId}/${entry.number}`);
   await expect(page.locator('article.page')).toBeVisible();
   await expect.poll(() => page.evaluate(() => (window as unknown as { wakeRequests: number }).wakeRequests)).toBe(0);

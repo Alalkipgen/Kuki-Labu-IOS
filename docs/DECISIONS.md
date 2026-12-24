@@ -673,3 +673,13 @@ cites a decision only after naming the feature.
   screens, which end with `--kl-dock-room`; flat-dock styles keep a full-width bar. Shapes
   (track, segment, field, FAB, dock) come from Android's shape table; chamfered shapes are drawn
   as near-square corners. Theme CSS grows by about 1.6 KB gzip.
+- **Settings and Saved: Android's rows, sheets and tabs (W-133, 2026-12-24).** Settings becomes
+  Android's grouped list: uppercase group labels, glass cards of rows with a tinted icon, the
+  current value and a chevron. Text & spacing, Auto-scroll, Show & hide and Look move into bottom
+  sheets, so the screen has no bare checkbox, range or file input; each on/off choice is a native
+  checkbox styled as a switch with `role="switch"`, so VoiceOver reads it as Android's AppSwitch.
+  Restore keeps a real file input inside its row, as iOS opens Files only from one. The segmented
+  rows, switches and the Look picker are shared components so the reader's sheet (PR C) reuses
+  them. Saved gets Android's three tabs as a `tablist`; History and Setlists lose their own back
+  headers. Collection names are typed in a sheet instead of an inline field. Android's Reset row
+  is left out: resetting every store needs the data layer, which this makeover does not touch.

@@ -24,7 +24,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await page.reload();
     await expect(chip).toHaveAttribute('aria-pressed', 'false');
     await page.goto('/settings');
-    const toggle = page.getByRole('checkbox', { name: strings.settings_show_chords });
+    await page.getByRole('button', { name: strings.settings_show_hide }).click();
+    const toggle = page.getByRole('dialog', { name: strings.settings_show_hide }).getByRole('switch', { name: strings.settings_show_chords });
     await expect(toggle).not.toBeChecked(); await toggle.click(); await expect(toggle).toBeChecked();
     await page.goto('/reader/houbungla/39');
     await expect(page.locator('article .chorded').first()).toBeVisible();

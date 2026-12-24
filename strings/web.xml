@@ -125,4 +125,7 @@
     <string name="web_font_ibm_plex_sans">IBM Plex Sans</string>
     <string name="web_font_downloading">Downloading the font… %1$d of 4</string>
     <string name="web_font_failed">This font could not be downloaded. Connect to the internet and try again. The current font stays.</string>
+    <!-- The type samples on Settings rows and the text size slider's ends. -->
+    <string name="web_glyph_aa">Aa</string>
+    <string name="web_glyph_a">A</string>
 </resources>

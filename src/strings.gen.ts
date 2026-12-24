@@ -538,6 +538,8 @@ export const strings = {
   "web_font_roboto": "Roboto",
   "web_font_source_serif_4": "Source Serif 4",
   "web_font_space_grotesk": "Space Grotesk",
+  "web_glyph_a": "A",
+  "web_glyph_aa": "Aa",
   "web_history_remove": "Remove %1$s from history",
   "web_hymn_check": "Check for updates",
   "web_hymn_unavailable": "Hymn updates are not configured for this build.",

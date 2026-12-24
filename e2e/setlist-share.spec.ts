@@ -8,7 +8,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' });
     const { rows } = await fixtureData(); const entry = rows.entries[0];
     await installFixture(page); await page.goto('/saved');
-    await page.getByRole('button', { name: strings.setlists_title, exact: true }).click();
+    await page.getByRole('tab', { name: strings.setlists_title, exact: true }).click();
     const screen = page.locator('.setlists');
     await screen.getByRole('button', { name: strings.setlists_import, exact: true }).click();
     const paste = screen.getByLabel(strings.setlist_import_hint);
@@ -44,7 +44,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
       Object.defineProperty(navigator, 'share', { configurable: true, value: () => Promise.reject(new DOMException('cancelled', 'AbortError')) });
     });
     await installFixture(page); await page.goto('/saved');
-    await page.getByRole('button', { name: strings.setlists_title, exact: true }).click();
+    await page.getByRole('tab', { name: strings.setlists_title, exact: true }).click();
     const screen = page.locator('.setlists');
     await screen.getByLabel(strings.setlists_name_label).fill('Synthetic list');
     await screen.getByRole('button', { name: strings.setlists_create, exact: true }).click();

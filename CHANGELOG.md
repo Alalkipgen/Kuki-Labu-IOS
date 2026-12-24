@@ -6,6 +6,7 @@ The version's line in About also names the Android version it matches.
 ## [Unreleased]
 
 ### Planned
+- Settings: Android's grouped rows with icons and values, and sheets for text, auto-scroll, show & hide and look; Saved gets Favourites, Setlists and History tabs.
 - Glass surface: Android's glass look on every tab: the style's colour canvas, frosted cards and a floating tab bar; Library gains a Continue card and Search a book bar filter and Recently opened.
 - Build: raise the v1.0 bundle ceiling to 145 KiB gzip for the Android design parity makeover.
 - Preview: a test copy with made-up hymns can be published from GitHub for checking on phones.

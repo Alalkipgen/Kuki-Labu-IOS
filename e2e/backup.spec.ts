@@ -43,6 +43,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(restoreSheet).toContainText(strings.backup_holds_settings);
     await restoreSheet.getByRole('button', { name: strings.backup_restore_action, exact: true }).click();
     await expect(page.getByRole('status')).toContainText('1 favourite');
+    await page.getByRole('button', { name: strings.settings_text_spacing }).click();
     await expect(page.locator('#reader-size')).toHaveValue('23');
     await page.goto('/saved');
     await expect(page.locator('.saved li')).toHaveCount(1);
