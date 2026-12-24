@@ -181,7 +181,7 @@
       <div class="stepper">
         <button type="button" class="round" aria-label={strings.reader_text_smaller} disabled={loading || busy || size <= 10} onclick={() => sizeTo(size - 1)}><Icon name="remove" /></button>
         <span class="glyph" aria-hidden="true">{strings.web_glyph_a}</span>
-        <input id="reader-size" type="range" min="10" max="40" step="1" value={size} disabled={loading || busy} onchange={(event) => sizeTo(Number(event.currentTarget.value))} />
+        <input id="reader-size" class="slider" type="range" min="10" max="40" step="1" value={size} disabled={loading || busy} onchange={(event) => sizeTo(Number(event.currentTarget.value))} />
         <span class="glyph big" aria-hidden="true">{strings.web_glyph_a}</span>
         <button type="button" class="round" aria-label={strings.reader_text_larger} disabled={loading || busy || size >= 40} onclick={() => sizeTo(size + 1)}><Icon name="add" /></button>
       </div>
@@ -200,7 +200,7 @@
         <b>{formatDuration(local.duration)}</b>
         <button type="button" class="round" aria-label={strings.settings_duration_more} disabled={localLoading || localBusy || local.duration >= 600} onclick={() => setLocal('duration', snapDurationSec(local.duration + DURATION_STEP_SEC))}><Icon name="add" /></button>
       </div>
-      <input type="range" min="30" max="600" step="10" aria-label={strings.settings_default_duration} aria-valuetext={formatDuration(local.duration)} value={local.duration} disabled={localLoading || localBusy} onchange={(event) => setLocal('duration', snapDurationSec(Number(event.currentTarget.value)))} />
+      <input class="slider" type="range" min="30" max="600" step="10" aria-label={strings.settings_default_duration} aria-valuetext={formatDuration(local.duration)} value={local.duration} disabled={localLoading || localBusy} onchange={(event) => setLocal('duration', snapDurationSec(Number(event.currentTarget.value)))} />
       <div class="ends" aria-hidden="true"><span>{formatDuration(30)}</span><span>{formatDuration(600)}</span></div>
       <p class="caption">{strings.settings_duration_caption}</p>
       <h3>{strings.settings_autoscroll_delay}</h3>
@@ -271,12 +271,6 @@
   .glyph.big { font-size: 26px; }
   .round { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--kl-hairline); border-radius: 50%; background: var(--kl-surface); color: var(--kl-accent); }
   .round:disabled, .pill:disabled { opacity: 0.45; }
-  /* A styled slider: accent fill on a soft track, a round thumb. */
-  input[type=range] { flex: 1; min-width: 0; width: 100%; height: 44px; margin: 0; background: transparent; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
-  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--kl-accent-soft); }
-  input[type=range]::-webkit-slider-thumb { width: 24px; height: 24px; margin-top: -9px; border: 0; border-radius: 50%; background: var(--kl-accent); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); -webkit-appearance: none; appearance: none; }
-  input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--kl-accent-soft); }
-  input[type=range]::-moz-range-thumb { width: 24px; height: 24px; border: 0; border-radius: 50%; background: var(--kl-accent); }
   .ends { display: flex; justify-content: space-between; margin: 0 2px; color: var(--kl-on-surface-variant); font-size: 12px; }
   .caption { margin: 10px 4px 0; color: var(--kl-on-surface-variant); font-size: 14px; }
   .custom { display: flex; align-items: center; gap: 8px; margin-top: 12px; }

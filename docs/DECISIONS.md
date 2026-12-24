@@ -683,3 +683,14 @@ cites a decision only after naming the feature.
   them. Saved gets Android's three tabs as a `tablist`; History and Setlists lose their own back
   headers. Collection names are typed in a sheet instead of an inline field. Android's Reset row
   is left out: resetting every store needs the data layer, which this makeover does not touch.
+- **Reader: Android's top bar, dock and Aa reading sheet (W-134, 2026-12-24).** The reader drops
+  the pushed screen's title bar for Android's floating round buttons (←, Aa, ⋮) over the page,
+  with a short fade of the page colour under them so scrolled lyrics never sit behind the
+  buttons. Add and Edit chords move from the page into the Aa sheet; the Chords chip stays. The
+  Aa sheet gathers text size, spacing, the Show chips, this hymn's auto-scroll time and the look
+  (layout, theme, background) and writes through the same adapters as Settings, so the two never
+  disagree. A theme picked there resets layout customizations exactly as on the Theme screen and
+  offers Undo. Page colours now set `--reader-*` variables read only by the page, its bar and
+  its dock (`.paged`) instead of overriding the theme's `--kl-*`, so sheets opened over a Night
+  page keep readable colours. Android's collapsed scroll pill and its Lyrics header/verse/chorus
+  pickers are not ported yet; the layout cards stand in for them.

@@ -6,7 +6,10 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
   test(`own chords are added, kept and deleted at ${viewport.width}x${viewport.height}`, async ({ page }) => {
     await page.setViewportSize(viewport); await page.emulateMedia({ reducedMotion: 'reduce' });
     await installFixture(page); await page.goto('/reader/houbungla/39');
-    await page.getByRole('button', { name: strings.reader_edit_chords }).click();
+    // Add and Edit chords live in the reader's Aa sheet.
+    const reading = page.getByRole('dialog', { name: strings.reader_sheet_reading });
+    await page.getByRole('button', { name: strings.reader_settings }).click();
+    await reading.getByRole('button', { name: strings.reader_edit_chords }).click();
     const editor = page.getByRole('dialog', { name: strings.reader_edit_chords });
     const remove = editor.getByRole('button', { name: strings.chords_delete, exact: true }).first();
     await expect(remove).toBeDisabled();
@@ -29,7 +32,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.locator('article .chord', { hasText: 'Bb7' })).toHaveCount(1);
     await page.reload();
     await expect(page.locator('article .chord', { hasText: 'Bb7' })).toHaveCount(1);
-    await page.getByRole('button', { name: strings.reader_edit_chords }).click();
+    await page.getByRole('button', { name: strings.reader_settings }).click();
+    await reading.getByRole('button', { name: strings.reader_edit_chords }).click();
     await remove.click();
     const confirm = page.getByRole('dialog', { name: strings.chords_delete_title });
     await confirm.getByRole('button', { name: strings.chords_delete, exact: true }).click();

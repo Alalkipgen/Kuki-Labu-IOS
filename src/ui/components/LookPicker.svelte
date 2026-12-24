@@ -1,13 +1,15 @@
 <script lang="ts">
   // The look of the lyrics page (Android's Look section): layout cards, then the page colours as
   // round swatches, Auto half white and half the style's own tint.
+  import type { Snippet } from 'svelte';
   import { readerBackground } from '../../models/readerBackground.ts';
   import { READER_LAYOUTS } from '../../models/readerLocalSettings.ts';
   import { strings } from '../../strings.gen.ts';
   import { layoutLabel } from './styleLabels.ts';
 
-  interface Props { layout: string; background: number; disabled?: boolean; onlayout: (value: string) => void; onbackground: (value: number) => void }
-  let { layout, background, disabled = false, onlayout, onbackground }: Props = $props();
+  // children: more choices between the layouts and the page colours (the reader's themes).
+  interface Props { layout: string; background: number; disabled?: boolean; onlayout: (value: string) => void; onbackground: (value: number) => void; children?: Snippet }
+  let { layout, background, disabled = false, onlayout, onbackground, children }: Props = $props();
   const swatches = [strings.background_auto, strings.background_sky, strings.background_lavender, strings.background_cream, strings.background_mint, strings.background_night];
   const fill = (index: number) => readerBackground(index)?.canvas ?? 'linear-gradient(90deg, #fff 50%, var(--kl-accent-soft) 50%)';
 </script>
@@ -20,6 +22,7 @@
     </button>
   {/each}
 </div>
+{@render children?.()}
 <h3>{strings.reader_look_background}</h3>
 <div class="swatches" role="group" aria-label={strings.reader_look_background}>
   {#each swatches as name, index (name)}

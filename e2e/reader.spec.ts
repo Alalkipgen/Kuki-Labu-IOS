@@ -265,10 +265,19 @@ test('auto-scroll persists its duration and pauses on a page touch', async ({ pa
     };
   }), entry.songId);
   await page.goto(`/reader/${entry.bookId}/${entry.number}`);
-  await page.getByRole('button', { name: formatString('reader_autoscroll_faster', 10) }).click();
-  await expect(page.getByText(formatString('reader_autoscroll_total', '2:20'))).toBeVisible();
+  // This hymn's time is set in the Aa sheet; the idle dock is ♥ · ⏮ · ▶ · ⏭ · focus.
+  const reading = page.getByRole('dialog', { name: strings.reader_sheet_reading });
+  const time = reading.getByRole('slider', { name: strings.reader_autoscroll_this_hymn });
+  await page.getByRole('button', { name: strings.reader_settings }).click();
+  await reading.getByRole('button', { name: formatString('reader_autoscroll_faster', 10) }).click();
+  await expect(time).toHaveValue('140');
+  await expect(reading.getByText('2:20', { exact: true })).toBeVisible();
+  await expect(page.locator('.autoscroll .status')).toHaveText(formatString('reader_autoscroll_total', '2:20'));
   await page.reload();
-  await expect(page.getByText(formatString('reader_autoscroll_total', '2:20'))).toBeVisible();
+  await expect(page.locator('.autoscroll .status')).toHaveText(formatString('reader_autoscroll_total', '2:20'));
+  await page.getByRole('button', { name: strings.reader_settings }).click();
+  await expect(time).toHaveValue('140');
+  await reading.getByRole('button', { name: strings.reader_close }).click();
   await page.getByRole('button', { name: strings.reader_autoscroll_play }).click();
   await expect(page.getByRole('button', { name: strings.reader_autoscroll_pause })).toBeVisible();
   const main = page.locator('.screen main');
@@ -276,8 +285,10 @@ test('auto-scroll persists its duration and pauses on a page touch', async ({ pa
   await page.locator('article.page h1').dispatchEvent('pointerdown');
   await expect(page.getByRole('button', { name: strings.reader_autoscroll_resume_play })).toBeVisible();
   await page.getByRole('button', { name: strings.reader_autoscroll_stop }).click();
-  await page.getByRole('button', { name: formatString('reader_autoscroll_reset', '2:30') }).click();
-  await expect(page.getByText(formatString('reader_autoscroll_total', '2:30'))).toBeVisible();
+  await page.getByRole('button', { name: strings.reader_settings }).click();
+  await reading.getByRole('button', { name: formatString('reader_autoscroll_reset', '2:30') }).click();
+  await expect(time).toHaveValue('150');
+  await expect(page.locator('.autoscroll .status')).toHaveText(formatString('reader_autoscroll_total', '2:30'));
 });
 
 test('auto-scroll pauses a countdown and resumes with reduced-motion jumps', async ({ page }) => {
@@ -941,7 +952,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
     await expect(page.locator('article.page > header h1')).toHaveText(display(songs.get(start.songId)!.title));
     const main = page.locator('.screen main');
     const box = (await main.boundingBox())!;
-    const y = box.y + Math.min(90, box.height / 3);
+    // The page runs under the floating top bar, so drag below it and the number chip.
+    const y = box.y + Math.min(150, box.height / 3);
     await page.mouse.move(box.x + box.width * .85, y);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * .6, y, { steps: 5 });

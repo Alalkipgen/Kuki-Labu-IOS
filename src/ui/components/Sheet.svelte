@@ -56,6 +56,17 @@
     padding: 12px calc(env(safe-area-inset-right) + 18px) calc(env(safe-area-inset-bottom) + 22px)
       calc(env(safe-area-inset-left) + 18px);
   }
+  /* Android's grab handle, drawn only: the × and the backdrop close the sheet. */
+  .body::before {
+    content: '';
+    display: block;
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 8px;
+    border-radius: 2px;
+    background: var(--kl-on-surface-variant);
+    opacity: 0.4;
+  }
   header {
     display: flex;
     align-items: center;
