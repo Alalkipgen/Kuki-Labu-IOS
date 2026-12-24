@@ -630,3 +630,19 @@ cites a decision only after naming the feature.
   WOFF2 bytes only, at most 1 MiB, kept in the `fonts-v1` cache), and the worker contract fails
   an update that drops that cache. The service worker itself does not change.
 
+
+- **Fonts on demand (W-128, 2026-12-24).** Owner decision (option A): the planned
+  `tools/build-fonts.py` is replaced by `tools/build-fonts.mjs`, run by the app build with the
+  locked devDependency `subset-font`, so CI needs no Python step. It writes WOFF2 subsets of
+  Android's pinned TTFs (Latin, Thadou letters, ♭ ♯, sol-fa marks) to `.upstream/fonts/`;
+  nothing is committed and nothing is added to the app bundle. Inter's four weights are hashed
+  into `assets/` and precached; the other 19 presets are served from `/fonts/`, fetched by the
+  W-127 transport when chosen and applied once all four weights are in. As Android, the choice
+  sets the whole app's font and old names (SANS, SERIF, SYSTEM_SANS) still read. A choice is
+  saved only after its download succeeds; offline without a cached copy, Inter stands in.
+  Unlike Android, the Font list does not draw each name in its own face, which would download
+  all 20 families.
+
+- **Icon packs move to v1.1 (W-129, 2026-12-24).** Owner decision: Phase 5 item 10 is not built
+  in v1.0. Its picker lives in the deferred Style Customizer (W-125) and the shell ceiling has
+  little room left. The `iconPack` override is still kept by backups.

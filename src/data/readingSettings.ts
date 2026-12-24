@@ -49,6 +49,14 @@ export async function readKeepScreenOn(db: IDBDatabase): Promise<boolean> {
   return typeof value === 'boolean' ? value : DEFAULT_SETTINGS.keep_screen_on;
 }
 
+export async function readFontPreset(db: IDBDatabase): Promise<unknown> {
+  return (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('font_preset'))).result;
+}
+
+export async function writeFontPreset(db: IDBDatabase, preset: string): Promise<void> {
+  await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(preset, 'font_preset'));
+}
+
 export async function writeReaderTextSize(db: IDBDatabase, size: number): Promise<void> {
   const value = Math.max(10, Math.min(40, Math.round(size)));
   await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(value, 'reader_custom_text_size_sp'));

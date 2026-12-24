@@ -82,8 +82,9 @@ Bottom bar, 4 tabs: **Library · Search · Saved · Settings**. The bar hides in
 | 17 other presets | 4 each | — | when chosen |
 | All 20 presets | 80 | about 2.83 MB | never all at once |
 
-- `tools/build-fonts.py` converts Android's TTFs (fetched at the pin) to WOFF2 in `public/fonts/`,
-  with the same glyph set (Latin, Thadou letters, ♭ ♯ and the sol-fa subscripts).
+- `tools/build-fonts.mjs`, run by the app build, converts Android's TTFs (fetched at the pin) to
+  WOFF2 with the same glyph set (Latin, Thadou letters, ♭ ♯ and the sol-fa subscripts). Inter is
+  precached from `assets/`; the other presets are published as `/fonts/<name>_<weight>.woff2`.
 - Choosing a font downloads its four weights into the font cache, with progress, and applies it when
   all four are in. Offline, the current font stays and the sheet says why.
 - UI text uses `font-display: swap`. The reader waits up to 300 ms for the chosen font, so the

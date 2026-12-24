@@ -66,14 +66,14 @@ Kuki-Labu-IOS/
 ├── index.html                 iOS meta tags, manifest link, hashed inline theme-boot script
 ├── vite.config.ts             app build; vite.sw.config.ts builds dist/sw.js after it
 ├── playwright.config.ts       the offline reload in e2e/, on the built app
-├── public/                    manifest.webmanifest, icons, _headers, _redirects, robots.txt, fonts/*.woff2
+├── public/                    manifest.webmanifest, icons, _headers, _redirects, robots.txt
 ├── src/
 │   ├── models/                hymn.ts, user.ts, settings.ts, pack.ts, backup.ts
 │   ├── domain/                one file per Android domain file (docs/PLAN.md Appendix A)
 │   ├── data/                  db.ts, packOpen.ts, manifest.ts, importer.ts, hymnUpdates.ts, backupIO.ts
 │   ├── state/                 app, corpus, user, settings, router (.svelte.ts)
 │   ├── platform/              env.ts, originGuard.ts, persist.ts, wakeLock.ts, share.ts, files.ts, swRegister.ts
-│   ├── theme/                 tokens.ts + tokens.gen.ts (20 UiStyles, 9 ThemeChoices), fonts.ts (20 presets)
+│   ├── theme/                 tokens.ts + tokens.gen.ts (20 UiStyles, 9 ThemeChoices)
 │   ├── ui/                    screens/, reader/, chords/, share/, sheets/, components/
 │   ├── strings.gen.ts         GENERATED from upstream/strings.xml + strings/web.xml
 │   ├── sw.ts                  service worker (shell + default font; never the pack)
@@ -81,7 +81,7 @@ Kuki-Labu-IOS/
 ├── tests/                     vitest: domain units, vectors/, data/ (fake-indexeddb), theme contrast
 ├── e2e/                       Playwright WebKit smoke tests on the fixture build
 ├── tools/                     upstream-sync.mjs, gen-strings.mjs, build-fixture-pack.mjs,
-│                              seal.mjs, build-fonts.py, check-budgets.mjs, verify-live.mjs
+│                              seal.mjs, build-fonts.mjs, check-budgets.mjs, verify-live.mjs
 └── .github/workflows/         ci.yml, upstream-watch.yml, preview.yml, deploy.yml
 ```
 
@@ -190,8 +190,8 @@ FTS5 table definition, loaded lazily (decision needed first).
 ## 9. Service worker and offline
 
 - Hand-written `src/sw.ts`, a classic script. It precaches the document (as `/`), the web
-  manifest, the Home Screen icon and the hashed JS and CSS listed by `vite.sw.config.ts`; the
-  default font's four weights join the list when they exist. Cache `shell-<buildHash>`.
+  manifest, the Home Screen icon and the hashed JS, CSS and Inter's four weights listed by
+  `vite.sw.config.ts`. Cache `shell-<buildHash>`.
 - Cache-first for listed files only; every navigation gets `/`. Nothing is added at run time and
   nothing is revalidated in place, so one version's document and assets always match.
 - **Atomic app updates:** a new worker precaches everything, then waits; no `skipWaiting()`
@@ -199,7 +199,7 @@ FTS5 table definition, loaded lazily (decision needed first).
   `updateViaCache: 'none'`; checked when the app becomes visible, at most every 6 hours.
   `platform/swRegister.ts` reports a waiting version and applies it on Reload.
 - **Never answers or caches `/pack/*`**, in any letter case or percent-encoding. Fonts chosen later
-  go to a `fonts-v<n>` runtime cache.
+  are fetched by the app into the `fonts-v1` cache (W-127), which updates keep.
 
 ## 10. Startup and failure behaviour
 
