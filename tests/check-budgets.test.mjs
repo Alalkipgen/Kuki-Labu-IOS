@@ -16,17 +16,17 @@ test('budgets count every static JS/CSS chunk and the service worker', () => {
   assert.deepEqual(overBudget(sizes), []);
 });
 test('an oversized shell or font, or nothing to measure, fails', () => {
-  assert.deepEqual(overBudget(measure([file('a.js', budgets.shellGzip + 1)])), ['app shell JS + CSS is over 145 KiB gzip']);
+  assert.deepEqual(overBudget(measure([file('a.js', budgets.shellGzip + 1)])), ['app shell JS + CSS is over 175 KiB gzip']);
   assert.deepEqual(overBudget(measure([file('a.js', 1), file('fonts/Inter.woff2', budgets.font + 1)])),
     ['the default font is over 100 KB']);
   assert.deepEqual(overBudget(measure([])), ['no built JS or CSS to measure']);
 });
 
 // The cap applies to the sum of all measured chunks, not just initial-load resources.
-test('the static bundle cap is 145 KiB and includes the boundary', () => {
-  assert.equal(budgets.shellGzip, 148480);
+test('the static bundle cap is 175 KiB and includes the boundary', () => {
+  assert.equal(budgets.shellGzip, 179200);
   assert.equal(budgets.font, 102400);
-  assert.deepEqual(overBudget({ shellFiles: 4, shellGzip: 148480, font: 102400 }), []);
-  assert.deepEqual(overBudget({ shellFiles: 4, shellGzip: 148481, font: 102400 }),
-    ['app shell JS + CSS is over 145 KiB gzip']);
+  assert.deepEqual(overBudget({ shellFiles: 4, shellGzip: 179200, font: 102400 }), []);
+  assert.deepEqual(overBudget({ shellFiles: 4, shellGzip: 179201, font: 102400 }),
+    ['app shell JS + CSS is over 175 KiB gzip']);
 });

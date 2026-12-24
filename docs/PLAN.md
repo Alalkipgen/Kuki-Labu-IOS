@@ -255,10 +255,12 @@ fixtures. The corresponding real-iPhone round trip remains a Phase 6 pre-launch 
 5. `share-card` sheet: render before the tap, fallbacks.
 6. All 20 styles × 9 themes, with the contrast test.
 7. UI style studio.
-8. `style-customizer` screens (23 option sets). **Moved to v1.1** (W-125); the settings
-   already exist from Phase 1.
+8. `style-customizer` screens (23 option sets). **Back in v1.0** (W-136, replacing W-125); the
+   settings already exist from Phase 1.
 9. Fonts on demand (`tools/build-fonts.mjs`, font cache; W-128).
-10. Icon packs. **Moved to v1.1** (W-129), with the style customizer that holds their picker.
+10. Icon packs. **Back in v1.0** (W-136, replacing W-129), picked in the style customizer.
+11. Full parity (W-136): horizontal swipe between books and tabs in Library, Search and Saved, and
+    Android's reader ⋮ actions (share text, copy, add to setlist, add to collection).
 
 Drive sync is out of scope for v1 (W-17); no Phase 5 sync spike is required.
 
@@ -300,7 +302,7 @@ Drive sync is out of scope for v1 (W-17); no Phase 5 sync spike is required.
 
 | Item | Budget | Measured now |
 |---|---|---|
-| All static JS/CSS chunks, including the service worker | ≤ 145 KiB (148,480 B) gzip, v1.0 hard ceiling (W-131) | 125,811 B (before the design parity makeover) |
+| All static JS/CSS chunks, including the service worker | ≤ 175 KiB (179,200 B) gzip, v1.0 hard ceiling (W-135) | 139,695 B (before the full parity work, W-136) |
 | Default font (Inter, 4 weights) | ≤ 100 KB | about 96 KB |
 | Sealed pack | warn above 1 MB | about 201 KB (769 KB JSON) |
 | First install total | ≤ 0.5 MB | about 0.36 MB (≈ 3 s at 1 Mbps) |
