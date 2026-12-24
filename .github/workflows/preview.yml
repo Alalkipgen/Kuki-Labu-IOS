@@ -1,0 +1,68 @@
+# On demand only (W-130): the app with Android's synthetic fixture, on the Cloudflare Pages
+# "preview" branch: https://preview.kuki-labu.pages.dev/ — never the production site, never real
+# hymn data or production keys.
+name: Preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: preview
+  cancel-in-progress: false
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    environment:
+      name: preview
+      url: https://preview.kuki-labu.pages.dev/
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Install root tooling
+        run: npm ci
+      - name: Fetch pinned Android source and synthetic fixture
+        run: npm run upstream:fetch
+      - name: Build the app
+        run: |
+          npm run build
+          node tools/check-budgets.mjs dist
+      - name: Stage the synthetic fixture, sealed with a throw-away key
+        run: |
+          node tools/preview-stage.mjs dist
+          # Rebuild the service worker so its version matches the staged index.html.
+          npx --no-install vite build --config vite.sw.config.ts
+          printf 'User-agent: *\nDisallow: /\n' > dist/robots.txt
+          printf '/*\n  X-Robots-Tag: noindex, nofollow\n' > dist/_headers
+      - name: Make sure "preview" is not the production branch
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          production=$(curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/kuki-labu" \
+            | jq -er .result.production_branch)
+          echo "Production branch: $production"
+          if [ "$production" = preview ]; then
+            echo '::error::"preview" is the production branch of the Pages project; not deploying.'
+            exit 1
+          fi
+      - name: Deploy to the preview branch
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          npx --yes wrangler@4.177.0 pages deploy dist --project-name=kuki-labu --branch=preview \
+            --commit-dirty=true | tee "$RUNNER_TEMP/deploy.log"
+          run_url=$(grep -oE 'https://[a-z0-9-]+\.kuki-labu\.pages\.dev' "$RUNNER_TEMP/deploy.log" | head -n 1 || true)
+          {
+            echo '## Preview deployed (synthetic test hymns only)'
+            echo
+            echo 'Open: https://preview.kuki-labu.pages.dev/'
+            if [ -n "$run_url" ]; then echo; echo "This run only: $run_url"; fi
+          } >> "$GITHUB_STEP_SUMMARY"

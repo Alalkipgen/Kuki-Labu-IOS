@@ -81,7 +81,7 @@ Kuki-Labu-IOS/
 ├── tests/                     vitest: domain units, vectors/, data/ (fake-indexeddb), theme contrast
 ├── e2e/                       Playwright WebKit smoke tests on the fixture build
 ├── tools/                     upstream-sync.mjs, gen-strings.mjs, build-fixture-pack.mjs,
-│                              seal.mjs, build-fonts.mjs, check-budgets.mjs, verify-live.mjs
+│                              seal.mjs, build-fonts.mjs, preview-stage.mjs, check-budgets.mjs, verify-live.mjs
 └── .github/workflows/         ci.yml, upstream-watch.yml, preview.yml, deploy.yml
 ```
 
@@ -222,7 +222,7 @@ FTS5 table definition, loaded lazily (decision needed first).
 | `ci.yml` → `compat` | every PR and push | `npm run upstream:fetch`; build the fixture pack with Android's `pack_data.py`; seal with `PackSeal.java` and open with `packOpen.ts`, and the reverse with `tools/seal.mjs`, each with a throw-away key; the fixture golden set must give Android's exact top-3; the fixture build data (`tools/fixture-pack.mjs`) must import |
 | `ci.yml` → `e2e` | every PR and push | Playwright **WebKit** on the fixture build: boot, open a hymn, search, favourite, setlist, backup save and restore, offline reload |
 | `upstream-watch.yml` | weekly, on demand | docs/UPSTREAM.md §5 |
-| `preview.yml` | on demand, environment `preview` | the fixture build to a Cloudflare preview URL (a different origin from production) |
+| `preview.yml` | on demand, environment `preview` | the app with the synthetic fixture to `preview.kuki-labu.pages.dev`, noindex, never production (W-130) |
 | `deploy.yml` | on demand from `main`, environment `web` (owner approves) | docs/DATA.md §5 |
 
 The `compat` job now runs `tools/compat-check.mjs`: it reports not applicable until pack, sealing or
