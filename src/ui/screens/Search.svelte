@@ -11,6 +11,7 @@
   import BookBar from '../components/BookBar.svelte';
   import HymnRow from '../components/HymnRow.svelte';
   import Icon from '../components/Icon.svelte';
+  import { pager } from '../components/pager.ts';
 
   let query = $state('');
   let book = $state('');
@@ -23,6 +24,7 @@
   const view = $derived(searchView(corpus.records, corpus.books, corpus.variants, query, book || null));
   const groups = $derived(groupsOf(view.hits));
   const filters = $derived([{ id: '', title: strings.search_book_all }, ...corpus.books]);
+  const filterIndex = $derived(Math.max(0, filters.findIndex((item) => item.id === book)));
   const bookTitle = (id: string): string => corpus.books.find((item) => item.id === id)?.title ?? id;
   const opened = $derived(historyState.rows.filter((row) => !book || row.bookId === book).slice(0, 4)
     .flatMap((row) => corpus.summaries.filter((item) => item.bookId === row.bookId && item.number === row.number).map(toRow)));
@@ -49,7 +51,7 @@
       <div class="books"><BookBar label={strings.search_book_filter} books={filters} selected={book} onselect={(id) => (book = id)} /></div>
     {/if}
   </header>
-  <div class="content">
+  <div class="content" {@attach pager(() => ({ index: filterIndex, count: corpus.books.length > 1 ? filters.length : 0, onselect: (index) => { book = filters[index]?.id ?? book; } }))}>
     {#if recentSearches.failed}<p role="status">{strings.web_recent_save_failed}</p>{/if}
     {#if !query.trim()}
       {#if recentSearches.items.length}

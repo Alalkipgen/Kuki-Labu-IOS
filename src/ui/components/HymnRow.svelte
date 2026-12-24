@@ -15,7 +15,7 @@
   }
 </script>
 
-<a href={path} onclick={open}>
+<a href={path} data-row draggable="false" onclick={open}>
   <span class="number">{number}</span>
   <span class="text"><span class="title">{title}</span>{@render children?.()}</span>
 </a>

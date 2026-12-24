@@ -9,6 +9,7 @@
   import HymnRow from '../components/HymnRow.svelte';
   import Icon from '../components/Icon.svelte';
   import Sheet from '../components/Sheet.svelte';
+  import { pager } from '../components/pager.ts';
   import History from './History.svelte';
   import Setlists from './Setlists.svelte';
 
@@ -67,7 +68,7 @@
       <button type="button" role="tab" id="saved-{value}" aria-selected={tab === value} aria-controls="saved-panel" onclick={() => pick(value)}>{tabLabel(value)}</button>
     {/each}
   </div>
-  <div id="saved-panel" role="tabpanel" aria-labelledby="saved-{tab}">
+  <div id="saved-panel" role="tabpanel" aria-labelledby="saved-{tab}" {@attach pager(() => ({ index: tabs.indexOf(tab), count: tabs.length, onselect: (index) => pick(tabs[index] ?? tab) }))}>
   {#if tab === 'setlists'}
     {#key setlistsTurn}<Setlists />{/key}
   {:else if tab === 'history'}

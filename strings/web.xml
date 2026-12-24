@@ -128,4 +128,7 @@
     <!-- The type samples on Settings rows and the text size slider's ends. -->
     <string name="web_glyph_aa">Aa</string>
     <string name="web_glyph_a">A</string>
+    <!-- The reader's More options: Share text and Copy when the system refuses. -->
+    <string name="web_share_text_failed">Couldn\'t share this hymn.</string>
+    <string name="web_copy_failed">Couldn\'t copy the lyrics.</string>
 </resources>

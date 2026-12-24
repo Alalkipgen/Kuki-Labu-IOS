@@ -24,4 +24,7 @@ export interface ReaderAdapter {
   startKeepAwake: () => () => void;
   loadAutoScroll: (key: string) => Promise<AutoScrollSettings>;
   saveAutoDuration: (key: string, value: number | null) => Promise<void>;
+  // The ⋮ sheet's Share text and Copy: 'unsupported' where the browser has no share sheet.
+  shareText: (text: string) => Promise<'shared' | 'cancelled' | 'unsupported'>;
+  copyText: (text: string) => Promise<boolean>;
 }

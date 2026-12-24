@@ -32,6 +32,7 @@ import type { ReaderVisibilityKey } from './models/readerVisibility.ts';
 import { readUserChords, saveUserChords } from './data/userChords.ts';
 import { readFileText, shareFile, shareSetlist, canShareFile, shareOrDownload } from './platform/files.ts';
 import { copyText } from './platform/clipboard.ts';
+import { shareText } from './platform/shareText.ts';
 import { detectBrowser, detectDisplayMode, supportsHomeScreenWakeLock } from './platform/env.ts';
 import { keepScreenAwake } from './platform/wakeLock.ts';
 import { requestPersistence } from './platform/persist.ts';
@@ -188,7 +189,7 @@ app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration } });
+mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText } });
 void boot();
 void drawStoredLook().catch(() => {});
 void userDb().then((db) => fonts.connect({ read: () => readFontPreset(db), save: (preset) => writeFontPreset(db, preset),

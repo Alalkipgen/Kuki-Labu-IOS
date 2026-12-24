@@ -27,13 +27,15 @@
   import { forHymn, type Hymn } from '../../domain/chordPro.ts';
   import ChordEditor from '../components/ChordEditor.svelte';
   import LyricCardSheet from '../share/LyricCardSheet.svelte';
-  import { sections as shareSections } from '../../domain/shareText.ts';
+  import { fullHymn, hymn as hymnText, sections as shareSections } from '../../domain/shareText.ts';
   import { display as chordName } from '../../domain/chordPalette.ts';
   import LyricLine from '../components/LyricLine.svelte';
   import Icon from '../components/Icon.svelte';
   import AutoScroll from '../components/AutoScroll.svelte';
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
+  import MoreSheet from '../components/MoreSheet.svelte';
+  import AddToSheet from '../components/AddToSheet.svelte';
   import ReadingSheet, { type ReadingSaves } from '../components/ReadingSheet.svelte';
 
   let { bookId, number, setlistId, adapter, saves, focus = $bindable(false), readerScroll }: {
@@ -88,6 +90,27 @@
   let chordNotice = $state.raw<{ text: string; alert?: boolean; undo?: () => void } | null>(null);
   let more = $state(false);
   let card = $state(false);
+  let adding = $state<'setlist' | 'collection' | null>(null);
+  // Android's snackbar: a short note over the dock (Copied, Added to …), gone after four seconds.
+  let notice = $state.raw<{ text: string; alert?: boolean } | null>(null);
+  const say = (text: string, alert = false) => { notice = { text, alert }; };
+  $effect(() => { if (!notice) return; const timer = setTimeout(() => { notice = null; }, 4000); return () => clearTimeout(timer); });
+  async function copy(text: string): Promise<void> {
+    const ok = await adapter.copyText(text);
+    say(ok ? strings.reader_copied : strings.web_copy_failed, !ok);
+  }
+  function shareHymn(): void {
+    if (!entry) return;
+    const text = hymnText(entry);
+    // Called straight from the tap, so iOS keeps the user activation the share sheet needs; a dismissed sheet says nothing.
+    void adapter.shareText(text).then((result) => (result === 'unsupported' ? copy(text) : undefined)).catch(() => say(strings.web_share_text_failed, true));
+    more = false;
+  }
+  function copyHymn(): void {
+    if (!entry) return;
+    more = false;
+    void copy(fullHymn(entry, strings.reader_chorus));
+  }
   const bookChords = $derived(entry !== null && forHymn(entry.text.verses, entry.text.chords, entry.text.chorus, entry.text.chorusChords) !== null);
   function editChords(replace = false): void {
     if (!entry) return;
@@ -260,7 +283,7 @@
   $effect(() => {
     const key = { bookId, number };
     let active = true;
-    status = 'loading'; entry = null; expanded = []; editing = null; askReplace = false; chordNotice = null; more = false; card = false; readingOpen = false; themeUndo = null;
+    status = 'loading'; entry = null; expanded = []; editing = null; askReplace = false; chordNotice = null; more = false; card = false; adding = null; notice = null; readingOpen = false; themeUndo = null;
     void Promise.all([adapter.readEntry(key), adapter.readFullChorus(), adapter.readSolfaSetting(), adapter.readTypography(), adapter.readBackground(), adapter.readLayout(), adapter.readChords(key)]).then(([value, full, solfa, format, background, storedLayout, own]) => {
       if (!active) return;
       fullChorus = full; showSolfa = solfa; chordSource = own; typography = format; applyLook(storedLayout, background); entry = value; status = value ? 'ready' : 'failed'; if (value) historyState.record(key);
@@ -354,19 +377,17 @@
   </article>
   {#if readerScroll}
     {#key songKey(bookId, number)}
-      <AutoScroll autoStart={autoContinue} onadvance={list && run.next ? () => go(1, true) : null} scroll={readerScroll} settings={scrollSettings} saving={readingBusy} failed={scrollFailed || (readingFailed && !readingOpen)} onduration={setDuration} hidden={focus} lineHeight={typography.size * typography.lineHeight} previous={adjacent[0]} next={adjacent[1]} previousLabel={prevLabel()} nextLabel={nextLabel()} onprevious={() => go(-1)} onnext={() => go(1)} onenterfocus={() => { focus = true; }} favourite={saved.contains({ bookId, number })} favouriteBusy={!saved.ready || saved.busy} favouriteFailed={saved.failed} onfavourite={() => saved.toggle({ bookId, number })} canUndo={saved.undoValue?.kind === 'favourite'} onundo={() => saved.undo()} />
+      <AutoScroll autoStart={autoContinue} onadvance={list && run.next ? () => go(1, true) : null} scroll={readerScroll} settings={scrollSettings} saving={readingBusy} failed={scrollFailed || (readingFailed && !readingOpen)} onduration={setDuration} hidden={focus} lineHeight={typography.size * typography.lineHeight} previous={adjacent[0]} next={adjacent[1]} previousLabel={prevLabel()} nextLabel={nextLabel()} onprevious={() => go(-1)} onnext={() => go(1)} onenterfocus={() => { focus = true; }} favourite={saved.contains({ bookId, number })} favouriteBusy={!saved.ready || saved.busy} favouriteFailed={saved.failed} onfavourite={() => saved.toggle({ bookId, number })} canUndo={saved.undoValue?.kind === 'favourite'} onundo={() => saved.undo()} {notice} />
     {/key}
   {/if}
   {#if focus}<button type="button" class={['focus-exit', { dim: focusDim }]} aria-label={strings.reader_focus_exit} onclick={() => { focus = false; }}><Icon name="close" /></button>{/if}
   {#if more}
-    <Sheet title={strings.reader_more_options} closeLabel={strings.jump_close} onclose={() => (more = false)}>
-      <div class="ask">
-        <button type="button" onclick={() => { more = false; card = true; }}>{strings.reader_lyric_card}</button>
-        {#if chords}<button type="button" onclick={shareChords}>{strings.reader_share_chords}</button>{/if}
-        <!-- Any file, as on Android: a .cho picker filter greys files out on iOS. -->
-        <label class="pick-file">{strings.reader_import_chords}<input type="file" onchange={(event) => void importChords(event.currentTarget)} /></label>
-      </div>
-    </Sheet>
+    <MoreSheet number={entry.number} title={view.title} bookTitle={book?.title ?? null} chords={!!chords} onclose={() => (more = false)}
+      onsetlist={() => { more = false; adding = 'setlist'; }} oncollection={() => { more = false; adding = 'collection'; }} oncard={() => { more = false; card = true; }}
+      onshare={shareHymn} oncopy={copyHymn} onsharechords={shareChords} onimport={(input) => void importChords(input)} />
+  {/if}
+  {#if adding}
+    <AddToSheet kind={adding} entry={{ bookId: entry.bookId, number: entry.number }} onnotice={say} onclose={() => (adding = null)} />
   {/if}
   {#if readingOpen}
     <ReadingSheet size={typography.size} spacing={Math.max(0, spacings.indexOf(typography.lineHeight))} solfa={showSolfa} {fullChorus} chordsLabel={chords ? strings.reader_edit_chords : strings.reader_add_chords}
@@ -440,9 +461,6 @@
   .chord-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
   .centered .chord-actions { justify-content: center; }
   .ask { display: flex; flex-direction: column; gap: 8px; }
-  .pick-file { position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--kl-accent); cursor: pointer; }
-  .pick-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .pick-file:focus-within { outline: 2px solid var(--kl-accent); border-radius: 8px; }
   .ask .danger { color: var(--kl-error); }
   .chord-chip { min-width: 44px; padding: 0 14px; border: 1px solid var(--kl-badge-border); border-radius: 999px; font-size: 14px; font-weight: 600; }
   .chord-chip[aria-pressed="true"] { background: var(--kl-badge-bg); color: var(--kl-badge-text); }

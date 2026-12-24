@@ -109,6 +109,13 @@ full-width bar instead. Tab screens scroll beneath it and end with room for it (
   the last hymn read ("Continue · #12", with the book's name when it is another book); "All hymns"
   with the count and a joined 1–9 | A–Z toggle; the list is one panel with accent numbers and
   hairlines; the # button floats above the tab dock.
+- **Paging** (W-137, Android's `CategoryPager`): in Library a sideways drag over the list turns to
+  the next or previous book, in Search to the next book filter (All first), and in Saved to the
+  next tab. The page follows the finger and settles with the reader's `PageSwipe` thresholds; with
+  reduced motion it switches without the glide. `touch-action: pan-y` keeps vertical scrolling
+  native; drags that start on a field, button, chip or link, or within 28 px of the left edge
+  (iOS's back swipe), are left alone. A drag over a hymn row turns the page and never opens the
+  row. The book bar and tabs stay the tap way to every page.
 - **Keypad:** Android's `NumberPadSheet` as an in-app keypad with the `NumberJump` rules. The iOS
   keyboard never opens for numbers.
 - **Search:** one field over number, title, first line, lyric lines and writer; results grouped with
@@ -154,6 +161,15 @@ chip (`SolfaLine`, "Doh is B♭ · …"), text size and spacing (`ReadingFormat`
   reader layout cards, Light / Dark / Sepia / Aura theme cards (Undo when customizations reset)
   and the background circles (Auto, Sky, Lavender, Cream, Mint, Night). Changes apply at once and
   are saved where Settings saves them.
+- **More (⋮)** (W-137, Android's `MoreSheet`): the hymn as a 56 px accent number tile with its
+  title (two lines) and book, then rows with a tinted icon and ›: Add to setlist, Add to
+  collection, Lyric card, Share text, Copy, Share chords (when the hymn has chords) and Import
+  chords. Share text sends "number. title" and the first verse to the iOS share sheet (a
+  dismissed sheet says nothing; without one it copies instead); Copy puts the whole hymn on the
+  clipboard and says Copied. Add to setlist lists each setlist with its size and ⊕, or ✓ Added
+  when the hymn is in it; Add to collection uses checkboxes that apply at once. Both end with
+  "+ New …", a name field and Create, and confirm with "Added to …" over the dock. Android's
+  long-press tip is left out: the web reader has no verse long-press yet.
 - **Page colours** apply to the page, its bar and dock only (`.paged`); sheets keep the look's
   own colours, so a Night page never gives a dark-on-dark sheet.
 
@@ -231,6 +247,9 @@ chip (`SolfaLine`, "Doh is B♭ · …"), text size and spacing (`ReadingFormat`
   text, 3:1 large text and pills).
 - **Reader controls:** the top bar and dock buttons are at least 44 px and stay above the page;
   the Show pills and theme cards carry `aria-pressed`; the dock's glyph buttons have spoken names.
+- **Paging and More:** every swipe page is also a book bar button or tab; the ⋮ rows are 56 px
+  buttons named with Android's spoken labels ("Share hymn", "Copy to clipboard"), the collection
+  rows are real checkboxes, and "Copied" / "Added to …" are status messages.
 - Nothing by colour alone; every gesture has a button; `prefers-reduced-motion` is honoured.
 
 ## 11. Writing in the app
