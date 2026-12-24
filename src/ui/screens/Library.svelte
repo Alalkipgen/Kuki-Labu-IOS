@@ -12,6 +12,7 @@
   import Icon from '../components/Icon.svelte';
   import NumberPad from '../components/NumberPad.svelte';
   import Sheet from '../components/Sheet.svelte';
+  import { pager } from '../components/pager.ts';
   import { router } from '../../state/router.svelte.ts';
 
   // Opt-in, as on Android (D-40); its setting comes with the style customizer (Phase 5).
@@ -24,6 +25,7 @@
   const places = new Map<string, number>();
 
   const bookId = $derived(picked ?? corpus.books[0]?.id ?? '');
+  const bookIndex = $derived(Math.max(0, corpus.books.findIndex((book) => book.id === bookId)));
   const rows = $derived(bookRows(corpus.summaries, bookId, alpha));
   const digits = $derived(String(rows.reduce((most, row) => Math.max(most, row.number), 0)).length);
   const daily = $derived(showHymnOfDay ? hymnOfDay(corpus.summaries, new Date()) : null);
@@ -66,7 +68,7 @@
       <BookBar books={corpus.books} selected={bookId} onselect={(id) => show(id, alpha)} />
     </header>
   {/if}
-  <div class="list" bind:this={list}>
+  <div class="list" bind:this={list} {@attach pager(() => ({ index: bookIndex, count: corpus.books.length, onselect: (index) => { const book = corpus.books[index]; if (book) void show(book.id, alpha); } }))}>
     {#if corpus.status !== 'loading' && !corpus.books.length}
       <p class="empty">{strings.library_no_books}</p>
     {:else if corpus.books.length}

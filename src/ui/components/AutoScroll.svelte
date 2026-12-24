@@ -9,8 +9,8 @@
   import { formatString, strings } from '../../strings.gen.ts';
   import Icon from './Icon.svelte';
 
-  let { scroll, settings, saving, failed, onduration, hidden, lineHeight, previous, next, previousLabel, nextLabel, onprevious, onnext, onenterfocus, favourite, favouriteBusy, favouriteFailed, onfavourite, canUndo, onundo, autoStart, onadvance }: {
-    autoStart: boolean; onadvance: (() => void) | null;
+  let { scroll, settings, saving, failed, onduration, hidden, lineHeight, previous, next, previousLabel, nextLabel, onprevious, onnext, onenterfocus, favourite, favouriteBusy, favouriteFailed, onfavourite, canUndo, onundo, autoStart, onadvance, notice = null }: {
+    autoStart: boolean; onadvance: (() => void) | null; notice?: { text: string; alert?: boolean } | null;
     scroll: HTMLElement; settings: AutoScrollSettings | null; saving: boolean; failed: boolean; onduration: (value: number) => void; hidden: boolean; lineHeight: number;
     previous: number | null; next: number | null; previousLabel: string; nextLabel: string;
     onprevious: () => void; onnext: () => void; onenterfocus: () => void; favourite: boolean; favouriteBusy: boolean; favouriteFailed: boolean; onfavourite: () => void; canUndo: boolean; onundo: () => void;
@@ -73,6 +73,7 @@
 <div class="autoscroll paged" {hidden}>
   {#if failed}<p class="note" role="alert">{strings.web_settings_save_failed}</p>{/if}
   {#if favouriteFailed}<p class="note" role="alert">{strings.web_saved_failed}</p>{/if}
+  {#if notice}<p class="note" role={notice.alert ? 'alert' : 'status'}>{notice.text}</p>{/if}
   {#if canUndo}<div class="note undo"><span>{strings.favourites_removed}</span><button type="button" onclick={onundo}>{strings.undo}</button></div>{/if}
   <!-- Always read out; seen only while counting down. -->
   <div class={['status', seconds > 0 || advanceSeconds > 0 ? 'note' : 'unseen']} aria-live="polite">{statusText()}</div>

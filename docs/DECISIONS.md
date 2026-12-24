@@ -707,3 +707,13 @@ cites a decision only after naming the feature.
   horizontal paging (swipe between books in Library and Search, and between the Saved tabs) and
   the reader ⋮ actions the web still lacks (share text, copy lyrics, add to setlist, add to
   collection). They land as three feature PRs after this gate change, each under the W-135 ceiling.
+- **Swipe paging and the reader ⋮ actions (W-137, 2026-12-24).** The first W-136 PR. Library
+  books, Search book filters and the Saved tabs page with a sideways drag through one attachment
+  (`src/ui/components/pager.ts`) that reuses the reader's `PageSwipe` follow-and-settle rules,
+  sets `touch-action: pan-y`, ignores drags from controls and the 28 px left edge and skips the
+  glide with reduced motion. Hymn rows are the page, so a drag that starts on one still turns it
+  and its click is swallowed; rows are `draggable="false"` so a desktop link drag never steals the
+  gesture. The ⋮ sheet follows Android's `MoreSheet`, `AddToSetlistSheet` and
+  `AddToCollectionSheet`; the web adds a fallback (no share sheet → copy) and two strings for a
+  refused share or copy (`web_share_text_failed`, `web_copy_failed`). Android's long-press tip is
+  omitted until a verse long-press exists.
