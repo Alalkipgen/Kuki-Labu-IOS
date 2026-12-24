@@ -208,7 +208,7 @@ FTS5 table definition, loaded lazily (decision needed first).
 |---|---|
 | Opened in a browser tab | Install guide; no pack download in the tab (storage is not shared with the Home Screen app). |
 | Opened in an in-app browser | "Open in Safari" with Copy link. |
-| Home Screen app, no corpus | Welcome and first download (size shown). Offline: "Connect once to download the hymns". |
+| Home Screen app, no corpus | Library offers Download hymns; a tap checks and installs through the existing update flow, with progress, unavailable and retry feedback. Nothing downloads automatically. |
 | Download or verification fails | Error with Try again; nothing is written; an existing corpus stays. |
 | Corpus missing later (storage evicted) | Offer the download again; user data is checked separately. |
 | User data missing | "Restore from backup" first on the Saved tab. |

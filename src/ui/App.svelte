@@ -60,7 +60,7 @@
         {#each TABS as tab (tab)}
           <main class={['tab', { active: router.tab === tab }]}>
             {#if tab === 'library'}
-              <Library />
+              <Library {hymnUpdates} />
             {:else if tab === 'search'}
               <Search />
             {:else if tab === 'settings'}
