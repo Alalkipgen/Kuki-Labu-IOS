@@ -232,7 +232,7 @@ manifest code exists, then requires the matching `tests/compat/` suite and Andro
 WebKit on Linux is not iOS Safari: it catches engine breaks early, and the device QA in
 docs/PLAN.md §6 stays required.
 
-**Budgets** (`tools/check-budgets.mjs`): all static JS/CSS chunks, including the service worker, ≤ 125 KiB (128,000 B) gzip in total (the v1.0 hard ceiling, W-114); the default font ≤ 100 KiB;
+**Budgets** (`tools/check-budgets.mjs`): all static JS/CSS chunks, including the service worker, ≤ 145 KiB (148,480 B) gzip in total (the v1.0 hard ceiling, W-131); the default font ≤ 100 KiB;
 the sealed pack warns above 1 MB; on the floor device, offline cold start to the Library < 1.5 s,
 search per keystroke < 50 ms, pack import < 3 s.
 
@@ -240,7 +240,7 @@ search per keystroke < 50 ms, pack import < 3 s.
 
 | Dependency | Why | Note |
 |---|---|---|
-| `svelte` 5, `vite`, `@sveltejs/vite-plugin-svelte`, `typescript` | UI and build | all static JS/CSS chunks ≤ 125 KiB gzip |
+| `svelte` 5, `vite`, `@sveltejs/vite-plugin-svelte`, `typescript` | UI and build | all static JS/CSS chunks ≤ 145 KiB gzip |
 | `svelte-check`, `vitest`, `fake-indexeddb`, `@playwright/test` | checks and tests | dev only |
 | `fflate` (inflate only) | gunzip where `DecompressionStream` is missing (iOS < 16.4) | bundled statically, used only there (sealed pack, W-54) |
 | `wrangler` | deploy to Cloudflare Pages | CI only |

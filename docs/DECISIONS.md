@@ -654,3 +654,11 @@ cites a decision only after naming the feature.
   `tools/preview-stage.mjs` adds a preview-only script that installs the same opened fixture into
   the browser, as the browser tests do. `robots.txt` and `_headers` (noindex) are written only into
   the preview's `dist/`; without a `404.html`, Pages serves deep links as `index.html`.
+
+- **Static bundle ceiling for design parity (W-131, 2026-12-24).** Replaces the W-114 figure.
+  The owner approves 145 KiB (148,480 bytes) gzip for all static JS/CSS chunks, including the
+  service worker, as the v1.0 hard ceiling, for the Phase 5 exit review: the side-by-side design
+  parity makeover with the Android APK (glass surfaces, floating tab bar, Settings rows and
+  sheets, the reader dock and Reading sheet). `main` measured 125,811 bytes before it. The
+  default font cap stays 100 KiB (102,400 bytes; Inter measured 94,352 bytes). Only this
+  change touches `tools/check-budgets.mjs`; a design PR that goes over the ceiling stops unmerged.
