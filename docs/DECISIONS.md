@@ -735,3 +735,17 @@ cites a decision only after naming the feature.
   themes plugin in `vite.themes.ts`, which `vitest.config.ts` loads on its own so unit tests never
   import the font builder (`subset-font`). The icon pack choice is saved here and drawn by the icon
   packs PR. The shell grows from 144,261 to 166,461 bytes gzip (of 179,200; W-135).
+- **Icon packs (W-139, 2026-12-24).** The third W-136 PR, Phase 5 item 10. Android's six packs
+  (`AppIcons.kt`: Music Studio, Minimal Line, Bold Compass, Tech Grid, Sacred Hymn, Vinyl Pop) are
+  picked on the Customizer's Icons tab and saved as the existing `iconPack` override, so backups
+  keep them unchanged. As Android's `LocalAppIcons`, a pack swaps only the four tab icons (the
+  filled twin on the open tab), the Search field's icon and the favourite (outlined, filled once
+  saved) and shares every other icon; the Customizer's tiles and its dock sample draw the draft
+  pack. The other five packs' 41 Material Symbols paths are copied inline from Android's
+  `Symbols.kt` (`src/theme/iconPacks.ts`) instead of the SVG sprite DESIGN.md planned: iOS 15's
+  WebKit loads `<use href="sprite.svg#…">` around the service worker (WebKit bug 194948, fixed in
+  Safari 16), so a sprite would go blank offline on the iOS 15.4 floor, and the source audit
+  allows no fetch or dynamic import outside its listed files. Android's filled twins of the
+  search-style icons are the same path and stay so; its `autoMirror` (right-to-left only) is not
+  needed. The pack rides in the first-paint mirror (`kl.look_custom`) so a reload draws it before
+  IndexedDB answers. The shell grows from 166,461 to 171,530 bytes gzip (of 179,200; W-135).

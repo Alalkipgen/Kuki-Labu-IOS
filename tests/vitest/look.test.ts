@@ -7,7 +7,7 @@ import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
 import { readLook, saveOverrides } from '../../src/data/lookSettings.ts';
 import { parse } from '../../src/domain/backup.ts';
 import { defaults } from '../../src/domain/uiVariants.ts';
-import { applyCustomLook, applyLook, CUSTOM_LOOK_KEY } from '../../src/platform/look.ts';
+import { applyCustomLook, applyLook, CUSTOM_LOOK_KEY, mirroredIconPack } from '../../src/platform/look.ts';
 
 afterEach(() => vi.unstubAllGlobals());
 const open = () => openDatabase(userSchema, new IDBFactory() as unknown as globalThis.IDBFactory);
@@ -62,12 +62,26 @@ describe('look', () => {
     const stored = new Map<string, string>();
     vi.stubGlobal('document', { documentElement: root });
     vi.stubGlobal('localStorage', { setItem: (k: string, v: string) => stored.set(k, v), removeItem: (k: string) => stored.delete(k) });
-    applyCustomLook('--kl-accent:rgba(13, 148, 136, 1);--kl-radius-card:4px', 'SEPARATE_CARDS', 'NEON_GLOW');
+    applyCustomLook('--kl-accent:rgba(13, 148, 136, 1);--kl-radius-card:4px', 'SEPARATE_CARDS', 'NEON_GLOW', 'ROUNDED');
     expect([...props]).toEqual([['--kl-font', 'Lora'], ['--kl-accent', 'rgba(13, 148, 136, 1)'], ['--kl-radius-card', '4px']]);
     expect(root.dataset).toEqual({ list: 'SEPARATE_CARDS', slider: 'NEON_GLOW' });
-    expect(JSON.parse(stored.get(CUSTOM_LOOK_KEY)!)).toEqual({ css: '--kl-accent:rgba(13, 148, 136, 1);--kl-radius-card:4px', list: 'SEPARATE_CARDS', slider: 'NEON_GLOW' });
-    applyCustomLook('', 'ONE_PANEL', 'SLIM_MINIMAL');
+    expect(JSON.parse(stored.get(CUSTOM_LOOK_KEY)!)).toEqual({ css: '--kl-accent:rgba(13, 148, 136, 1);--kl-radius-card:4px', list: 'SEPARATE_CARDS', slider: 'NEON_GLOW', pack: 'ROUNDED' });
+    applyCustomLook('', 'ONE_PANEL', 'SLIM_MINIMAL', 'ROUNDED');
     expect([...props]).toEqual([['--kl-font', 'Lora']]);
     expect(stored.has(CUSTOM_LOOK_KEY)).toBe(false);
+  });
+
+  it('mirrors a chosen icon pack alone for the first render (W-139)', () => {
+    const root = { dataset: {} as Record<string, string>, style: { setProperty: () => {}, removeProperty: () => {}, [Symbol.iterator]: () => [][Symbol.iterator]() } };
+    const stored = new Map<string, string>();
+    vi.stubGlobal('document', { documentElement: root });
+    vi.stubGlobal('localStorage', { getItem: (k: string) => stored.get(k) ?? null, setItem: (k: string, v: string) => stored.set(k, v), removeItem: (k: string) => stored.delete(k) });
+    expect(mirroredIconPack()).toBeUndefined();
+    applyCustomLook('', 'ONE_PANEL', 'SLIM_MINIMAL', 'WORSHIP_CLASSIC');
+    expect(mirroredIconPack()).toBe('WORSHIP_CLASSIC');
+    applyCustomLook('', 'ONE_PANEL', 'SLIM_MINIMAL', 'ROUNDED');
+    expect(mirroredIconPack()).toBeUndefined();
+    stored.set(CUSTOM_LOOK_KEY, '{');
+    expect(mirroredIconPack()).toBeUndefined();
   });
 });
