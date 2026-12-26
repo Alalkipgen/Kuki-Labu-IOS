@@ -779,3 +779,10 @@ cites a decision only after naming the feature.
   popped entry is pushed back with its own state and path, and the Customizer opens its discard
   sheet. Keep editing keeps the draft; Discard releases the hold before stepping back, so it leaves
   once and never traps history. Other screens are unchanged.
+- **Hymn transport idle timeout (W-143, 2026-12-26).** The reviewed transport (W-113) now aborts a
+  request through an AbortController when the response headers or any next chunk take longer than 30
+  seconds; the limit restarts for every chunk, so slow but moving downloads still finish. The read
+  rejects cleanly, which releases the manual update flow for another try while its busy guard still
+  refuses a duplicate request in the meantime. The byte-exact contract and its synthetic tests
+  (stalled fetch, stalled mid-stream read, no timer left behind) change together; signature and pack
+  checks are unchanged.

@@ -42,4 +42,28 @@ describe('manual hymn update flow', () => {
     expect((await flow.check()).kind).toBe('notSigned'); expect(await flow.install()).toEqual({ kind: 'unavailable' });
     expect(read).toHaveBeenCalledTimes(2);
   });
+  it('a stalled download fails cleanly: no second request meanwhile, and the next check runs', async () => {
+    const { trust } = await fixture();
+    vi.useFakeTimers();
+    const fetch = vi.fn((_path: string, _options: RequestInit) => new Promise<Response>(() => {}));
+    vi.stubGlobal('fetch', fetch);
+    try {
+      const flow = createHymnUpdateFlow({ trust, installed: async () => ({ dataVersion: 0, contentHash: null }), appVersion: 1, db: async () => ({} as IDBDatabase) });
+      const first = flow.check();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetch).toHaveBeenCalledTimes(2);
+      // Still waiting: a second tap does not start a duplicate download.
+      expect(await flow.check()).toEqual({ kind: 'error' });
+      expect(fetch).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(30000);
+      expect(await first).toEqual({ kind: 'error' });
+      expect(fetch.mock.calls.every(([, options]) => options.signal?.aborted)).toBe(true);
+      // The stall released the flow, so the next check asks again.
+      const again = flow.check();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetch).toHaveBeenCalledTimes(4);
+      await vi.advanceTimersByTimeAsync(30000);
+      expect(await again).toEqual({ kind: 'error' });
+    } finally { vi.useRealTimers(); vi.unstubAllGlobals(); }
+  });
 });
