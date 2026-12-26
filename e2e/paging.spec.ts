@@ -20,6 +20,16 @@ async function drag(page: Page, from: { x: number; y: number }, to: { x: number;
   await page.mouse.move(to.x, to.y, { steps: 8 }); await page.mouse.up();
 }
 
+// A synthetic touch pointer event at a point; every touch has its own pointerId, as on iOS.
+async function touch(page: Page, id: number, type: string, x: number, y: number): Promise<void> {
+  await page.evaluate(([id, type, x, y]) => {
+    document.elementFromPoint(x, y)?.dispatchEvent(new PointerEvent(type, {
+      pointerId: id, pointerType: 'touch', isPrimary: true, button: type === 'pointermove' ? -1 : 0,
+      buttons: type === 'pointerup' ? 0 : 1, clientX: x, clientY: y, bubbles: true, cancelable: true,
+    }));
+  }, [id, type, x, y] as const);
+}
+
 for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }]) {
   const left = viewport.width * 0.85, right = viewport.width * 0.2;
   test.describe(`${viewport.width}x${viewport.height}`, () => {
@@ -65,6 +75,35 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
       await expect(page).toHaveURL(/\/reader\/ladeilhen\/1$/);
     });
 
+    test('a touch whose release the page never hears leaves later drags working', async ({ page }) => {
+      const lost = async (y: number) => {
+        const nav = (await page.locator('nav').first().boundingBox())!;
+        await touch(page, 1, 'pointerdown', left, y);
+        await touch(page, 1, 'pointerup', nav.x + nav.width / 2, nav.y + nav.height / 2);
+      };
+      const swipe = async (y: number) => {
+        await touch(page, 2, 'pointerdown', left, y);
+        for (let step = 1; step <= 8; step++) await touch(page, 2, 'pointermove', left + (right - left) * step / 8, y);
+        await touch(page, 2, 'pointerup', right, y);
+      };
+      await page.goto('/');
+      const library = page.locator('.library'), list = library.locator('.list');
+      const book = (name: string) => library.getByRole('button', { name, exact: true });
+      await expect(book('Houbungla')).toHaveAttribute('aria-pressed', 'true');
+      let y = (await list.locator('a[data-row]').first().boundingBox())!.y + 20;
+      await lost(y);
+      await swipe(y);
+      await expect(book('Ladeilhen')).toHaveAttribute('aria-pressed', 'true');
+      await page.goto('/saved');
+      const tab = (name: string) => page.getByRole('tab', { name });
+      await expect(tab(strings.favourites_title)).toHaveAttribute('aria-selected', 'true');
+      // The panel fills in after the tab shows, so look for a free spot until there is one.
+      await expect(async () => { y = await freeY(page.locator('#saved-panel'), left); }).toPass();
+      await lost(y);
+      await swipe(y);
+      await expect(tab(strings.setlists_title)).toHaveAttribute('aria-selected', 'true');
+    });
+
     test('Search pages between its book filters', async ({ page }) => {
       await page.goto('/search');
       const filter = page.getByRole('group', { name: strings.search_book_filter });
@@ -87,7 +126,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
       const tab = (name: string) => page.getByRole('tab', { name });
       const panel = page.locator('#saved-panel');
       await expect(tab(strings.favourites_title)).toHaveAttribute('aria-selected', 'true');
-      let y = await freeY(panel, left);
+      let y = 0;
+      await expect(async () => { y = await freeY(panel, left); }).toPass();
       await drag(page, { x: left, y }, { x: right, y });
       await expect(tab(strings.setlists_title)).toHaveAttribute('aria-selected', 'true');
       y = await freeY(panel, left);
