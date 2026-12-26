@@ -6,10 +6,22 @@ class Router {
   route = $state.raw<Route>({ screen: 'library' });
   // The tab under an open screen; a reader opened from a link sits over the Library.
   tab = $state<Tab>('library');
+  // A screen with unsaved work (the Customizer's draft) can hold browser and Android Back, as
+  // Android's BackHandler: the popped entry is put back and the screen asks instead.
+  #hold: (() => boolean) | null = null;
+  #entry: { state: unknown; path: string } = { state: null, path: '/' };
 
   start(): void {
     this.#show();
-    globalThis.addEventListener('popstate', () => this.#show());
+    globalThis.addEventListener('popstate', () => {
+      if (this.#hold?.()) history.pushState(this.#entry.state, '', this.#entry.path);
+      else this.#show();
+    });
+  }
+
+  // Set while a screen has work to lose; null lets Back leave again (Discard, unmount).
+  hold(ask: (() => boolean) | null): void {
+    this.#hold = ask;
   }
 
   openTab(tab: Tab): void {
@@ -34,6 +46,7 @@ class Router {
   }
 
   #show(): void {
+    this.#entry = { state: history.state, path: location.pathname + location.search };
     this.route = parseRoute(location.pathname, location.search);
     if (this.route.screen === 'studio' || this.route.screen === 'customizer') this.tab = 'settings';
     else if (this.route.screen !== 'reader') this.tab = this.route.screen;

@@ -773,3 +773,9 @@ cites a decision only after naming the feature.
   change; strings, vectors, fonts and the icon are byte-identical, so no port changes. The
   private half and the `web-1` pack key live only in this repo's `web` environment (docs/DATA.md
   §7). Android version stays 1.0.3.
+- **Customizer Back guard (W-142, 2026-12-26).** Browser and Android Back left the Customizer
+  without the discard question its own back button asks (W-138), so a draft was lost silently. The
+  router now lets a screen hold Back while it has work to lose, as Android's `BackHandler`: the
+  popped entry is pushed back with its own state and path, and the Customizer opens its discard
+  sheet. Keep editing keeps the draft; Discard releases the hold before stepping back, so it leaves
+  once and never traps history. Other screens are unchanged.

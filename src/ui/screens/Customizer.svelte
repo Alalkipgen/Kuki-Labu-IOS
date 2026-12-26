@@ -50,6 +50,12 @@
     if (pages) pages.scrollTop = places[index]!;
   }
   function leave(): void { if (!applying) { if (unapplied) asking = true; else router.back(); } }
+  // Browser and Android Back ask too, instead of dropping the draft.
+  $effect(() => {
+    router.hold(() => { if (!unapplied) return false; asking = true; return true; });
+    return () => router.hold(null);
+  });
+  function discard(): void { asking = false; router.hold(null); router.back(); }
   async function apply(): Promise<void> {
     if (applying || !unapplied) return;
     applying = true;
@@ -167,7 +173,7 @@
     <p class="body">{strings.customizer_discard_body}</p>
     <div class="actions">
       <button type="button" class="quiet" onclick={() => { asking = false; }}>{strings.customizer_keep_editing}</button>
-      <button type="button" class="danger" onclick={() => { asking = false; router.back(); }}>{strings.customizer_discard_action}</button>
+      <button type="button" class="danger" onclick={discard}>{strings.customizer_discard_action}</button>
     </div>
   </Sheet>
 {/if}

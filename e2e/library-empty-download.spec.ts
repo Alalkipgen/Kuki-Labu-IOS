@@ -27,7 +27,7 @@ test('empty Library: idle, busy, error, retry and immediate imported books', asy
   const size = await button.boundingBox();
   expect(size?.height).toBeGreaterThanOrEqual(44);
   await button.evaluate((element: HTMLButtonElement) => element.click());
-  await expect(page.getByRole('status')).toHaveText(strings.web_library_downloading);
+  await expect(page.locator('.empty-download').getByRole('status')).toHaveText(strings.web_library_downloading);
   expect(await page.evaluate(() => (window as any).libraryTest.checks)).toBe(1);
   await page.evaluate(() => { (window as any).libraryTest.mode = 'error'; (window as any).libraryTest.finish(); });
   await expect(page.getByRole('alert')).toHaveText(strings.web_library_download_failed);
@@ -43,12 +43,12 @@ test('empty Library: idle, busy, error, retry and immediate imported books', asy
 test('empty Library: unavailable and up-to-date results do not install', async ({ page }) => {
   await page.goto(`${base}?mode=unavailable`);
   await page.getByRole('button', { name: strings.web_library_download }).click();
-  await expect(page.getByRole('status')).toHaveText(strings.web_hymn_unavailable);
+  await expect(page.locator('.empty-download').getByRole('status')).toHaveText(strings.web_hymn_unavailable);
   await expect(page.getByRole('button', { name: strings.web_library_download })).toBeDisabled();
   expect(await page.evaluate(() => (window as any).libraryTest.installs)).toBe(0);
   await page.goto(`${base}?mode=upToDate`);
   await page.getByRole('button', { name: strings.web_library_download }).click();
-  await expect(page.getByRole('status')).toHaveText(strings.hymns_up_to_date);
+  await expect(page.locator('.empty-download').getByRole('status')).toHaveText(strings.hymns_up_to_date);
   expect(await page.evaluate(() => (window as any).libraryTest.installs)).toBe(0);
 });
 
@@ -61,6 +61,7 @@ test('fixture build: a fresh Home Screen app stays offline and reports unavailab
   await expect(page.locator('html')).toHaveAttribute('data-boot', 'ready');
   await expect(page.getByText(strings.library_no_books)).toBeVisible();
   await page.getByRole('button', { name: strings.web_library_download }).click();
-  await expect(page.getByRole('status')).toHaveText(strings.web_hymn_unavailable);
+  // Scoped to the card: the app's own "Update ready" prompt is a status too and may show up.
+  await expect(page.locator('.empty-download').getByRole('status')).toHaveText(strings.web_hymn_unavailable);
   expect(requests).toEqual([]);
 });
