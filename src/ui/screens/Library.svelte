@@ -79,17 +79,18 @@
   {/if}
   <div class="list" bind:this={list} {@attach pager(() => ({ index: bookIndex, count: corpus.books.length, onselect: (index) => { const book = corpus.books[index]; if (book) void show(book.id, alpha); } }))}>
     {#if corpus.status !== 'loading' && !corpus.books.length}
-      <div class="empty-download">
-        <p class="empty">{strings.library_no_books}</p>
-        <button type="button" class="download" disabled={downloadPhase === 'busy' || downloadPhase === 'unavailable'} onclick={download}>
-          {downloadPhase === 'error' ? strings.web_library_retry : strings.web_library_download}
-        </button>
+      <div class="empty-download panel">
+        <span class="badge" aria-hidden="true"><Icon name="libraryMusic" /></span>
+        <h2>{strings.library_no_books}</h2>
         {#if downloadPhase === 'busy'}<p role="status">{strings.web_library_downloading}</p>
         {:else if downloadPhase === 'unavailable'}<p role="status">{strings.web_hymn_unavailable}</p>
         {:else if downloadPhase === 'upToDate'}<p role="status">{strings.hymns_up_to_date}</p>
         {:else if downloadPhase === 'needsAppUpdate'}<p role="status">{strings.hymns_needs_app}</p>
         {:else if downloadPhase === 'imported'}<p role="status">{strings.hymns_done}</p>
         {:else if downloadPhase === 'error'}<p role="alert">{strings.web_library_download_failed}</p>{/if}
+        <button type="button" class="download" disabled={downloadPhase === 'busy' || downloadPhase === 'unavailable'} onclick={download}>
+          {downloadPhase === 'error' ? strings.web_library_retry : strings.web_library_download}
+        </button>
       </div>
     {:else if corpus.books.length}
       {#if daily}
@@ -279,20 +280,28 @@
     font-weight: 600;
     touch-action: manipulation;
   }
-  .empty-download { display: flex; flex-direction: column; align-items: center; text-align: center; }
-  .empty-download p { color: var(--kl-on-surface-variant); }
+  /* Android's EmptyStateCard (ScreenParts.kt), as the Saved empty card (W-132): a .panel with a
+     soft badge, title, status line and primary pill, clear of the status bar (W-144). */
+  .empty-download { display: flex; flex-direction: column; align-items: center; margin-top: calc(env(safe-area-inset-top) + 16px); padding: 26px 22px; text-align: center; }
+  .badge { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--kl-accent-soft); color: var(--kl-accent); }
+  .badge :global(svg) { width: 30px; height: 30px; }
+  .empty-download h2 { max-width: 13em; margin: 14px 0 0; font-size: 19px; line-height: 1.3; }
+  .empty-download p { margin: 6px 0 0; color: var(--kl-on-surface-variant); font-size: 15px; }
+  .empty-download [role='alert'] { color: var(--kl-error); }
   .download {
-    min-height: 44px;
-    padding: 0 24px;
+    margin-top: 18px;
+    min-height: 48px;
+    padding: 0 18px;
     border: 0;
-    border-radius: var(--kl-radius-track);
+    border-radius: var(--kl-radius-chip);
     background: var(--kl-pill-active-bg);
     color: var(--kl-pill-active-text);
     font: inherit;
     font-weight: 600;
     touch-action: manipulation;
   }
-  .download:disabled { opacity: 0.6; }
+  /* An inactive pill, not a faded one: the label keeps 4.5:1 while the status line explains (W-144). */
+  .download:disabled { background: var(--kl-pill-inactive-bg); box-shadow: inset 0 0 0 1px var(--kl-pill-inactive-border); color: var(--kl-pill-inactive-text); }
   .empty {
     text-align: center;
     color: var(--kl-on-surface-variant);

@@ -202,7 +202,7 @@ describe('connecting stores when the first open fails', () => {
     const shared = sharedDatabase(userSchema, failsOnce(fresh()));
     const log: string[] = [];
     const retry = connectWhenOpen(shared, () => log.push('connect'), () => log.push('unavailable'));
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    await retry();
     expect(log).toEqual(['unavailable']);
     await retry();
     expect(log).toEqual(['unavailable', 'connect']);
@@ -215,7 +215,8 @@ describe('connecting stores when the first open fails', () => {
     let connects = 0;
     const retry = connectWhenOpen(shared, () => { connects += 1; }, () => {});
     await Promise.all([retry(), retry(), retry()]);
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(connects).toBe(1);
+    await retry();
     expect(connects).toBe(1);
   });
 });
