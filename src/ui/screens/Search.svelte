@@ -7,7 +7,7 @@
   import { look } from '../../state/look.svelte.ts';
   import { toRow } from '../../state/library.ts';
   import { recentSearches } from '../../state/recentSearches.svelte.ts';
-  import { searchView, snippetParts } from '../../state/search.ts';
+  import { expandScope, expandedIn, searchView, snippetParts, type ShownGroups } from '../../state/search.ts';
   import { formatString, strings } from '../../strings.gen.ts';
   import { packIcon } from '../../theme/iconPacks.ts';
   import BookBar from '../components/BookBar.svelte';
@@ -17,12 +17,15 @@
 
   let query = $state('');
   let book = $state('');
-  let expanded = $state<SearchGroup[]>([]);
+  // "Show all" opens a group for one query in one filter; a new query or filter starts collapsed.
+  let shown = $state<ShownGroups>({ scope: '', groups: [] });
   const labels: Record<SearchGroup, string> = {
     NUMBER: strings.search_group_number, TITLES: strings.search_group_titles,
     LYRICS: strings.search_group_lyrics, WRITER: strings.search_group_writer,
     NO_SPACE: strings.search_group_no_space,
   };
+  const scope = $derived(expandScope(query, book));
+  const expanded = $derived(expandedIn(shown, scope));
   const view = $derived(searchView(corpus.records, corpus.books, corpus.variants, query, book || null));
   const groups = $derived(groupsOf(view.hits));
   const filters = $derived([{ id: '', title: strings.search_book_all }, ...corpus.books]);
@@ -31,7 +34,7 @@
   const opened = $derived(historyState.rows.filter((row) => !book || row.bookId === book).slice(0, 4)
     .flatMap((row) => corpus.summaries.filter((item) => item.bookId === row.bookId && item.number === row.number).map(toRow)));
   const digits = (numbers: number[]): number => String(Math.max(0, ...numbers)).length;
-  function useQuery(value: string): void { query = value; expanded = []; }
+  function useQuery(value: string): void { query = value; }
   function remember(): void { recentSearches.remember(query); }
   function removeLabel(item: string): string { return formatString('search_recent_remove', item); }
   function noNumber(number: number): string { return formatString('search_no_number', number); }
@@ -91,7 +94,7 @@
               </HymnRow>
             </li>
           {/each}</ul>
-          {#if hits.length > 25 && !expanded.includes(group)}<button type="button" class="action more" onclick={() => (expanded = [...expanded, group])}>{showAll(hits.length)}</button>{/if}
+          {#if hits.length > 25 && !expanded.includes(group)}<button type="button" class="action more" onclick={() => (shown = { scope, groups: [...expanded, group] })}>{showAll(hits.length)}</button>{/if}
         </section>
       {/each}
     </div>

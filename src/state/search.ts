@@ -3,6 +3,7 @@ import { of as shortName } from '../domain/bookShortName.ts';
 import { suggest } from '../domain/didYouMean.ts';
 import { parse } from '../domain/numberJump.ts';
 import { text as normalize } from '../domain/normalize.ts';
+import type { SearchGroup } from '../domain/searchGroups.ts';
 import { search, searchIgnoringSpaces, type DisplayHit, type SearchRecord } from '../domain/searchService.ts';
 import type { BookInfo } from '../models/hymn.ts';
 
@@ -51,4 +52,12 @@ export function snippetParts(line: string, spans: readonly { start: number; endE
   }
   if (cursor < line.length) result.push({ text: line.slice(cursor), match: false });
   return result;
+}
+
+// "Show all" opens a group only for the query and book filter it was pressed in: any new query or
+// filter shows every group collapsed again, capped at 25 rows.
+export interface ShownGroups { scope: string; groups: readonly SearchGroup[] }
+export const expandScope = (query: string, book: string): string => `${book}\n${query}`;
+export function expandedIn(shown: ShownGroups, scope: string): readonly SearchGroup[] {
+  return shown.scope === scope ? shown.groups : [];
 }

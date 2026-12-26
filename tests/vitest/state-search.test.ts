@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { searchView, snippetParts } from '../../src/state/search.ts';
+import { expandScope, expandedIn, searchView, snippetParts } from '../../src/state/search.ts';
 import type { SearchRecord } from '../../src/domain/searchService.ts';
 import type { BookInfo } from '../../src/models/hymn.ts';
 
@@ -30,5 +30,17 @@ describe('search screen orchestration', () => {
   it('constructs safe text and highlight runs from overlapping UTF-16 spans', () => {
     expect(snippetParts('abcdef', [{ start: 2, endExclusive: 4 }, { start: 3, endExclusive: 5 }]))
       .toEqual([{ text: 'ab', match: false }, { text: 'cd', match: true }, { text: 'e', match: true }, { text: 'f', match: false }]);
+  });
+});
+
+describe('"Show all" scope', () => {
+  it('keeps a group open only for the query and book filter it was opened in', () => {
+    const shown = { scope: expandScope('jesu', ''), groups: ['LYRICS' as const] };
+    expect(expandedIn(shown, expandScope('jesu', ''))).toEqual(['LYRICS']);
+    expect(expandedIn(shown, expandScope('jesu ', ''))).toEqual([]);
+    expect(expandedIn(shown, expandScope('pathen', ''))).toEqual([]);
+    expect(expandedIn(shown, expandScope('jesu', 'houbungla'))).toEqual([]);
+    // A query and filter can never pass for another pair.
+    expect(expandScope('a', '')).not.toBe(expandScope('', 'a'));
   });
 });
