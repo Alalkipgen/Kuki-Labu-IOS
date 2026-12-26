@@ -18,7 +18,7 @@
   import { router } from '../../state/router.svelte.ts';
 
   // Opt-in, as on Android (D-40); its setting comes with the style customizer (Phase 5).
-  let { showHymnOfDay = false, hymnUpdates }: { showHymnOfDay?: boolean; hymnUpdates: HymnUpdateAdapter } = $props();
+  let { showHymnOfDay = false, showContinueCard = false, hymnUpdates }: { showHymnOfDay?: boolean; showContinueCard?: boolean; hymnUpdates: HymnUpdateAdapter } = $props();
 
   let downloadPhase = $state<LibraryDownloadResult | 'idle' | 'busy'>('idle');
   async function download(): Promise<void> {
@@ -99,7 +99,7 @@
           <HymnRow {...daily} />
         </section>
       {/if}
-      {#if resume}
+      {#if showContinueCard && resume}
         <a class="continue glass" href={`/reader/${resume.bookId}/${resume.number}`} onclick={reopen}>
           <span class="mark"><Icon name="history" /></span>
           <span class="resume"><span class="label">{resumeText(resume)}</span><span class="title">{resume.title}</span></span>

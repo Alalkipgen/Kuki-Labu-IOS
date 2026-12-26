@@ -17,7 +17,7 @@ import { readRecentSearches, writeRecentSearches } from './data/recentSearches.t
 import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readCardChoice, writeCardChoice, readFontPreset, writeFontPreset, readShowChords, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
-import { pickStyle, readLook, saveOverrides, undoPick } from './data/lookSettings.ts';
+import { patchOverrides, pickStyle, readLook, saveOverrides, undoPick } from './data/lookSettings.ts';
 import type { PickUndo, StyleName } from './models/uiStyles.ts';
 import { look } from './state/look.svelte.ts';
 import { applyCustomLook, applyLook, mirroredIconPack } from './platform/look.ts';
@@ -191,12 +191,9 @@ async function drawStoredLook(): Promise<void> {
   look.overrides = overrides;
 }
 const saveCustom = async (overrides: UiVariantOverrides) => { await saveOverrides(await userDb(), overrides); await drawStoredLook(); };
-// The Aa sheet changes one or two choices; the rest stay as stored (W-140).
-const patchLook = async (patch: UiVariantOverrides) => {
-  const db = await userDb();
-  await saveOverrides(db, { ...(await readLook(db)).overrides, ...patch });
-  await drawStoredLook();
-};
+// The Aa sheet and Show & hide change one or two choices in one transaction; the rest stay as
+// stored, even when another change lands at the same time (W-140, W-69).
+const patchLook = async (patch: UiVariantOverrides) => { await patchOverrides(await userDb(), patch); await drawStoredLook(); };
 const pickLook = async (style: StyleName) => {
   const undo = await pickStyle(await userDb(), style);
   await drawStoredLook();
@@ -215,7 +212,7 @@ app.copyLink = () => copyText(app.link);
 router.start();
 mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, saveCustom, patchLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText } });
 void boot();
-void drawStoredLook().catch(() => {});
+void drawStoredLook().catch(() => {}).finally(() => { look.ready = true; });
 // Every adapter asks for the connection on each use, so a reopened one reaches it. If the very
 // first open fails, the stores show as unavailable and connect on the next tap, key or return to
 // the page instead of staying unavailable until a reload.

@@ -6,6 +6,8 @@ class Look {
   style = $state<string | null>(null);
   theme = $state<string | null>(null);
   overrides = $state.raw<UiVariantOverrides>(defaults());
+  // The stored look has been read once: Home's cards wait for it, so a hidden one never flashes.
+  ready = $state(false);
 }
 
 export const look = new Look();

@@ -20,13 +20,15 @@
   import { look } from '../../state/look.svelte.ts';
   import { router } from '../../state/router.svelte.ts';
   import { CUSTOMIZER_PATH, STUDIO_PATH } from '../../state/routes.ts';
-  import { hasThemeCustomizations } from '../../domain/uiVariants.ts';
+  import { hasThemeCustomizations, type UiVariantOverrides } from '../../domain/uiVariants.ts';
+  import type { SymbolName } from '../../theme/icons.ts';
+  import { homeCardWriter, type HomeCardKey, type HomeCardPatch } from '../../state/homeCards.ts';
   import { styleName } from '../../models/uiStyles.ts';
   import { styleLabel } from '../components/styleLabels.ts';
   import { FONT_PRESETS, type FontPreset } from '../../models/fonts.ts';
   import { fonts } from '../../state/font.svelte.ts';
 
-  let { hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
+  let { patchLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { patchLook: (patch: UiVariantOverrides) => Promise<void>; hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
     readVisibility: () => Promise<ReaderVisibility>; saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
   let about = $state(false);
@@ -99,11 +101,23 @@
   let typed = $state('');
   let visibility = $state<ReaderVisibility>({ show_solfa: true, show_chords: true, repeat_chorus_full: true, keep_screen_on: true, setlist_auto_advance: false });
   let visibilityLoading = $state(true), visibilityBusy = $state(false);
-  const switches: { key: ReaderVisibilityKey; label: string }[] = $derived([
-    ...(canKeepScreenOn ? [{ key: 'keep_screen_on' as const, label: strings.settings_keep_screen_on }] : []),
-    { key: 'show_solfa', label: strings.settings_show_solfa }, { key: 'show_chords', label: strings.settings_show_chords },
-    { key: 'repeat_chorus_full', label: strings.settings_full_chorus },
+  // Android's Show & hide: the lyrics page's switches, then Home's two cards (stored with the look).
+  const switches: { key: ReaderVisibilityKey; label: string; icon: SymbolName }[] = $derived([
+    ...(canKeepScreenOn ? [{ key: 'keep_screen_on' as const, label: strings.settings_keep_screen_on, icon: 'stayCurrentPortrait' as const }] : []),
+    { key: 'show_solfa', label: strings.settings_show_solfa, icon: 'musicNote' }, { key: 'show_chords', label: strings.settings_show_chords, icon: 'piano' },
+    { key: 'repeat_chorus_full', label: strings.settings_full_chorus, icon: 'repeat' },
   ]);
+  const homeSwitches: { key: HomeCardKey; label: string; icon: SymbolName }[] = [
+    { key: 'showHymnOfDay', label: strings.settings_show_hymn_of_day, icon: 'today' },
+    { key: 'showContinueCard', label: strings.settings_show_continue_card, icon: 'history' },
+  ];
+  // A switch shows the last choice at once; it follows the stored look again once its writes are
+  // done. No busy lock: a quick second toggle is queued and saved too, never dropped.
+  let homeShown = $state<HomeCardPatch>({});
+  const setHome = homeCardWriter((change) => patchLook(change), (key, ok, idle) => {
+    failed = !ok;
+    if (idle || !ok) { const rest = { ...homeShown }; delete rest[key]; homeShown = rest; }
+  });
   const typedSize = $derived(parseTextSize(typed, 10, 40));
   const sizeLabel = () => formatString('settings_text_size_value', size);
   const customLabel = () => formatString('settings_custom_size_label', 10, 40);
@@ -212,7 +226,13 @@
       <h3>{strings.settings_show_hide_lyrics_page}</h3>
       <div class="panel toggles">
         {#each switches as item (item.key)}
-          <Toggle label={item.label} checked={visibility[item.key]} disabled={visibilityLoading || visibilityBusy} onchange={(next) => setVisibility(item.key, next)} />
+          <Toggle icon={item.icon} label={item.label} checked={visibility[item.key]} disabled={visibilityLoading || visibilityBusy} onchange={(next) => setVisibility(item.key, next)} />
+        {/each}
+      </div>
+      <h3>{strings.settings_show_hide_home}</h3>
+      <div class="panel toggles">
+        {#each homeSwitches as item (item.key)}
+          <Toggle icon={item.icon} label={item.label} checked={homeShown[item.key] ?? look.overrides[item.key] === true} disabled={!look.ready} onchange={(next) => { homeShown = { ...homeShown, [item.key]: next }; void setHome(item.key, next); }} />
         {/each}
       </div>
     {/if}
