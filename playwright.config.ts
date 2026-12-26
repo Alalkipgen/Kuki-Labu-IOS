@@ -3,6 +3,8 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
+  // Diagnostic only (never merged): failures as public check annotations.
+  reporter: [['github'], ['list']],
   use: { browserName: 'webkit', baseURL: 'http://127.0.0.1:4173' },
   webServer: {
     command: 'npx --no-install vite preview --host 127.0.0.1 --port 4173 --strictPort',
