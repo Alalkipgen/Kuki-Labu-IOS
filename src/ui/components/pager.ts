@@ -41,17 +41,36 @@ export const pager = (read: () => PagerOptions) => (node: HTMLElement): (() => v
     node.animate([{ transform: `translateX(${from}px)`, opacity }, { transform: 'translateX(0)', opacity: 1 }], { duration: SETTLE_MS, easing: 'cubic-bezier(.2, .8, .2, 1)' });
   };
 
+  const up = (event: PointerEvent) => end(event, false);
+  const cancel = (event: PointerEvent) => end(event, true);
+  // A press can end outside the page (on the tab bar, past the window edge) where the page never
+  // hears it, so the release is watched on the window for as long as a drag is live.
+  const watch = (on: boolean) => {
+    for (const [type, listener] of [['pointerup', up], ['pointercancel', cancel]] as const) {
+      if (on) window.addEventListener(type, listener, true);
+      else window.removeEventListener(type, listener, true);
+    }
+  };
+  function stop(): void {
+    if (gesture) watch(false);
+    gesture = null; pointer = -1;
+  }
+
   function down(event: PointerEvent): void {
     options = read();
-    if (gesture || options.count < 2 || !event.isPrimary || event.button !== 0 || !startsPager(event.target, event.clientX)) return;
+    if (!event.isPrimary) return;
+    // A new primary press means the last one was released somewhere unheard: drop that drag.
+    if (gesture) { stop(); place(0); }
+    if (options.count < 2 || event.button !== 0 || !startsPager(event.target, event.clientX)) return;
     pointer = event.pointerId;
     gesture = startSwipe(event.clientX, event.clientY, event.timeStamp);
+    watch(true);
   }
   function move(event: PointerEvent): void {
     if (!gesture || event.pointerId !== pointer) return;
     const pending = gesture.axis === 'pending';
     gesture = moveSwipe(gesture, event.clientX, event.clientY, event.timeStamp, node.clientWidth, canPrev(), canNext());
-    if (gesture.axis === 'vertical') { gesture = null; pointer = -1; return; }
+    if (gesture.axis === 'vertical') { stop(); return; }
     if (gesture.axis !== 'horizontal') return;
     if (pending) { try { node.setPointerCapture(event.pointerId); } catch { /* The pointer may be gone. */ } }
     if (event.cancelable) event.preventDefault();
@@ -61,7 +80,7 @@ export const pager = (read: () => PagerOptions) => (node: HTMLElement): (() => v
     if (!gesture || event.pointerId !== pointer) return;
     const width = node.clientWidth, offset = gesture.offset, turned = gesture.axis === 'horizontal';
     const result = cancelled ? 0 : endSwipe(gesture, event.timeStamp, width, canPrev(), canNext());
-    gesture = null; pointer = -1;
+    stop();
     place(0);
     if (turned) swallowClick();
     if (result) {
@@ -69,16 +88,13 @@ export const pager = (read: () => PagerOptions) => (node: HTMLElement): (() => v
       glide(result * Math.min(width * 0.35, 120), 0.4);
     } else if (offset) glide(offset, 1);
   }
-  const up = (event: PointerEvent) => end(event, false);
-  const cancel = (event: PointerEvent) => end(event, true);
   node.addEventListener('pointerdown', down);
   node.addEventListener('pointermove', move);
-  node.addEventListener('pointerup', up);
-  node.addEventListener('pointercancel', cancel);
+  node.addEventListener('lostpointercapture', cancel);
   return () => {
+    stop();
     node.removeEventListener('pointerdown', down);
     node.removeEventListener('pointermove', move);
-    node.removeEventListener('pointerup', up);
-    node.removeEventListener('pointercancel', cancel);
+    node.removeEventListener('lostpointercapture', cancel);
   };
 };
