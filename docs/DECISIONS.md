@@ -807,3 +807,13 @@ cites a decision only after naming the feature.
   when open; a pushed screen takes no taps while it slides out (`pointer-events: none` from
   `onoutrostart`), and `onintrostart` clears that flag, so an outro interrupted by a return to the
   screen never leaves it untappable. For iOS 15.4.
+- **Shared layout sketch; no Settings Look row (W-146, 2026-12-26).** The Aa sheet's mini pages for
+  the ten reader layouts move from LookPicker into `LayoutSketch.svelte`, and Customize theme ›
+  Lyrics › Lyrics page layout draws them in its two-column tiles under each title and subtitle, so
+  both places show the same page. The sketch has five forms shared by the ten layouts (left on the
+  accent tint, centred on the tint, left on dark, centred on dark, and paper); it does not draw ten
+  distinct pages. The Book page and Manuscript paper is now `rgba(252, 223, 104, 0.37)` over the
+  tile: #fef3c7 on a white tile, a muted gold on a dark style's tile instead of a bright cream block.
+  LookPicker stays in the reader's Aa sheet with all six page colours. The web-only Look row and
+  its sheet leave Settings (Android has none); e2e settings-text and studio now pick the layout and
+  colour in the Aa sheet. No new strings.
