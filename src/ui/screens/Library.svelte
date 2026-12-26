@@ -77,7 +77,7 @@
       <BookBar books={corpus.books} selected={bookId} onselect={(id) => show(id, alpha)} />
     </header>
   {/if}
-  <div class="list" bind:this={list} {@attach pager(() => ({ index: bookIndex, count: corpus.books.length, onselect: (index) => { const book = corpus.books[index]; if (book) void show(book.id, alpha); } }))}>
+  <div class={['list', { updating: app.updateReady }]} bind:this={list} {@attach pager(() => ({ index: bookIndex, count: corpus.books.length, onselect: (index) => { const book = corpus.books[index]; if (book) void show(book.id, alpha); } }))}>
     {#if corpus.status !== 'loading' && !corpus.books.length}
       <div class="empty-download panel">
         <span class="badge" aria-hidden="true"><Icon name="libraryMusic" /></span>
@@ -149,7 +149,7 @@
     flex: 1;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding: 6px calc(env(safe-area-inset-right) + 14px) calc(var(--kl-dock-room) + 84px)
+    padding: 6px calc(env(safe-area-inset-right) + 14px) calc(var(--kl-dock-room) + 84px + var(--room, 0px))
       calc(env(safe-area-inset-left) + 14px);
   }
   h2 {
@@ -280,6 +280,7 @@
     font-weight: 600;
     touch-action: manipulation;
   }
+  .updating { --room: 70px; } /* the lifted Update ready prompt (58) + 12, so the last row clears it */
   /* Android's EmptyStateCard (ScreenParts.kt), as the Saved empty card (W-132): a .panel with a
      soft badge, title, status line and primary pill, clear of the status bar (W-144). */
   .empty-download { display: flex; flex-direction: column; align-items: center; margin-top: calc(env(safe-area-inset-top) + 16px); padding: 26px 22px; text-align: center; }
