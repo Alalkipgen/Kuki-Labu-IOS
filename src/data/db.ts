@@ -31,7 +31,9 @@ function createStores(db: IDBDatabase, stores: readonly StoreSchema[]): void {
   }
 }
 
-export function openDatabase(schema: DatabaseSchema, factory: IDBFactory = indexedDB): Promise<IDBDatabase> {
+// `gone` runs once the connection is unusable: closed for another page's upgrade, or closed by the
+// browser itself (storage pressure, Safari dropping a backgrounded page's handle).
+export function openDatabase(schema: DatabaseSchema, factory: IDBFactory = indexedDB, gone?: () => void): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     let settled = false;
     const request = factory.open(schema.name, schema.version);
@@ -44,10 +46,39 @@ export function openDatabase(schema: DatabaseSchema, factory: IDBFactory = index
     request.onsuccess = () => {
       const db = request.result;
       if (settled) { db.close(); return; }
-      db.onversionchange = () => db.close();
+      db.onversionchange = () => { db.close(); gone?.(); };
+      db.onclose = () => gone?.();
       resolve(db);
     };
   });
+}
+
+// One connection per database for the page, opened on first use. A failed open or a connection
+// that is gone is forgotten, so the next use opens a fresh one instead of failing until a reload.
+export function sharedDatabase(schema: DatabaseSchema, factory?: IDBFactory): () => Promise<IDBDatabase> {
+  let open: Promise<IDBDatabase> | undefined;
+  return () => {
+    if (open) return open;
+    const current: Promise<IDBDatabase> = openDatabase(schema, factory, () => { if (open === current) open = undefined; })
+      .catch((error: unknown) => { if (open === current) open = undefined; throw error; });
+    return (open = current);
+  };
+}
+
+// Connects a page's stores once their database opens. A failed first open marks them unavailable
+// and the returned retry, run on the next use, opens again and connects them; once connected, or
+// while an open is in flight, it does nothing. A reload is never needed to recover.
+export function connectWhenOpen(open: () => Promise<IDBDatabase>, connect: () => void, fail: () => void): () => Promise<void> {
+  let state: 'idle' | 'opening' | 'connected' = 'idle';
+  const attempt = async (): Promise<void> => {
+    if (state !== 'idle') return;
+    state = 'opening';
+    try { await open(); } catch { state = 'idle'; fail(); return; }
+    state = 'connected';
+    connect();
+  };
+  void attempt();
+  return attempt;
 }
 
 // One transaction: resolves only after commit; any error leaves every store unchanged.
