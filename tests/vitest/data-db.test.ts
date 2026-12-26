@@ -1,7 +1,7 @@
 // Storage: separation, atomicity and book-number keys on an in-memory IndexedDB. Synthetic rows only.
 import { IDBFactory } from 'fake-indexeddb';
 import { describe, expect, it } from 'vitest';
-import { hymnsSchema, openDatabase, transact, userSchema } from '../../src/data/db.ts';
+import { connectWhenOpen, hymnsSchema, openDatabase, sharedDatabase, transact, userSchema } from '../../src/data/db.ts';
 
 const names = (list: DOMStringList) => Array.from(list).sort();
 async function openBoth(factory = new IDBFactory() as unknown as globalThis.IDBFactory) {
@@ -136,5 +136,86 @@ describe('versions', () => {
     });
     await expect(openDatabase({ ...userSchema, version: 2 }, factory)).rejects.toThrow('blocked');
     holder.close();
+  });
+});
+
+describe('shared connection', () => {
+  const fresh = () => new IDBFactory() as unknown as globalThis.IDBFactory;
+  // What the browser does when it drops a connection on its own.
+  const browserCloses = (db: IDBDatabase) => { db.close(); db.onclose?.call(db, new Event('close')); };
+  const usable = async (db: IDBDatabase) => (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').count())).result;
+  it('opens once and hands the same connection to every caller', async () => {
+    const shared = sharedDatabase(userSchema, fresh());
+    const [a, b] = await Promise.all([shared(), shared()]);
+    expect(a).toBe(b);
+    expect(await shared()).toBe(a);
+  });
+  it('forgets a failed open, so the next use tries again', async () => {
+    const factory = fresh();
+    (await openDatabase({ ...userSchema, version: 2 }, factory)).close();
+    const shared = sharedDatabase(userSchema, factory);
+    await expect(shared()).rejects.toMatchObject({ name: 'VersionError' });
+    await new Promise<void>((resolve, reject) => {
+      const request = factory.deleteDatabase(userSchema.name);
+      request.onsuccess = () => resolve(); request.onerror = () => reject(request.error);
+    });
+    expect(await usable(await shared())).toBe(0);
+  });
+  it('reopens after the browser closes the connection', async () => {
+    const shared = sharedDatabase(userSchema, fresh());
+    const first = await shared();
+    browserCloses(first);
+    const second = await shared();
+    expect(second).not.toBe(first);
+    expect(await usable(second)).toBe(0);
+  });
+  it('reopens after closing for another page, without touching a newer connection', async () => {
+    const factory = fresh();
+    const shared = sharedDatabase(userSchema, factory);
+    const first = await shared();
+    await new Promise<void>((resolve, reject) => {
+      const request = factory.deleteDatabase(userSchema.name);
+      request.onsuccess = () => resolve(); request.onerror = () => reject(request.error);
+    });
+    expect(() => first.transaction('settings', 'readonly')).toThrow();
+    const second = await shared();
+    expect(second).not.toBe(first);
+    // A late close event from the old connection leaves the new one in place.
+    browserCloses(first);
+    expect(await shared()).toBe(second);
+    expect(await usable(second)).toBe(0);
+  });
+});
+
+describe('connecting stores when the first open fails', () => {
+  const fresh = () => new IDBFactory() as unknown as globalThis.IDBFactory;
+  const usable = async (db: IDBDatabase) => (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').count())).result;
+  // A factory whose first open fails, as when storage is briefly unavailable at launch.
+  function failsOnce(factory: globalThis.IDBFactory): globalThis.IDBFactory {
+    let failed = false;
+    return { open: (name: string, version?: number) => {
+      if (!failed) { failed = true; throw new DOMException('storage unavailable', 'UnknownError'); }
+      return factory.open(name, version);
+    } } as globalThis.IDBFactory;
+  }
+  it('marks the stores unavailable, then connects them on the next use', async () => {
+    const shared = sharedDatabase(userSchema, failsOnce(fresh()));
+    const log: string[] = [];
+    const retry = connectWhenOpen(shared, () => log.push('connect'), () => log.push('unavailable'));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(log).toEqual(['unavailable']);
+    await retry();
+    expect(log).toEqual(['unavailable', 'connect']);
+    expect(await usable(await shared())).toBe(0);
+    await retry();
+    expect(log).toEqual(['unavailable', 'connect']);
+  });
+  it('connects once however many uses retry together', async () => {
+    const shared = sharedDatabase(userSchema, fresh());
+    let connects = 0;
+    const retry = connectWhenOpen(shared, () => { connects += 1; }, () => {});
+    await Promise.all([retry(), retry(), retry()]);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(connects).toBe(1);
   });
 });

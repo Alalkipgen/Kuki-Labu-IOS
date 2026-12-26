@@ -15,6 +15,7 @@ class RecentSearches {
       this.#pending = [];
       this.items = pending.reduce((current, change) => change(current), items);
       this.#loaded = true;
+      this.failed = false;
       if (pending.length) this.#persist(this.items);
     }).catch(() => { this.failed = true; });
   }

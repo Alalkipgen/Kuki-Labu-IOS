@@ -4,7 +4,7 @@ import 'virtual:kl-themes.css';
 import 'virtual:kl-fonts.css';
 import './theme/base.css';
 import { mount } from 'svelte';
-import { hymnsSchema, openDatabase, userSchema } from './data/db.ts';
+import { connectWhenOpen, hymnsSchema, sharedDatabase, userSchema } from './data/db.ts';
 import { exportBackup, restoreBackup } from './data/backupIO.ts';
 import { markBackupSaved, observeBackup, setReminderEnabled } from './data/backupReminder.ts';
 import { backupReminder } from './state/backupReminder.svelte.ts';
@@ -50,10 +50,9 @@ import { readerTypography } from './models/readingTypography.ts';
 import App from './ui/App.svelte';
 
 const mode = detectDisplayMode();
-let hymns: Promise<IDBDatabase> | undefined;
-const hymnsDb = () => (hymns ??= openDatabase(hymnsSchema));
-let user: Promise<IDBDatabase> | undefined;
-const userDb = () => (user ??= openDatabase(userSchema));
+// Stores ask for the connection on every use, so a reopened one reaches them too.
+const hymnsDb = sharedDatabase(hymnsSchema);
+const userDb = sharedDatabase(userSchema);
 const readFullChorus = async () => {
   try { return await readRepeatChorusFull(await userDb()); }
   catch { return DEFAULT_SETTINGS.repeat_chorus_full; }
@@ -136,7 +135,7 @@ const applyBackup = async (contents: BackupContents) => {
   const db = await userDb();
   const result = await restoreBackup(db, contents, Date.now(), () => crypto.randomUUID());
   await Promise.all([saved.refresh(), historyState.refresh(), setlists.refresh()]);
-  recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items));
+  recentSearches.connect(readRecentSearches(db), async (items) => writeRecentSearches(await userDb(), items));
   await drawStoredLook().catch(() => {});
   void fonts.restore();
   return result;
@@ -217,27 +216,34 @@ router.start();
 mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, saveCustom, patchLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText } });
 void boot();
 void drawStoredLook().catch(() => {});
-void userDb().then((db) => fonts.connect({ read: () => readFontPreset(db), save: (preset) => writeFontPreset(db, preset),
-  load: createFontLoader(readFontFile), use: useFont })).catch(() => fonts.unavailable());
-void userDb().then((db) => setlists.connect({
-  read: () => readSetlists(db), create: (name) => createSetlist(db, name, Date.now(), crypto.randomUUID()),
-  rename: (id, name) => renameSetlist(db, id, name), remove: (id) => deleteSetlist(db, id),
-  add: (id, key) => addSetlistEntry(db, id, key), removeEntry: (id, key) => removeSetlistEntry(db, id, key),
-  move: (id, from, to) => moveSetlistEntry(db, id, from, to),
-  importList: (name, keys) => importSetlist(db, name, keys, Date.now(), crypto.randomUUID()), share: shareSetlist,
-})).catch(() => setlists.unavailable());
-void userDb().then((db) => historyState.connect({ read: () => readHistory(db), record: (key) => recordHistory(db, key, Date.now()),
-  clear: () => clearHistory(db), restore: (rows) => restoreHistory(db, rows), remove: (key) => removeHistory(db, key),
-})).catch(() => historyState.unavailable());
-void userDb().then((db) => saved.connect({
-  read: () => readSaved(db), add: (key) => addFavourite(db, key, Date.now()), remove: (key) => removeFavourite(db, key),
-  create: (name) => createCollection(db, name, Date.now(), crypto.randomUUID()), rename: (id, name) => renameCollection(db, id, name),
-  deleteCollection: (id) => deleteCollection(db, id), addTo: (id, key) => addToCollection(db, id, key, Date.now()),
-  removeFrom: (id, key) => removeFromCollection(db, id, key), undo: (value) => undoSaved(db, value, Date.now()),
-})).catch(() => saved.unavailable());
-void userDb().then((db) => recentSearches.connect(readRecentSearches(db), (items) => writeRecentSearches(db, items))).catch(() => recentSearches.unavailable());
-void userDb().then((db) => {
-  backupReminder.connect({ observe: () => observeBackup(db, Date.now()), enable: (value) => setReminderEnabled(db, value, Date.now()) });
+// Every adapter asks for the connection on each use, so a reopened one reaches it. If the very
+// first open fails, the stores show as unavailable and connect on the next tap, key or return to
+// the page instead of staying unavailable until a reload.
+const retryUserStores = connectWhenOpen(userDb, () => {
+  void fonts.connect({ read: async () => readFontPreset(await userDb()), save: async (preset) => writeFontPreset(await userDb(), preset),
+    load: createFontLoader(readFontFile), use: useFont });
+  void setlists.connect({
+    read: async () => readSetlists(await userDb()), create: async (name) => createSetlist(await userDb(), name, Date.now(), crypto.randomUUID()),
+    rename: async (id, name) => renameSetlist(await userDb(), id, name), remove: async (id) => deleteSetlist(await userDb(), id),
+    add: async (id, key) => addSetlistEntry(await userDb(), id, key), removeEntry: async (id, key) => removeSetlistEntry(await userDb(), id, key),
+    move: async (id, from, to) => moveSetlistEntry(await userDb(), id, from, to),
+    importList: async (name, keys) => importSetlist(await userDb(), name, keys, Date.now(), crypto.randomUUID()), share: shareSetlist,
+  });
+  void historyState.connect({ read: async () => readHistory(await userDb()), record: async (key) => recordHistory(await userDb(), key, Date.now()),
+    clear: async () => clearHistory(await userDb()), restore: async (rows) => restoreHistory(await userDb(), rows), remove: async (key) => removeHistory(await userDb(), key),
+  });
+  void saved.connect({
+    read: async () => readSaved(await userDb()), add: async (key) => addFavourite(await userDb(), key, Date.now()), remove: async (key) => removeFavourite(await userDb(), key),
+    create: async (name) => createCollection(await userDb(), name, Date.now(), crypto.randomUUID()), rename: async (id, name) => renameCollection(await userDb(), id, name),
+    deleteCollection: async (id) => deleteCollection(await userDb(), id), addTo: async (id, key) => addToCollection(await userDb(), id, key, Date.now()),
+    removeFrom: async (id, key) => removeFromCollection(await userDb(), id, key), undo: async (value) => undoSaved(await userDb(), value, Date.now()),
+  });
+  recentSearches.connect(userDb().then(readRecentSearches), async (items) => writeRecentSearches(await userDb(), items));
+  backupReminder.connect({ observe: async () => observeBackup(await userDb(), Date.now()), enable: async (value) => setReminderEnabled(await userDb(), value, Date.now()) });
   setInterval(() => { void backupReminder.refresh(); }, 60_000);
-}).catch(() => {});
+}, () => {
+  fonts.unavailable(); setlists.unavailable(); historyState.unavailable(); saved.unavailable(); recentSearches.unavailable(); backupReminder.unavailable();
+});
+for (const type of ['pointerdown', 'keydown'] as const) addEventListener(type, () => { void retryUserStores(); }, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void retryUserStores(); });
 void registerServiceWorker().then((updates) => updates?.onReady(() => app.offerUpdate(() => updates.apply())));

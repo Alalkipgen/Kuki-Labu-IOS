@@ -9,6 +9,7 @@ The version's line in About also names the Android version it matches.
 - Customize theme: browser and Android Back with unapplied changes now ask to discard them instead of losing them.
 - Library, Search and Saved paging: a press released off the page (or never heard) no longer leaves the next sideways drag stuck.
 - Search: "Show all" now applies only to the query and book filter it was pressed in; a new query or filter starts collapsed at 25 rows again.
+- Storage: if iOS closes the app's database connection (or opening it fails once), favourites, setlists, history and settings reopen it on next use instead of failing until a reload.
 
 ## [1.0.1]
 
