@@ -3,6 +3,11 @@
 Reader-visible changes of Kuki Labu for iPhone. Each line starts with the feature name.
 The version's line in About also names the Android version it matches.
 
+## [Unreleased]
+
+### Changes
+- Customize theme: browser and Android Back with unapplied changes now ask to discard them instead of losing them.
+
 ## [1.0.1]
 
 ### Changes

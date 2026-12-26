@@ -118,6 +118,37 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
       await expect(page.locator('article[data-header="COMPACT"]')).toBeVisible();
     });
 
+    test('browser Back with unapplied picks asks; Keep editing keeps the draft, Discard leaves', async ({ page }) => {
+      await page.goto('/settings');
+      const before = await rootVar(page, '--kl-accent');
+      await page.getByRole('button', { name: strings.settings_customize_theme }).click();
+      const screen = page.locator('.customizer'), teal = screen.getByRole('radio', { name: strings.web_accent_teal });
+      await teal.click();
+      await expect(teal).toHaveAttribute('aria-checked', 'true');
+      // Back (browser or Android) puts the entry back and asks instead of dropping the draft.
+      await page.goBack();
+      const sheet = page.getByRole('dialog', { name: strings.customizer_discard_title });
+      await expect(sheet).toContainText(strings.customizer_discard_body);
+      await expect(page).toHaveURL(/\/settings\/style-customizer$/);
+      await sheet.getByRole('button', { name: strings.customizer_keep_editing }).last().click();
+      await expect(sheet).toBeHidden();
+      await expect(teal).toHaveAttribute('aria-checked', 'true');
+      await expect(screen.getByRole('button', { name: strings.customizer_apply, exact: true })).toBeEnabled();
+      // Asked again, Discard leaves once, to the screen it came from, without saving.
+      await page.goBack();
+      await sheet.getByRole('button', { name: strings.customizer_discard_action, exact: true }).click();
+      await expect(page).toHaveURL(/\/settings$/);
+      await expect(screen).toHaveCount(0);
+      await expect(sheet).toHaveCount(0);
+      expect(await rootVar(page, '--kl-accent')).toBe(before);
+      // Nothing is trapped: Forward reopens a fresh Customizer whose Back leaves at once.
+      await page.goForward();
+      await expect(screen.getByRole('radio', { name: strings.web_accent_teal })).toHaveAttribute('aria-checked', 'false');
+      await page.goBack();
+      await expect(page).toHaveURL(/\/settings$/);
+      await expect(sheet).toHaveCount(0);
+    });
+
     test('every tab fits the width with full-size targets', async ({ page }) => {
       await page.goto('/settings/style-customizer');
       const screen = page.locator('.customizer');
