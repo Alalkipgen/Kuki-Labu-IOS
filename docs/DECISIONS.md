@@ -786,3 +786,12 @@ cites a decision only after naming the feature.
   refuses a duplicate request in the meantime. The byte-exact contract and its synthetic tests
   (stalled fetch, stalled mid-stream read, no timer left behind) change together; signature and pack
   checks are unchanged.
+- **Empty Library card (W-144, 2026-12-26).** With no books the Library list drew a bare paragraph
+  and button flush with the top edge, under the iOS status bar, and the title broke as a lone
+  "yet.". It is now Android's EmptyStateCard drawn like the Saved empty card: a `.panel` (W-132, no
+  `.glass` blur) at `calc(env(safe-area-inset-top) + 16px)` with a 64 px accent-soft badge
+  (`libraryMusic`), a 19 px title capped at 13em so its last line never holds one word, the status
+  line, then a 48 px primary pill. A busy or unavailable download no longer fades the pill to 60 %
+  opacity (as low as 2.5:1); it draws the inactive pill tokens instead. Measured in all 20 styles at
+  320 and 375 px: title, button, status and error text are 4.5:1 or better in idle, busy, error and
+  unavailable, nothing overflows, and the button is 48 px tall. No new strings or assets.

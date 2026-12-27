@@ -65,3 +65,19 @@ test('fixture build: a fresh Home Screen app stays offline and reports unavailab
   await expect(page.locator('.empty-download').getByRole('status')).toHaveText(strings.web_hymn_unavailable);
   expect(requests).toEqual([]);
 });
+
+test('empty Library card: clear of the status bar, a .panel, and inside 320px (W-144)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'standalone', { configurable: true, get: () => true }));
+  await page.goto('/');
+  const card = page.locator('.empty-download');
+  await expect(card.getByRole('heading', { name: strings.library_no_books })).toBeVisible();
+  await expect(card).toHaveClass(/\bpanel\b/);
+  expect(await card.evaluate((element) => getComputedStyle(element).marginTop)).toBe('16px');
+  const button = card.getByRole('button', { name: strings.web_library_download });
+  await button.click();
+  await expect(button).toBeDisabled();
+  for (const box of [await card.boundingBox(), await button.boundingBox()]) expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+  expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
