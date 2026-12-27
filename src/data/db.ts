@@ -66,16 +66,16 @@ export function sharedDatabase(schema: DatabaseSchema, factory?: IDBFactory): ()
 }
 
 // Connects a page's stores once their database opens. A failed first open marks them unavailable
-// and the returned retry, run on the next use, opens again and connects them; once connected, or
-// while an open is in flight, it does nothing. A reload is never needed to recover.
+// and the returned retry, run on the next use, opens again and connects them. A retry while an
+// open is in flight shares it, and once connected it does nothing: a reload is never needed.
 export function connectWhenOpen(open: () => Promise<IDBDatabase>, connect: () => void, fail: () => void): () => Promise<void> {
-  let state: 'idle' | 'opening' | 'connected' = 'idle';
-  const attempt = async (): Promise<void> => {
-    if (state !== 'idle') return;
-    state = 'opening';
-    try { await open(); } catch { state = 'idle'; fail(); return; }
-    state = 'connected';
-    connect();
+  let connected = false;
+  let pending: Promise<void> | undefined;
+  const attempt = (): Promise<void> => {
+    if (connected) return Promise.resolve();
+    pending ??= open().then(() => { connected = true; connect(); }, () => { fail(); })
+      .finally(() => { pending = undefined; });
+    return pending;
   };
   void attempt();
   return attempt;
