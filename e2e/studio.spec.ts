@@ -1,19 +1,21 @@
 // The Theme screen: 20 preview cards, an immediate look change, Undo for reset customizations.
 import { expect, test } from '@playwright/test';
 import { strings } from '../src/strings.gen.ts';
-import { installFixture } from '../tools/audit-ui-fixture.mjs';
+import { fixtureData, installFixture } from '../tools/audit-ui-fixture.mjs';
 
 test('picks a style, resets customizations and undoes it', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await installFixture(page); await page.goto('/settings');
-  // The reader layout is picked in the Look sheet; the row names it.
-  const look = page.getByRole('button', { name: strings.reader_look });
-  const layout = page.getByRole('dialog', { name: strings.reader_look }).getByRole('button', { name: strings.web_layout_centered, exact: true });
-  await look.click();
+  await installFixture(page);
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  // The reader layout is picked in the reader's Aa sheet.
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  const layout = page.getByRole('dialog', { name: strings.reader_sheet_reading }).getByRole('button', { name: strings.web_layout_centered, exact: true });
+  await page.getByRole('button', { name: strings.reader_settings }).click();
   await expect(layout).toBeEnabled();
   await layout.click();
   await expect(layout).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: strings.settings_close }).click();
+  await page.goto('/settings');
   // The row's name starts with Theme; Customize theme is the next row (W-138).
   await page.getByRole('button', { name: new RegExp(`^${strings.settings_theme}`) }).click();
   await expect(page).toHaveURL(/\/settings\/ui-style-studio$/);
@@ -32,9 +34,8 @@ test('picks a style, resets customizations and undoes it', async ({ page }) => {
   await expect(undo).toBeHidden();
   await page.getByRole('button', { name: strings.reader_back, exact: true }).click();
   await expect(page).toHaveURL(/\/settings$/);
-  await expect(look).toContainText(strings.web_layout_centered);
-  await look.click();
-  await expect(layout).toHaveAttribute('aria-pressed', 'true');
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  await expect(page.locator('article.page')).toHaveClass(/centered/);
 });
 
 test('opens from a link and fits small screens with large targets', async ({ page }) => {

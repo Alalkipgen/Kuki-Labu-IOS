@@ -163,7 +163,32 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 480 }
           }).map((node) => node.textContent || node.getAttribute('aria-label')),
         }));
         expect(drawn, name).toEqual({ fits: true, small: [] });
+        if (name !== strings.customizer_tab_lyrics) continue;
+        // Lyrics page layout: all ten layouts as two-column tiles, each drawn as the Aa sheet draws it.
+        const layouts = screen.locator('.card').filter({ hasText: strings.customizer_lyrics_page_layout });
+        await expect(layouts.getByRole('radio')).toHaveCount(10);
+        await expect(layouts.locator('.sketch')).toHaveCount(10);
       }
     });
+  });
+}
+
+for (const width of [320, 375]) {
+  test(`Lyrics page layout tiles: ten sketches, two columns, nothing clipped at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 700 }); await page.emulateMedia({ reducedMotion: 'reduce' });
+    await installFixture(page);
+    await page.goto('/settings/style-customizer');
+    const screen = page.locator('.customizer');
+    await screen.locator('.tabs').getByRole('button', { name: strings.customizer_tab_lyrics, exact: true }).click();
+    const tiles = screen.locator('.card').filter({ hasText: strings.customizer_lyrics_page_layout }).getByRole('radio');
+    await expect(tiles).toHaveCount(10);
+    const drawn = await tiles.evaluateAll((items) => items.map((tile) => {
+      const box = tile.getBoundingClientRect(), sketch = tile.querySelector('.sketch')!.getBoundingClientRect();
+      const clipped = [...tile.querySelectorAll('*')].some((node) => node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).overflow !== 'visible');
+      return { left: Math.round(box.left), right: box.right, sketch: sketch.width > 0 && sketch.right <= box.right + 0.5, clipped };
+    }));
+    expect(new Set(drawn.map((tile) => tile.left)).size).toBe(2);
+    expect(drawn.every((tile) => tile.right <= width && tile.sketch && !tile.clipped)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   });
 }
