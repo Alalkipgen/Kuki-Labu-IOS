@@ -18,6 +18,11 @@
         } catch (e) {}
         root.dataset.style = style || 'LIQUID_GLASS';
         root.dataset.theme = theme || 'SYSTEM';
+        // App text size (W-148): only Android's other four steps; anything else draws 100 %.
+        try {
+          var scale = localStorage.getItem('kl.app_text_scale');
+          if (scale === '80' || scale === '90' || scale === '115' || scale === '130') root.style.setProperty('--kl-app-scale', String(scale / 100));
+        } catch (e) {}
         // A customized look (W-138): the Customizer's declarations and its list and slider choices.
         try {
           var custom = JSON.parse(localStorage.getItem('kl.look_custom') || 'null');

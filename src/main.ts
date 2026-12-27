@@ -14,13 +14,13 @@ import { readSetlists, createSetlist, renameSetlist, deleteSetlist, addSetlistEn
 import { readHistory, recordHistory, clearHistory, restoreHistory, removeHistory } from './data/history.ts';
 import { addFavourite, addToCollection, createCollection, deleteCollection, readSaved, removeFavourite, removeFromCollection, renameCollection, undoSaved } from './data/favourites.ts';
 import { readRecentSearches, writeRecentSearches } from './data/recentSearches.ts';
-import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readCardChoice, writeCardChoice, readFontPreset, writeFontPreset, readShowChords, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
+import { readAutoScroll, writeSongDuration, readLocalReaderSettings, writeLocalReaderSetting, readKeepScreenOn, readReaderBackground, readReaderLayout, readReaderTypography, readReaderVisibility, readRepeatChorusFull, readCardChoice, writeCardChoice, readAppTextScale, writeAppTextScale, readFontPreset, writeFontPreset, readShowChords, readShowSolfa, writeReaderLineSpacing, writeReaderTextSize, writeReaderVisibility } from './data/readingSettings.ts';
 import { DEFAULT_SETTINGS } from './models/settings.ts';
 import { loadCorpus, loadEntry } from './data/importer.ts';
 import { patchOverrides, pickStyle, readLook, saveOverrides, undoPick } from './data/lookSettings.ts';
 import type { PickUndo, StyleName } from './models/uiStyles.ts';
 import { look } from './state/look.svelte.ts';
-import { applyCustomLook, applyLook, mirroredIconPack } from './platform/look.ts';
+import { applyCustomLook, applyLook, applyTextScale, mirroredIconPack, mirroredTextScale } from './platform/look.ts';
 import { customAttrs, customCss } from './theme/customLook.ts';
 import type { UiVariantOverrides } from './domain/uiVariants.ts';
 import { readFontFile } from './data/fontFiles.ts';
@@ -137,6 +137,7 @@ const applyBackup = async (contents: BackupContents) => {
   await Promise.all([saved.refresh(), historyState.refresh(), setlists.refresh()]);
   recentSearches.connect(readRecentSearches(db), async (items) => writeRecentSearches(await userDb(), items));
   await drawStoredLook().catch(() => {});
+  await drawTextScale().catch(() => {});
   void fonts.restore();
   return result;
 };
@@ -190,6 +191,13 @@ async function drawStoredLook(): Promise<void> {
   look.theme = theme;
   look.overrides = overrides;
 }
+// App text size (W-148): IndexedDB is the truth; <html> and the boot mirror follow it.
+async function drawTextScale(): Promise<void> {
+  const percent = await readAppTextScale(await userDb());
+  applyTextScale(percent);
+  look.textScale = percent;
+}
+const saveAppTextScale = async (percent: number) => { await writeAppTextScale(await userDb(), percent); await drawTextScale(); };
 const saveCustom = async (overrides: UiVariantOverrides) => { await saveOverrides(await userDb(), overrides); await drawStoredLook(); };
 // The Aa sheet and Show & hide change one or two choices in one transaction; the rest stay as
 // stored, even when another change lands at the same time (W-140, W-69).
@@ -205,14 +213,17 @@ applyThemeColour();
 // The icon pack's first render follows the mirror until IndexedDB answers (W-139).
 const mirroredPack = mirroredIconPack();
 if (typeof mirroredPack === 'string') look.overrides = { ...look.overrides, iconPack: mirroredPack };
+// App text size: the boot mirror until IndexedDB answers (W-148).
+look.textScale = mirroredTextScale();
 app.mode = mode;
 app.browser = detectBrowser();
 app.link = `${location.origin}/`;
 app.copyLink = () => copyText(app.link);
 router.start();
-mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, saveCustom, patchLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText } });
+mount(App, { target: document.getElementById('app')!, props: { pickLook, undoLook, saveCustom, patchLook, saveAppTextScale, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice: readCard, saveCardChoice: saveCard, canShareImage: canShareFile, shareImage: shareOrDownload, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText } });
 void boot();
 void drawStoredLook().catch(() => {}).finally(() => { look.ready = true; });
+void drawTextScale().catch(() => {});
 // Every adapter asks for the connection on each use, so a reopened one reaches it. If the very
 // first open fails, the stores show as unavailable and connect on the next tap, key or return to
 // the page instead of staying unavailable until a reload.

@@ -208,7 +208,7 @@
     overflow: hidden;
     font-size: 1rem;
     font-weight: 700;
-    line-height: 22px;
+    line-height: 1.375rem;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;

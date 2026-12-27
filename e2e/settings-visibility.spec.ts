@@ -67,6 +67,12 @@ test('Show & hide: Home cards switch, stay through a reload and a theme switch, 
   await installFixture(page);
   await page.goto(`/reader/${entry.bookId}/${entry.number}`);
   await expect(page.locator('article.page')).toBeVisible();
+  // The reader records the open after it draws; leave only once it is stored, or Home has nothing to continue.
+  await expect.poll(() => page.evaluate((key) => new Promise<boolean>((resolve, reject) => {
+    const open = indexedDB.open('kuki-user'); open.onerror = () => reject(open.error);
+    open.onsuccess = () => { const db = open.result; const get = db.transaction('history').objectStore('history').get([key.bookId, key.number]);
+      get.onsuccess = () => { resolve(!!get.result); db.close(); }; get.onerror = () => reject(get.error); };
+  }), entry)).toBe(true);
   await page.goto('/');
   const daily = page.locator('.daily'), resume = page.locator('.continue');
   await expect(resume).toBeVisible();

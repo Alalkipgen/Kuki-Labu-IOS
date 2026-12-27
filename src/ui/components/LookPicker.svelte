@@ -68,7 +68,9 @@
   }
   .swatches {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
+    row-gap: 8px;
   }
   .swatches button {
     display: flex;
@@ -76,7 +78,7 @@
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    min-width: 44px;
+    min-width: max-content;
     min-height: 44px;
     padding: 2px 0;
     border: 0;
@@ -89,6 +91,7 @@
   .dot {
     box-sizing: border-box;
     width: 42px;
+    margin: 0 1px;
     height: 42px;
     border: 1px solid var(--kl-hairline);
     border-radius: 50%;

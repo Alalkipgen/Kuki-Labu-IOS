@@ -26,14 +26,15 @@
   import { styleName } from '../../models/uiStyles.ts';
   import { styleLabel } from '../components/styleLabels.ts';
   import { FONT_PRESETS, type FontPreset } from '../../models/fonts.ts';
+  import { APP_TEXT_SCALES } from '../../models/settings.ts';
   import { fonts } from '../../state/font.svelte.ts';
 
-  let { patchLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { patchLook: (patch: UiVariantOverrides) => Promise<void>; hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
+  let { patchLook, saveAppTextScale, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readTypography, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn }: { patchLook: (patch: UiVariantOverrides) => Promise<void>; saveAppTextScale: (percent: number) => Promise<void>; hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; readTypography: () => Promise<ReaderTypography>;
     saveTextSize: (size: number) => Promise<void>; saveLineSpacing: (step: number) => Promise<void>;
     readVisibility: () => Promise<ReaderVisibility>; saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
   let about = $state(false);
   // The open row sheet (Android's SettingsPopup): every › row opens one.
-  let sheet = $state<'text' | 'scroll' | 'show' | null>(null);
+  let sheet = $state<'text' | 'size' | 'scroll' | 'show' | null>(null);
   let showFonts = $state(false);
   const fontLabel = (preset: FontPreset) => strings[`web_font_${preset.toLowerCase() as Lowercase<FontPreset>}`];
   const fontSheetTitle = () => strings.settings_font;
@@ -118,13 +119,22 @@
     failed = !ok;
     if (idle || !ok) { const rest = { ...homeShown }; delete rest[key]; homeShown = rest; }
   });
+  // App text size (W-148): Android's five steps; each tile's "Aa" keeps its own step's size.
+  const GLYPHS = [15, 18, 21, 25, 29];
+  const scaleLabel = (percent: number) => formatString('settings_app_text_size_value', percent);
+  let scaleBusy = $state(false);
+  async function scaleTo(percent: number): Promise<void> {
+    if (scaleBusy) return;
+    scaleBusy = true;
+    try { await saveAppTextScale(percent); failed = false; } catch { failed = true; } finally { scaleBusy = false; }
+  }
   const typedSize = $derived(parseTextSize(typed, 10, 40));
   const sizeLabel = () => formatString('settings_text_size_value', size);
   const customLabel = () => formatString('settings_custom_size_label', 10, 40);
   const spacingLabel = (step: number) => formatString('settings_line_spacing_value', lineSpacing(spacings[step]!));
   const textValue = () => formatString('settings_text_spacing_value', size, spacingLabel(Math.max(0, spacing)));
   const scrollValue = () => local.delay ? formatString('settings_autoscroll_value_delay', formatDuration(local.duration), local.delay) : formatString('settings_autoscroll_value_no_delay', formatDuration(local.duration));
-  const sheetTitle = () => sheet === 'text' ? strings.settings_text_spacing : sheet === 'scroll' ? strings.settings_autoscroll : strings.settings_show_hide;
+  const sheetTitle = () => sheet === 'text' ? strings.settings_text_spacing : sheet === 'size' ? strings.settings_app_text_size : sheet === 'scroll' ? strings.settings_autoscroll : strings.settings_show_hide;
   $effect(() => {
     // Picking a style can reset the reader layout, so read the settings again.
     void look.style;
@@ -164,6 +174,7 @@
   <h2>{strings.settings_group_reading}</h2>
   <ul class="rows panel">
     <li><SettingRow icon="formatLineSpacing" title={strings.settings_text_spacing} value={loading ? '' : textValue()} onclick={() => { sheet = 'text'; }} /></li>
+    <li><SettingRow icon="formatSize" title={strings.settings_app_text_size} value={scaleLabel(look.textScale)} onclick={() => { sheet = 'size'; }} /></li>
     <li><SettingRow icon="schedule" title={strings.settings_autoscroll} value={localLoading ? '' : scrollValue()} onclick={() => { sheet = 'scroll'; }} /></li>
     <li><SettingRow icon="visibility" title={strings.settings_show_hide} onclick={() => { sheet = 'show'; }} /></li>
   </ul>
@@ -207,6 +218,14 @@
       </form>
       <h3>{strings.settings_line_spacing}</h3>
       <Segmented label={strings.settings_line_spacing} options={[0, 1, 2]} selected={spacing} text={spacingLabel} disabled={loading || busy} onselect={spacingTo} />
+    {:else if sheet === 'size'}
+      <div class="sizes" role="radiogroup" aria-label={strings.settings_app_text_size}>
+        {#each APP_TEXT_SCALES as percent, index (percent)}
+          <button type="button" role="radio" aria-checked={look.textScale === percent} disabled={scaleBusy} onclick={() => scaleTo(percent)}>
+            <span aria-hidden="true" style:font-size="{GLYPHS[index]}px">{strings.web_glyph_aa}</span>{scaleLabel(percent)}
+          </button>
+        {/each}
+      </div>
     {:else if sheet === 'scroll'}
       <h3>{strings.settings_default_duration}</h3>
       <div class="duration">
@@ -297,6 +316,10 @@
   .pill { min-width: 44px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--kl-accent); color: var(--kl-on-accent); font: inherit; font-weight: 600; touch-action: manipulation; }
   .pill.wide { width: 100%; margin-top: 16px; }
   .toggles { overflow: hidden; }
+  .sizes { display: flex; gap: 8px; margin-top: 12px; }
+  .sizes button { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; min-width: 0; min-height: 88px; padding: 10px 2px; border: 1px solid var(--kl-hairline); border-radius: min(var(--kl-radius-card), 16px); background: var(--kl-card-bg); color: var(--kl-on-surface); font: inherit; font-size: min(0.8125rem, 14px); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; touch-action: manipulation; }
+  .sizes button[aria-checked='true'] { padding: 9px 1px; border: 2px solid var(--kl-accent); background: var(--kl-chorus-bg); color: var(--kl-accent); }
+  .sizes span { color: var(--kl-accent); font-weight: 600; line-height: 1; }
   .fonts { margin: 12px 0 0; padding: 0; }
   .fonts label { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 0 16px; }
   .fonts input { width: 22px; height: 22px; margin: 0; accent-color: var(--kl-accent); }
