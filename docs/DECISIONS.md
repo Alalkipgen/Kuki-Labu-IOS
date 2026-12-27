@@ -825,3 +825,15 @@ cites a decision only after naming the feature.
   LookPicker stays in the reader's Aa sheet with all six page colours. The web-only Look row and
   its sheet leave Settings (Android has none); e2e settings-text and studio now pick the layout and
   colour in the Aa sheet. No new strings.
+- **Chrome in rem under one app scale (W-147, 2026-12-26).** `base.css` sets `html { --kl-app-scale:
+  1; font-size: calc(16px * var(--kl-app-scale, 1)); }` and every chrome `font-size` in screens and
+  components moves from px to rem (N px → N/16 rem; text inputs use `max(16px, 1rem)` so iOS Safari
+  never zooms on focus; `var(--tbn, 22px)` → `var(--tbn, 1.375rem)`). Scaling is linear, with no
+  minimum size. Lyrics stay in px on purpose: verse and chorus `var(--reader-size)`, the CLASSIC
+  hymn number clamp and the h1 `min(42px, reader-size × 1.3)`, and the Settings preview's inline
+  size, so the reader's own size control is the only thing that moves lyrics. The book bar measures
+  its labels at the buttons' computed font size (not a fixed 14 px) and measures again when the
+  root's inline style (the app scale) changes. At scale 1 nothing changes: screenshots of Library,
+  Search, Saved, Settings and Reader in four styles at 320 and 375 px match the previous build pixel
+  for pixel (beyond the run-to-run noise two captures of the same build also show). iOS 15.4
+  supports rem, calc and custom properties in `font-size`.

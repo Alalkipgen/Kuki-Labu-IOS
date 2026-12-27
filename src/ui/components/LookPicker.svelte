@@ -37,7 +37,7 @@
   h3 {
     margin: 18px 4px 8px;
     color: var(--kl-on-surface-variant);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
   .layouts {
@@ -57,7 +57,7 @@
     background: var(--kl-surface);
     color: var(--kl-on-surface);
     font: inherit;
-    font-size: 12px;
+    font-size: 0.75rem;
     touch-action: manipulation;
   }
   .layouts button[aria-pressed='true'] {
@@ -83,7 +83,7 @@
     background: transparent;
     color: var(--kl-on-surface-variant);
     font: inherit;
-    font-size: 11px;
+    font-size: 0.6875rem;
     touch-action: manipulation;
   }
   .dot {

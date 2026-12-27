@@ -47,20 +47,20 @@
 <style>
   .hymn { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--kl-hairline); }
   /* Android's tile fades from 85 % accent to full accent: the sheet shows through at the top. */
-  .tile { position: relative; isolation: isolate; flex: none; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 16px; background: var(--kl-accent); color: var(--kl-on-accent); font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tile { position: relative; isolation: isolate; flex: none; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 16px; background: var(--kl-accent); color: var(--kl-on-accent); font-size: 1.5rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .tile::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: linear-gradient(var(--kl-sheet-bg), transparent); opacity: .15; }
-  .tile.long { font-size: 22px; }
+  .tile.long { font-size: 1.375rem; }
   .names { min-width: 0; flex: 1; }
   .names p { margin: 0; }
-  .title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 18px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
-  .book { overflow: hidden; color: var(--kl-on-surface-variant); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+  .title { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 1.125rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+  .book { overflow: hidden; color: var(--kl-on-surface-variant); font-size: 0.875rem; text-overflow: ellipsis; white-space: nowrap; }
   .rows { display: flex; flex-direction: column; padding-top: 10px; }
   .row { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; padding: 4px 2px; border: 0; border-radius: 14px; background: transparent; color: var(--kl-on-surface); font: inherit; text-align: start; cursor: pointer; touch-action: manipulation; }
   .row + .row::before { content: ''; position: absolute; top: 0; right: 0; left: 56px; height: 1px; background: var(--kl-hairline); }
   .glyph { position: relative; isolation: isolate; flex: none; display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 13px; color: var(--kl-accent); }
   .glyph::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--kl-accent); opacity: .13; }
   .glyph :global(svg) { width: 22px; height: 22px; }
-  .label { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
+  .label { flex: 1; min-width: 0; font-size: 1rem; font-weight: 600; }
   .row > :global(svg) { flex: none; width: 22px; height: 22px; color: var(--kl-on-surface-variant); }
   .pick input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
   .pick:focus-within, .row:focus-visible { outline: 2px solid var(--kl-accent); outline-offset: -2px; }

@@ -93,15 +93,15 @@
   .glyph::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--kl-accent); opacity: .12; }
   .glyph :global(svg) { width: 24px; height: 24px; }
   .names { display: flex; flex: 1; flex-direction: column; min-width: 0; }
-  .name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
-  .count { color: var(--kl-on-surface-variant); font-size: 14px; }
+  .name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 1rem; font-weight: 600; overflow-wrap: anywhere; }
+  .count { color: var(--kl-on-surface-variant); font-size: 0.875rem; }
   .added { display: flex; flex: none; align-items: center; gap: 6px; color: var(--kl-accent); font-weight: 600; }
   .added :global(svg) { width: 24px; height: 24px; }
   .plus { display: flex; flex: none; color: var(--kl-on-surface-variant); }
   .plus :global(svg) { width: 28px; height: 28px; }
   .naming { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; }
-  .naming label { color: var(--kl-on-surface-variant); font-size: 13px; font-weight: 600; }
-  .naming input { min-height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-field); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: 16px; }
+  .naming label { color: var(--kl-on-surface-variant); font-size: 0.8125rem; font-weight: 600; }
+  .naming input { min-height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-field); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: max(16px, 1rem); }
   .naming input[aria-invalid="true"] { border-color: var(--kl-error); }
   .naming p { margin: 0; color: var(--kl-error); }
   .cta, .new { min-height: 48px; padding: 0 24px; border-radius: 999px; font: inherit; font-weight: 600; touch-action: manipulation; }

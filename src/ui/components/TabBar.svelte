@@ -55,7 +55,7 @@
     min-height: 50px;
     border-radius: var(--kl-radius-dock-item);
     color: var(--kl-nav-inactive-tint);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 500;
     line-height: 16px;
     text-decoration: none;

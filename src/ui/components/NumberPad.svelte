@@ -97,7 +97,7 @@
   }
   .typed {
     padding: 12px 0 2px;
-    font-size: 48px;
+    font-size: 3rem;
     font-variant-numeric: tabular-nums;
     text-align: center;
   }
@@ -112,12 +112,12 @@
     margin-bottom: 12px;
     text-align: center;
     color: var(--kl-on-surface-variant);
-    font-size: 14px;
+    font-size: 0.875rem;
   }
   .title {
     overflow: hidden;
     color: var(--kl-on-surface);
-    font-size: 17px;
+    font-size: 1.0625rem;
     font-weight: 600;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -141,7 +141,7 @@
     background: var(--kl-card-bg);
     color: var(--kl-on-surface);
     font: inherit;
-    font-size: 24px;
+    font-size: 1.5rem;
     touch-action: manipulation;
   }
   @media (max-height: 699px) {

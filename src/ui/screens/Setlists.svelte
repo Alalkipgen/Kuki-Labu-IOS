@@ -88,12 +88,12 @@
   {/if}
 </div>
 <style>
-  header { display: flex; align-items: center; gap: 4px; margin: 0 0 8px -8px; } header h2 { margin: 0; font-size: 22px; overflow-wrap: anywhere; }
+  header { display: flex; align-items: center; gap: 4px; margin: 0 0 8px -8px; } header h2 { margin: 0; font-size: 1.375rem; overflow-wrap: anywhere; }
   form { display: flex; gap: 8px; margin: 0 0 12px; }
-  input[type=text], textarea { flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-field); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: 16px; }
+  input[type=text], textarea { flex: 1; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-field); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: max(16px, 1rem); }
   textarea { display: block; width: 100%; min-height: 88px; margin: 8px 0; padding: 10px 14px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--kl-pill-inactive-border); border-radius: var(--kl-radius-chip); background: var(--kl-pill-inactive-bg); color: var(--kl-pill-inactive-text); font: inherit; font-size: 15px; font-weight: 500; touch-action: manipulation; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--kl-pill-inactive-border); border-radius: var(--kl-radius-chip); background: var(--kl-pill-inactive-bg); color: var(--kl-pill-inactive-text); font: inherit; font-size: 0.9375rem; font-weight: 500; touch-action: manipulation; }
   .chip :global(svg) { width: 18px; height: 18px; margin-inline-start: -4px; }
   .chip[aria-expanded='true'] { border-color: transparent; background: var(--kl-pill-active-bg); color: var(--kl-pill-active-text); }
   .danger { border-color: transparent; background: var(--kl-error); color: var(--kl-surface); }
@@ -104,13 +104,13 @@
   li { display: flex; align-items: center; } .entry, .picker li > span { flex: 1; min-width: 0; }
   .picker { margin-bottom: 12px; } .picker li > span, .missing { padding: 14px; color: var(--kl-on-surface-variant); }
   .entries li { flex-wrap: wrap; } .actions { display: flex; margin-inline-start: auto; }
-  .sub { color: var(--kl-on-surface-variant); font-size: 14px; }
-  .hint { margin: 4px 4px 14px; color: var(--kl-on-surface-variant); font-size: 14px; }
+  .sub { color: var(--kl-on-surface-variant); font-size: 0.875rem; }
+  .hint { margin: 4px 4px 14px; color: var(--kl-on-surface-variant); font-size: 0.875rem; }
   .icon { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--kl-on-surface-variant); touch-action: manipulation; }
   .icon :global(svg) { width: 20px; height: 20px; }
   header .icon { color: var(--kl-on-surface); } header .icon :global(svg) { width: 24px; height: 24px; }
   .list { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 12px 0 16px; border: 0; background: transparent; color: var(--kl-on-surface); font: inherit; text-align: start; touch-action: manipulation; }
   .list :global(svg) { flex: none; color: var(--kl-on-surface-variant); }
-  .empty { padding: 24px 20px; text-align: center; } .empty h2 { margin: 0 0 6px; font-size: 19px; } .empty p { margin: 0; color: var(--kl-on-surface-variant); }
+  .empty { padding: 24px 20px; text-align: center; } .empty h2 { margin: 0 0 6px; font-size: 1.1875rem; } .empty p { margin: 0; color: var(--kl-on-surface-variant); }
   button:disabled { opacity: .45; }
 </style>

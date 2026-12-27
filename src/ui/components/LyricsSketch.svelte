@@ -69,12 +69,12 @@
   .dot { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--kl-on-surface-variant); opacity: 0.32; }
   .mid { flex: 1; text-align: center; }
   .orn { width: 4px; height: 4px; border-radius: 50%; background: var(--kl-accent); opacity: 0.45; }
-  em { color: var(--kl-accent); font-size: 9px; font-style: normal; font-weight: 700; line-height: 10px; font-variant-numeric: tabular-nums; }
-  .n { font-size: 10px; font-weight: 600; }
-  .chip { padding: 0 5px; border-radius: 4px; background: var(--kl-accent-soft); font-size: 11px; line-height: 14px; }
-  .big { font-size: 17px; line-height: 17px; }
-  .drop { flex: 0 0 13px; font-size: 19px; font-weight: 900; line-height: 19px; text-align: end; }
-  .label { font-size: 8px; font-style: italic; font-weight: 600; line-height: 9px; }
+  em { color: var(--kl-accent); font-size: 0.5625rem; font-style: normal; font-weight: 700; line-height: 10px; font-variant-numeric: tabular-nums; }
+  .n { font-size: 0.625rem; font-weight: 600; }
+  .chip { padding: 0 5px; border-radius: 4px; background: var(--kl-accent-soft); font-size: 0.6875rem; line-height: 14px; }
+  .big { font-size: 1.0625rem; line-height: 17px; }
+  .drop { flex: 0 0 13px; font-size: 1.1875rem; font-weight: 900; line-height: 19px; text-align: end; }
+  .label { font-size: 0.5rem; font-style: italic; font-weight: 600; line-height: 9px; }
   .v { display: flex; flex-direction: column; gap: 4px; }
   .v + .v { margin-top: 3px; }
   .card, .band, .bracket { display: flex; flex-direction: column; gap: 4px; margin: 1px 0; }

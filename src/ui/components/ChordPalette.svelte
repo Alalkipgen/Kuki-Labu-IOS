@@ -85,8 +85,8 @@
   .preview { display: flex; flex-direction: column; margin: 0 0 12px; }
   .preview b { color: var(--kl-accent); }
   .preview b.empty { opacity: .35; }
-  .preview span { font-size: 22px; overflow-wrap: anywhere; }
-  h3 { margin: 14px 0 8px; color: var(--kl-on-surface-variant); font-size: 13px; }
+  .preview span { font-size: 1.375rem; overflow-wrap: anywhere; }
+  h3 { margin: 14px 0 8px; color: var(--kl-on-surface-variant); font-size: 0.8125rem; }
   .hint { color: var(--kl-on-surface-variant); }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
   .row.two button { flex: 1; }
@@ -96,7 +96,7 @@
   button { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 44px; min-height: 48px; padding: 0 8px; border: 1px solid var(--kl-card-border); border-radius: 12px; background: var(--kl-card-bg); color: var(--kl-on-surface); font: inherit; font-weight: 600; touch-action: manipulation; }
   .grid button { min-width: 0; padding: 0; }
   button[aria-pressed="true"] { background: var(--kl-accent); border-color: var(--kl-accent); color: var(--kl-bg); }
-  small { font-weight: normal; font-size: 11px; opacity: .75; }
+  small { font-weight: normal; font-size: 0.6875rem; opacity: .75; }
   .actions { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 8px; padding-top: 14px; background: var(--kl-sheet-bg); }
   .remove { margin-right: auto; color: var(--kl-error); }
   .ok { min-width: 104px; color: var(--kl-accent); }

@@ -76,7 +76,7 @@
   h2 {
     flex: 1;
     margin: 0;
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   header button {
     display: flex;

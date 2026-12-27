@@ -51,11 +51,11 @@
 
 <style>
   .head { display: flex; align-items: center; justify-content: space-between; margin: 6px 4px 6px 8px; }
-  h2 { margin: 0; color: var(--kl-on-surface-variant); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  h2 { margin: 0; color: var(--kl-on-surface-variant); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
   section + section { margin-top: 14px; }
-  .clear { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; font-size: 14px; font-weight: 600; touch-action: manipulation; }
+  .clear { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; font-size: 0.875rem; font-weight: 600; touch-action: manipulation; }
   li { display: flex; align-items: center; } li > :global(a), li > span { flex: 1; min-width: 0; }
-  .sub { color: var(--kl-on-surface-variant); font-size: 14px; }
+  .sub { color: var(--kl-on-surface-variant); font-size: 0.875rem; }
   .missing { padding: 14px; color: var(--kl-on-surface-variant); }
   .icon { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; margin-inline-end: 4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--kl-on-surface-variant); touch-action: manipulation; }
   .icon :global(svg) { width: 20px; height: 20px; }
@@ -63,7 +63,7 @@
   .empty { display: flex; flex-direction: column; align-items: center; padding: 28px 20px 24px; text-align: center; }
   .ring { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--kl-accent-soft); color: var(--kl-accent); }
   .ring :global(svg) { width: 30px; height: 30px; }
-  .empty h2 { margin: 16px 0 6px; color: var(--kl-on-surface); font-size: 19px; letter-spacing: 0; text-transform: none; } .empty p { margin: 0; color: var(--kl-on-surface-variant); }
+  .empty h2 { margin: 16px 0 6px; color: var(--kl-on-surface); font-size: 1.1875rem; letter-spacing: 0; text-transform: none; } .empty p { margin: 0; color: var(--kl-on-surface-variant); }
   .undo { position: sticky; bottom: var(--kl-dock-room, 0px); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 4px 6px 4px 16px; border-radius: 999px; }
   .undo button { min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; font-weight: 600; }
 </style>

@@ -28,7 +28,7 @@
     background: var(--kl-card-bg);
     color: var(--kl-on-surface);
     font: inherit;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
     line-height: 1.3;
     text-align: start;
@@ -68,7 +68,7 @@
   .sub {
     margin-top: -5px;
     color: var(--kl-on-surface-variant);
-    font-size: 12px;
+    font-size: 0.75rem;
     font-weight: 400;
   }
 </style>

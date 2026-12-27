@@ -4,13 +4,19 @@ body {
   margin: 0;
   overscroll-behavior: none;
 }
+/* App text size (W-147): UI chrome is sized in rem, so one scale on <html> moves it all; the
+   lyrics body stays in px (--reader-size). The default scale draws exactly the old 16px root. */
+html {
+  --kl-app-scale: 1;
+  font-size: calc(16px * var(--kl-app-scale, 1));
+}
 body {
   min-height: 100vh;
   min-height: 100dvh;
   background: var(--kl-backdrop, var(--kl-bg));
   color: var(--kl-on-surface);
   font-family: var(--kl-font, Inter), -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
 }
@@ -58,7 +64,7 @@ body {
   border-radius: var(--kl-radius-tile);
   background: var(--kl-accent-soft);
   color: var(--kl-accent);
-  font-size: 17px;
+  font-size: 1.0625rem;
   font-weight: 600;
 }
 .icon-tile svg {
@@ -197,7 +203,7 @@ body {
   border-radius: var(--kl-nb-radius);
   background: var(--kl-nb-bg);
   color: var(--kl-nb-text);
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: 20px;
   font-variant-numeric: tabular-nums;
@@ -221,7 +227,7 @@ body {
   min-width: 32px;
   padding: 0;
   border: 0;
-  font-size: 16px;
+  font-size: 1rem;
 }
 /* Separate cards (the Customizer's hymn list): each hymn row its own card. */
 :root[data-list='SEPARATE_CARDS'] .rows.panel:has(> li > a[data-row]) {
@@ -247,7 +253,7 @@ body {
   display: inline-flex;
   align-items: center;
   color: var(--kl-accent);
-  font-size: var(--tbn, 22px);
+  font-size: var(--tbn, 1.375rem);
   font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
@@ -262,7 +268,7 @@ body {
   border-radius: 999px;
   background: var(--kl-pill-active-bg);
   color: var(--kl-pill-active-text);
-  font-size: calc(var(--tbn, 22px) * 0.72);
+  font-size: calc(var(--tbn, 1.375rem) * 0.72);
   font-weight: 800;
   line-height: 1.46;
 }
@@ -272,13 +278,13 @@ body {
   border-radius: 4px;
   background: rgba(var(--kl-accent-rgb), 0.12);
   font-family: monospace;
-  font-size: calc(var(--tbn, 22px) * 0.62);
+  font-size: calc(var(--tbn, 1.375rem) * 0.62);
   font-weight: 900;
   line-height: 1.7;
 }
 .tbn[data-number='MINIMAL_SLASH'] {
   color: var(--kl-on-surface);
-  font-size: calc(var(--tbn, 22px) * 0.9);
+  font-size: calc(var(--tbn, 1.375rem) * 0.9);
   font-weight: 900;
 }
 .tbn[data-number='MINIMAL_SLASH'] svg {

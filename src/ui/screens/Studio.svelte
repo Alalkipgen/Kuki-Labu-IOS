@@ -52,7 +52,7 @@
 
 <style>
   .studio { --app-accent: var(--kl-accent); padding: 0 calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 14px); }
-  h1 { margin: 0 0 12px; font-size: 24px; }
+  h1 { margin: 0 0 12px; font-size: 1.5rem; }
   .customize { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: -4px 0 12px; padding: 0 16px; border: 0; border-radius: 999px; background: var(--kl-accent-soft); color: var(--kl-accent); font: inherit; font-weight: 600; touch-action: manipulation; }
   p { color: var(--kl-on-surface); }
   ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -73,8 +73,8 @@
   .line { width: 46px; height: 3px; border-radius: 99px; background: var(--kl-on-surface); opacity: .45; }
   .foot { display: flex; justify-content: space-between; gap: 4px; margin-top: auto; }
   .names { flex: 1; min-width: 0; }
-  .name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 13px; font-weight: 600; }
-  .sub { display: block; overflow: hidden; margin-top: 2px; color: var(--kl-on-surface-variant); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+  .name { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: 0.8125rem; font-weight: 600; }
+  .sub { display: block; overflow: hidden; margin-top: 2px; color: var(--kl-on-surface-variant); font-size: 0.6875rem; text-overflow: ellipsis; white-space: nowrap; }
   .check { display: flex; flex: none; align-items: center; justify-content: center; width: 19px; height: 19px; border-radius: 50%; background: var(--kl-pill-active-bg); color: var(--kl-pill-active-text); }
   .check :global(svg) { width: 12px; height: 12px; }
   .undo { position: sticky; bottom: calc(env(safe-area-inset-bottom) + 8px); display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 4px 12px; border-radius: var(--kl-radius-card); background: var(--kl-on-surface); color: var(--kl-bg); }
