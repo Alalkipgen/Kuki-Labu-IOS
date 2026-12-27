@@ -120,7 +120,7 @@
   .autoscroll > * { pointer-events: auto; }
   .dock, .note { position: relative; box-sizing: border-box; max-width: 100%; border: 1px solid var(--kl-nav-border); background: var(--reader-dock, var(--kl-nav-bg)); box-shadow: var(--kl-shadow); color: var(--kl-on-surface); -webkit-backdrop-filter: var(--kl-blur); backdrop-filter: var(--kl-blur); }
   .dock { display: flex; align-items: center; gap: 6px; width: 100%; height: 72px; padding: 6px 9px 0; border-radius: 36px; overflow: hidden; --inset: 30px; }
-  .note { margin: 0; padding: 6px 14px; border-radius: 999px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .note { margin: 0; padding: 6px 14px; border-radius: 999px; font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }
   .undo { display: flex; align-items: center; gap: 6px; padding: 0 4px 0 14px; }
   .undo button { min-width: 44px; min-height: 44px; padding: 0 10px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; }
   .progress { position: absolute; top: 7px; left: var(--inset); width: calc((100% - 2 * var(--inset)) * var(--p)); height: 3px; border-radius: 2px; background: var(--kl-accent); }

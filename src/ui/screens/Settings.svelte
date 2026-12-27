@@ -269,31 +269,31 @@
 
 <style>
   .settings { padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 14px); }
-  h1 { margin: 0 0 4px 4px; font-size: 28px; }
+  h1 { margin: 0 0 4px 4px; font-size: 1.75rem; }
   /* Android's GroupLabel: spaced capitals, muted, over each card. */
-  h2 { margin: 24px 8px 10px; color: var(--kl-on-surface-variant); font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+  h2 { margin: 24px 8px 10px; color: var(--kl-on-surface-variant); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
   .rows > li + li { background-position: 68px 0; background-size: calc(100% - 82px) 1px; }
   .note { margin: 10px 8px 0; color: var(--kl-on-surface-variant); }
   .sheet { padding-top: 8px; }
-  .sheet h3 { margin: 20px 4px 8px; color: var(--kl-on-surface-variant); font-size: 13px; font-weight: 600; }
-  .sheet .preview h3 { margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; }
+  .sheet h3 { margin: 20px 4px 8px; color: var(--kl-on-surface-variant); font-size: 0.8125rem; font-weight: 600; }
+  .sheet .preview h3 { margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.6875rem; }
   .preview { padding: 14px 18px 16px; }
   .preview p { margin: 0; white-space: pre-line; color: var(--kl-on-surface); }
   .label { display: flex; align-items: center; justify-content: space-between; margin: 20px 4px 8px; }
-  .label label { color: var(--kl-on-surface-variant); font-size: 13px; font-weight: 600; }
+  .label label { color: var(--kl-on-surface-variant); font-size: 0.8125rem; font-weight: 600; }
   .badge { padding: 6px 12px; border-radius: 999px; background: var(--kl-accent-soft); color: var(--kl-accent); font-weight: 600; font-variant-numeric: tabular-nums; }
   .stepper, .duration { display: flex; align-items: center; gap: 10px; }
   .duration { justify-content: space-between; padding: 0 18px; }
-  .duration b { font-size: 40px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .glyph { color: var(--kl-accent); font-size: 15px; font-weight: 600; }
-  .glyph.big { font-size: 26px; }
+  .duration b { font-size: 2.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .glyph { color: var(--kl-accent); font-size: 0.9375rem; font-weight: 600; }
+  .glyph.big { font-size: 1.625rem; }
   .round { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--kl-hairline); border-radius: 50%; background: var(--kl-surface); color: var(--kl-accent); }
   .round:disabled, .pill:disabled { opacity: 0.45; }
-  .ends { display: flex; justify-content: space-between; margin: 0 2px; color: var(--kl-on-surface-variant); font-size: 12px; }
-  .caption { margin: 10px 4px 0; color: var(--kl-on-surface-variant); font-size: 14px; }
+  .ends { display: flex; justify-content: space-between; margin: 0 2px; color: var(--kl-on-surface-variant); font-size: 0.75rem; }
+  .caption { margin: 10px 4px 0; color: var(--kl-on-surface-variant); font-size: 0.875rem; }
   .custom { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-  .custom label { flex: 1; color: var(--kl-on-surface-variant); font-size: 14px; }
-  .custom input { width: 4.5em; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-field); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: 16px; }
+  .custom label { flex: 1; color: var(--kl-on-surface-variant); font-size: 0.875rem; }
+  .custom input { width: 4.5em; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-field); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: max(16px, 1rem); }
   .pill { min-width: 44px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 999px; background: var(--kl-accent); color: var(--kl-on-accent); font: inherit; font-weight: 600; touch-action: manipulation; }
   .pill.wide { width: 100%; margin-top: 16px; }
   .toggles { overflow: hidden; }

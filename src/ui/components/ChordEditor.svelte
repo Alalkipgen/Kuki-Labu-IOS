@@ -91,8 +91,8 @@
   button { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; padding: 0 16px; background: var(--kl-icon-button-bg); color: var(--kl-accent); font: inherit; font-weight: 600; touch-action: manipulation; }
   .delete { color: var(--kl-error); }
   button:disabled { opacity: .38; }
-  .hint { color: var(--kl-on-surface-variant); font-size: 14px; }
-  h2 { margin: 16px 0 4px; color: var(--kl-accent); font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; }
+  .hint { color: var(--kl-on-surface-variant); font-size: 0.875rem; }
+  h2 { margin: 16px 0 4px; color: var(--kl-accent); font-size: 0.75rem; letter-spacing: 1.2px; text-transform: uppercase; }
   .line { display: flex; flex-wrap: wrap; align-items: flex-end; padding: 2px 0; }
   .line.group { padding-left: 8px; border-left: 3px solid var(--kl-accent); }
   .word { display: flex; flex-direction: column; align-items: flex-start; border-radius: 8px; padding: 2px 3px; background: transparent; color: var(--kl-on-surface); font-weight: normal; }

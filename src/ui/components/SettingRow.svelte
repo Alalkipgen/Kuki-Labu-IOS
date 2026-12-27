@@ -73,7 +73,7 @@
     border-radius: 999px;
     background: var(--kl-accent-soft);
     color: var(--kl-accent);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
   .chevron {
