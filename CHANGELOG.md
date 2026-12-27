@@ -12,6 +12,7 @@ The version's line in About also names the Android version it matches.
 - Storage: if iOS closes the app's database connection (or opening it fails once), favourites, setlists, history and settings reopen it on next use instead of failing until a reload.
 - Library: the empty Library's download card sits clear of the status bar as a card with an icon, a two-line title and a readable button in every state.
 - Update ready: on the Library it now sits clear above the # button, and in the reader it sits above the dock, hidden in Focus mode, instead of covering them.
+- Customize theme: Lyrics page layout tiles draw each layout as a mini page, like the Aa sheet; Settings no longer has a separate Look row (layout and page colour stay in the reader's Aa sheet).
 
 ## [1.0.1]
 

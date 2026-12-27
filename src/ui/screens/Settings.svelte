@@ -10,7 +10,6 @@
   import type { BackupContents, RestoreCounts } from '../../models/backup.ts';
   import Sheet from '../components/Sheet.svelte';
   import Icon from '../components/Icon.svelte';
-  import LookPicker from '../components/LookPicker.svelte';
   import Segmented from '../components/Segmented.svelte';
   import SettingRow from '../components/SettingRow.svelte';
   import Toggle from '../components/Toggle.svelte';
@@ -23,7 +22,7 @@
   import { CUSTOMIZER_PATH, STUDIO_PATH } from '../../state/routes.ts';
   import { hasThemeCustomizations } from '../../domain/uiVariants.ts';
   import { styleName } from '../../models/uiStyles.ts';
-  import { layoutLabel, styleLabel } from '../components/styleLabels.ts';
+  import { styleLabel } from '../components/styleLabels.ts';
   import { FONT_PRESETS, type FontPreset } from '../../models/fonts.ts';
   import { fonts } from '../../state/font.svelte.ts';
 
@@ -32,7 +31,7 @@
     readVisibility: () => Promise<ReaderVisibility>; saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean } = $props();
   let about = $state(false);
   // The open row sheet (Android's SettingsPopup): every › row opens one.
-  let sheet = $state<'text' | 'scroll' | 'show' | 'look' | null>(null);
+  let sheet = $state<'text' | 'scroll' | 'show' | null>(null);
   let showFonts = $state(false);
   const fontLabel = (preset: FontPreset) => strings[`web_font_${preset.toLowerCase() as Lowercase<FontPreset>}`];
   const fontSheetTitle = () => strings.settings_font;
@@ -111,7 +110,7 @@
   const spacingLabel = (step: number) => formatString('settings_line_spacing_value', lineSpacing(spacings[step]!));
   const textValue = () => formatString('settings_text_spacing_value', size, spacingLabel(Math.max(0, spacing)));
   const scrollValue = () => local.delay ? formatString('settings_autoscroll_value_delay', formatDuration(local.duration), local.delay) : formatString('settings_autoscroll_value_no_delay', formatDuration(local.duration));
-  const sheetTitle = () => sheet === 'text' ? strings.settings_text_spacing : sheet === 'scroll' ? strings.settings_autoscroll : sheet === 'show' ? strings.settings_show_hide : strings.reader_look;
+  const sheetTitle = () => sheet === 'text' ? strings.settings_text_spacing : sheet === 'scroll' ? strings.settings_autoscroll : strings.settings_show_hide;
   $effect(() => {
     // Picking a style can reset the reader layout, so read the settings again.
     void look.style;
@@ -153,7 +152,6 @@
     <li><SettingRow icon="formatLineSpacing" title={strings.settings_text_spacing} value={loading ? '' : textValue()} onclick={() => { sheet = 'text'; }} /></li>
     <li><SettingRow icon="schedule" title={strings.settings_autoscroll} value={localLoading ? '' : scrollValue()} onclick={() => { sheet = 'scroll'; }} /></li>
     <li><SettingRow icon="visibility" title={strings.settings_show_hide} onclick={() => { sheet = 'show'; }} /></li>
-    <li><SettingRow icon="gridView" title={strings.reader_look} value={localLoading ? '' : layoutLabel(local.layout)} onclick={() => { sheet = 'look'; }} /></li>
   </ul>
   <h2>{strings.settings_group_backup}</h2>
   <ul class="rows panel">
@@ -217,8 +215,6 @@
           <Toggle label={item.label} checked={visibility[item.key]} disabled={visibilityLoading || visibilityBusy} onchange={(next) => setVisibility(item.key, next)} />
         {/each}
       </div>
-    {:else}
-      <LookPicker layout={local.layout} background={local.background} disabled={localLoading || localBusy} onlayout={(value) => setLocal('layout', value)} onbackground={(value) => setLocal('background', value)} />
     {/if}
     </div>
   </Sheet>

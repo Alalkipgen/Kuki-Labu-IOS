@@ -13,6 +13,7 @@
   import { cssColor } from '../../theme/tokens.ts';
   import { ACCENTS, BORDERS, CORNERS, presetChoice, resolveSpec } from '../../theme/variants.ts';
   import Icon from '../components/Icon.svelte';
+  import LayoutSketch from '../components/LayoutSketch.svelte';
   import LyricsSketch, { LYRICS_PICKS } from '../components/LyricsSketch.svelte';
   import { pager } from '../components/pager.ts';
   import Segmented from '../components/Segmented.svelte';
@@ -110,7 +111,7 @@
       ...(draft.lyricsHeaderStyle === 'COMFORTABLE' ? [c(strings.customizer_top_bar_number, 'lyricsNumberStyle', NUMBERS, 2, numberDemo)] : []),
       c(strings.customizer_player_dock_style, 'lyricsPlayerDockStyle', PLAYERS, 2, playerDemo), c(strings.customizer_nav_buttons, 'navButtonStyle', NAVS, 2, navDemo),
       c(strings.customizer_auto_scroll_play_button, 'playButtonStyle', PLAYS, 2, playDemo), c(strings.customizer_auto_scroll_buttons, 'autoScrollButtons', SCROLLS, 1, scrollDemo),
-      c(strings.customizer_lyrics_page_layout, 'readerLayout', LAYOUTS, 2)],
+      c(strings.customizer_lyrics_page_layout, 'readerLayout', LAYOUTS, 2, layoutDemo)],
   ]);
 </script>
 
@@ -131,6 +132,7 @@
 {#snippet playDemo(value: string)}<b class="kl-play" data-play={value}><Icon name="playArrowFilled" /></b>{/snippet}
 {#snippet headerDemo(value: string)}<LyricsSketch kind="header" {value} />{/snippet}
 {#snippet verseDemo(value: string)}<LyricsSketch kind="verse" {value} />{/snippet}
+{#snippet layoutDemo(value: string)}<LayoutSketch {value} />{/snippet}
 {#snippet chorusDemo(value: string)}<LyricsSketch kind="chorus" {value} />{/snippet}
 {#snippet scrollDemo(value: string)}<span class="pair"><Icon name={value === 'SKIP' ? 'replay10' : 'remove'} /><Icon name="pauseFilled" /><Icon name={value === 'SKIP' ? 'forward10' : 'add'} /></span>{/snippet}
 
