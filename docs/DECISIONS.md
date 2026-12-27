@@ -335,7 +335,15 @@ cites a decision only after naming the feature.
 - **Library (W-69, 2026-12-22).** `state/corpus.svelte.ts` holds the loaded hymns and `state/library.ts`
   turns them into rows with the shared domain rules, so screens never read storage. Book order, both
   sorts and the book bar follow Android; each book and order keeps its own scroll place (Android D-41).
-  Hymn of the Day stays off until its setting arrives with the style customizer.
+  Hymn of the Day stays off until its setting arrives with the style customizer. *Updated
+  2026-12-26:* Settings › Show & hide has Android's two sections, the lyrics page (with row icons)
+  and Home, whose Show Hymn of the Day and Show Continue card switches are the look's
+  `showHymnOfDay` / `showContinueCard` overrides. App hands them to the Library once the stored look
+  has been read, so a hidden card never flashes on launch. They change through one-transaction
+  `patchOverrides` (also the Aa sheet's path), so a quick second change, a theme switch, the
+  Customizer, Reset and backup/restore keep them. The switches take no busy lock: each toggle is
+  queued and written in turn (`state/homeCards.ts`), so a quick second toggle is saved, not dropped. Keep screen on stays iOS 18.4+ Home Screen only
+  (W-79, W-81).
 
 - **Number keypad (W-70, 2026-12-22).** The Library's # button opens Android's Go to hymn number
   sheet as a modal `<dialog>` with its own keys, so the iOS keyboard never opens. Swiping changes the
