@@ -248,7 +248,7 @@ chip (`SolfaLine`, "Doh is B♭ · …"), text size and spacing (`ReadingFormat`
 | Android | iPhone web app | Why |
 |---|---|---|
 | App icon choice | not offered | a Home Screen web app has one icon |
-| App updates (APK) | "Update ready" › Reload | the service worker updates the app |
+| App updates (APK) | "Update ready" › Reload: above the tab bar; on the Library 12 px above #; in the reader the first row over the dock, gone in Focus mode (W-145) | the service worker updates the app |
 | Haptics | none | no Vibration API |
 | DYNAMIC theme | shown as unavailable, drawn as SYSTEM | no wallpaper colours on iOS |
 | Sync with Google | not in v1 | owner decision after a spike (OD-5) |

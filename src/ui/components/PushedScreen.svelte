@@ -9,11 +9,14 @@
 
   // bar={false}: the screen draws its own top bar (the reader's, with Aa and ⋮).
   let { onback, children, background = null, focus = false, bar = true, scroll = $bindable() }: { scroll?: HTMLElement; onback: () => void; children?: Snippet; background?: ReaderCanvas | null; focus?: boolean; bar?: boolean } = $props();
+  // A leaving screen takes no taps while it slides out: iOS 15.4 could hit its stale buttons. An
+  // interrupted outro plays the intro back, which clears the flag so taps never stay blocked.
+  let leaving = $state(false);
   const slide = () => ({ x: globalThis.innerWidth, opacity: 1, duration: prefersReducedMotion.current ? 0 : 300 });
 </script>
 
 <!-- A page tint colours the page parts (class "paged"), not the sheets over it, which keep the theme's colours. -->
-<div class="screen" transition:fly={slide()} style:--kl-bg={background?.canvas} style:--reader-ink={background?.text}
+<div class={['screen', { leaving }]} transition:fly={slide()} onintrostart={() => { leaving = false; }} onoutrostart={() => { leaving = true; }} style:--kl-bg={background?.canvas} style:--reader-ink={background?.text}
   style:--reader-meta={background?.meta} style:--reader-accent={background?.accent} style:--reader-chorus={background?.chorus} style:--reader-dock={background?.canvas}>
   {#if bar && !focus}<header class="paged">
     <button type="button" aria-label={strings.reader_back} onclick={onback}><Icon name="arrowBack" /></button>
@@ -32,6 +35,7 @@
     flex-direction: column;
     background: var(--kl-bg);
   }
+  .leaving { pointer-events: none; }
   header {
     padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
   }

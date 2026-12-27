@@ -40,8 +40,9 @@
   }
   function show(dialog: HTMLDialogElement): () => void {
     const opener = document.activeElement;
-    dialog.showModal();
-    return () => { dialog.close(); if (opener instanceof HTMLElement) opener.focus({ preventScroll: true }); };
+    // A remount or a second attach never throws on an already open dialog (iOS 15.4).
+    if (!dialog.open) try { dialog.showModal(); } catch { /* detached or already open: nothing to show */ }
+    return () => { if (dialog.open) dialog.close(); if (opener instanceof HTMLElement) opener.focus({ preventScroll: true }); };
   }
 </script>
 

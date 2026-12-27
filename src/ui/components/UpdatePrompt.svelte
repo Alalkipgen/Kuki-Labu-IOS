@@ -3,10 +3,11 @@
   import { strings } from '../../strings.gen.ts';
   import Button from './Button.svelte';
 
-  let { onreload }: { onreload: () => void } = $props();
+  // lifted: above the Library's # button; docked: the first row of the reader dock's note column.
+  let { onreload, lifted = false, docked = false }: { onreload: () => void; lifted?: boolean; docked?: boolean } = $props();
 </script>
 
-<div class="prompt" role="status">
+<div class={['prompt', lifted && 'lifted', docked && 'docked']} role="status">
   <span>{strings.web_update_ready}</span>
   <Button onclick={onreload} variant="text">{strings.web_update_reload}</Button>
 </div>
@@ -27,4 +28,6 @@
     background: var(--kl-sheet-bg);
     color: var(--kl-on-surface);
   }
+  .lifted { bottom: calc(env(safe-area-inset-bottom) + 152px); } /* # button: 84 + 56 + 12 */
+  .docked { position: static; box-sizing: border-box; width: 100%; box-shadow: var(--kl-shadow); }
 </style>
