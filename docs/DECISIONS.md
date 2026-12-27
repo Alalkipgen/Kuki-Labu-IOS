@@ -795,3 +795,15 @@ cites a decision only after naming the feature.
   opacity (as low as 2.5:1); it draws the inactive pill tokens instead. Measured in all 20 styles at
   320 and 375 px: title, button, status and error text are 4.5:1 or better in idle, busy, error and
   unavailable, nothing overflows, and the button is 48 px tall. No new strings or assets.
+- **Update ready placement (W-145, 2026-12-26).** The prompt (W-61) sat 80 px over the safe area on
+  every screen: on the Library it covered the # button, in the reader the dock. On the Library with
+  books it now sits at `calc(env(safe-area-inset-bottom) + 152px)`, 12 px above # (84 + 56 + 12),
+  and the list gains 70 px of bottom room while an update waits so its last row scrolls clear. In
+  the reader App no longer draws it; the dock's note column (AutoScroll) shows it as its first row,
+  8 px above the dock, so it hides with the dock in Focus mode and comes back when Focus mode ends.
+  Other screens keep the old place above the tab bar. e2e/update-prompt.spec.ts measures 0 px²
+  overlap with #, the tab bar, the dock and the top buttons at 320 and 375 px. Sheets and the chord
+  editor open their `<dialog>` only when it is not open yet (showModal inside try) and close it only
+  when open; a pushed screen takes no taps while it slides out (`pointer-events: none` from
+  `onoutrostart`), and `onintrostart` clears that flag, so an outro interrupted by a return to the
+  screen never leaves it untappable. For iOS 15.4.

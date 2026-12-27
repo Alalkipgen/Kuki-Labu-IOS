@@ -12,6 +12,7 @@
   import type { EntryKey, HymnEntry } from '../models/hymn.ts';
   import { app } from '../state/app.svelte.ts';
   import { router } from '../state/router.svelte.ts';
+  import { corpus } from '../state/corpus.svelte.ts';
   import { TABS } from '../state/routes.ts';
   import PushedScreen from './components/PushedScreen.svelte';
   import TabBar from './components/TabBar.svelte';
@@ -83,8 +84,8 @@
   </div>
 {/if}
 
-{#if app.updateReady}
-  <UpdatePrompt onreload={() => app.applyUpdate()} />
+{#if app.updateReady && router.route.screen !== 'reader'}
+  <UpdatePrompt lifted={router.route.screen === 'library' && corpus.books.length > 0} onreload={() => app.applyUpdate()} />
 {/if}
 
 <style>

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import UpdatePrompt from './UpdatePrompt.svelte';
+  import { app } from '../../state/app.svelte.ts';
   // Android's ReaderDock: one floating pill. Idle: ♥ · ⏮ · ▶ · ⏭ · focus; running: − · ⏮ · ❚❚ · ⏭ · +;
   // paused: ♥ · ⏮ · ▶ · ⏭ · ■. The countdown shows in a chip above it. The reader owns the saved
   // times (its Aa sheet sets them too); the dock scrolls with the shared timing math.
@@ -77,6 +79,7 @@
 </script>
 
 <div class="autoscroll paged" {hidden}>
+  {#if app.updateReady}<UpdatePrompt docked onreload={() => app.applyUpdate()} />{/if}
   {#if failed}<p class="note" role="alert">{strings.web_settings_save_failed}</p>{/if}
   {#if favouriteFailed}<p class="note" role="alert">{strings.web_saved_failed}</p>{/if}
   {#if notice}<p class="note" role={notice.alert ? 'alert' : 'status'}>{notice.text}</p>{/if}
