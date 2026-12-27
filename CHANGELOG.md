@@ -12,6 +12,10 @@ The version's line in About also names the Android version it matches.
 - Storage: if iOS closes the app's database connection (or opening it fails once), favourites, setlists, history and settings reopen it on next use instead of failing until a reload.
 - Library: the empty Library's download card sits clear of the status bar as a card with an icon, a two-line title and a readable button in every state.
 - Update ready: on the Library it now sits clear above the # button, and in the reader it sits above the dock, hidden in Focus mode, instead of covering them.
+- Customize theme: Lyrics page layout tiles draw each layout as a mini page, like the Aa sheet; Settings no longer has a separate Look row (layout and page colour stay in the reader's Aa sheet).
+- Settings: Show & hide now has Android's Lyrics page and Home sections, with icons, and switches for Hymn of the Day and the Continue card on Home.
+- UI chrome (labels, buttons, sheets, rows, tab bar, number pad) now sizes text in rem under one app scale on the root, ready for an App text size setting; nothing moves at the default size (W-147).
+- Settings: App text size under Reading, as on Android: 80, 90, 100, 115 or 130 % scales the app's labels, buttons, sheets, rows and tab bar from the first frame; lyrics keep the reader's own text size; restored with backups (W-148).
 
 ## [1.0.1]
 

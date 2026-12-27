@@ -20,9 +20,9 @@
   }
   button {
     flex: 1;
-    min-width: 44px;
+    min-width: max-content;
     min-height: 44px;
-    padding: 0 6px;
+    padding: 0 2px;
     border: 0;
     border-radius: var(--kl-radius-segment);
     background: transparent;

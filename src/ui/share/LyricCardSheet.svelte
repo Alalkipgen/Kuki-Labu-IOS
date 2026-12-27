@@ -107,8 +107,8 @@
   img { max-width: 100%; max-height: 100%; border-radius: 14px; }
   .row { display: flex; flex-wrap: wrap; gap: 8px; }
   .colours { display: grid; grid-template-columns: repeat(4, 44px); justify-content: center; column-gap: 16px; }
-  h3 { margin: 14px 0 8px; color: var(--kl-on-surface-variant); font-size: 13px; }
-  .name { margin: 4px 0 0; text-align: center; color: var(--kl-on-surface-variant); font-size: 13px; }
+  h3 { margin: 14px 0 8px; color: var(--kl-on-surface-variant); font-size: 0.8125rem; }
+  .name { margin: 4px 0 0; text-align: center; color: var(--kl-on-surface-variant); font-size: 0.8125rem; }
   button { min-width: 44px; min-height: 44px; font: inherit; touch-action: manipulation; }
   .dot { display: flex; align-items: center; justify-content: center; width: 44px; padding: 0; border: 2px solid transparent; border-radius: 50%; background: transparent; }
   .dot[aria-pressed="true"] { border-color: var(--kl-accent); }

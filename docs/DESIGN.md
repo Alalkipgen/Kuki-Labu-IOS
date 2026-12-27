@@ -147,12 +147,14 @@ full-width bar instead. Tab screens scroll beneath it and end with room for it (
   and a Browse Library button. Setlists (create, rename, reorder with Move up/down, run, share as
   a file) and History by day (Today, Yesterday, Earlier) use the same glass panels and hairlines.
 - **Settings:** uppercase group labels (Appearance, Reading, Backup, App) over glass cards of rows:
-  a tinted square icon, the label, the current value (Liquid Glass, Inter, "16 sp · 1.5×",
-  "2:30 · No delay") and a chevron. Text & spacing, Auto-scroll, Show & hide and Look open bottom
-  sheets with sliders, segmented choices and switches (`role="switch"`); there are no bare form
-  controls: Restore's file input sits inside its row. Keep screen on (iOS 18.4+ only), hymn
-  updates, backup, the backup reminder, About, Licences. Android's Reset row is not on the web
-  yet (W-133).
+  a tinted square icon, the label, the current value (Liquid Glass, Inter, "16 sp · 1.5×", "2:30 ·
+  No delay") and a chevron. Text & spacing, Auto-scroll and Show & hide open bottom sheets with
+  sliders, segmented choices and switches (`role="switch"`); there are no bare form controls:
+  Restore's file input sits inside its row. As on Android there is no Look row: the reader layout
+  and page colour are picked in the reader's Aa sheet, and the layout also in Customize theme ›
+  Lyrics, both drawn with the same mini pages (LayoutSketch, W-146). Keep screen on (iOS 18.4+
+  only), hymn updates, backup, the backup reminder, About, Licences. Android's Reset row is not on
+  the web yet (W-133).
 
 ## 6. Reader
 

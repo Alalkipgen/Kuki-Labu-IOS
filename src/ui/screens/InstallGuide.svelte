@@ -47,10 +47,10 @@
       calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 20px);
   }
   h1 {
-    font-size: 28px;
+    font-size: 1.75rem;
   }
   h2 {
-    font-size: 20px;
+    font-size: 1.25rem;
   }
   ol {
     list-style: none;

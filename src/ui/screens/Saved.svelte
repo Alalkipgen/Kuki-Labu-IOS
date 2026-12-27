@@ -140,20 +140,20 @@
 
 <style>
   .saved { height: 100%; box-sizing: border-box; overflow-y: auto; padding: calc(env(safe-area-inset-top) + 16px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 88px) calc(env(safe-area-inset-left) + 14px); }
-  h1 { margin: 0 0 8px 4px; font-size: 28px; }
-  .reminder { margin-bottom: 12px; padding: 14px 16px; } .reminder h2 { margin: 0; font-size: 17px; } .reminder p { margin: 6px 0 10px; }
+  h1 { margin: 0 0 8px 4px; font-size: 1.75rem; }
+  .reminder { margin-bottom: 12px; padding: 14px 16px; } .reminder h2 { margin: 0; font-size: 1.0625rem; } .reminder p { margin: 6px 0 10px; }
   /* Android's SavedTabs: equal tabs on a faint divider, the chosen one in the accent over a 3px bar. */
   .tabs { display: flex; margin-bottom: 12px; box-shadow: inset 0 -1px var(--kl-hairline); }
-  [role='tab'] { flex: 1; min-width: 44px; min-height: 50px; padding: 0 4px; border: 0; background: transparent; color: var(--kl-on-surface-variant); font: inherit; font-weight: 500; white-space: nowrap; touch-action: manipulation; }
+  [role='tab'] { flex: 1; min-width: max-content; min-height: 50px; padding: 0 4px; border: 0; background: transparent; color: var(--kl-on-surface-variant); font: inherit; font-weight: 500; white-space: nowrap; touch-action: manipulation; }
   [role='tab'][aria-selected='true'] { color: var(--kl-accent); background: linear-gradient(var(--kl-accent), var(--kl-accent)) 50% 100% / min(100%, 7.5em) 3px no-repeat; }
   .chips { display: flex; gap: 8px; margin: 0 -14px 10px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
-  .chip { display: inline-flex; flex: none; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--kl-pill-inactive-border); border-radius: var(--kl-radius-chip); background: var(--kl-pill-inactive-bg); color: var(--kl-pill-inactive-text); font: inherit; font-size: 15px; font-weight: 500; touch-action: manipulation; }
+  .chip { display: inline-flex; flex: none; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--kl-pill-inactive-border); border-radius: var(--kl-radius-chip); background: var(--kl-pill-inactive-bg); color: var(--kl-pill-inactive-text); font: inherit; font-size: 0.9375rem; font-weight: 500; touch-action: manipulation; }
   .chip :global(svg) { width: 18px; height: 18px; margin-inline-start: -4px; }
   .chip[aria-pressed='true'], .chip[aria-expanded='true'] { border-color: transparent; background: var(--kl-pill-active-bg); color: var(--kl-pill-active-text); }
-  .hint { margin: 4px 4px 14px; color: var(--kl-on-surface-variant); font-size: 14px; }
+  .hint { margin: 4px 4px 14px; color: var(--kl-on-surface-variant); font-size: 0.875rem; }
   .rows li { display: flex; align-items: center; }
   .rows li > :global(a), .rows li > span { flex: 1; min-width: 0; }
-  .sub { color: var(--kl-on-surface-variant); font-size: 14px; }
+  .sub { color: var(--kl-on-surface-variant); font-size: 0.875rem; }
   .missing, .picker li > span { padding: 14px; color: var(--kl-on-surface-variant); }
   .picker { margin-bottom: 14px; }
   .icon { display: flex; flex: none; align-items: center; justify-content: center; width: 48px; height: 48px; margin-inline-end: 4px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--kl-on-surface-variant); touch-action: manipulation; }
@@ -163,12 +163,12 @@
   .empty { display: flex; flex-direction: column; align-items: center; padding: 28px 20px 24px; text-align: center; }
   .empty .heart { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--kl-accent-soft); color: var(--kl-accent); }
   .empty .heart :global(svg) { width: 30px; height: 30px; }
-  .empty h2 { margin: 16px 0 6px; font-size: 19px; } .empty p { margin: 0 0 18px; color: var(--kl-on-surface-variant); }
+  .empty h2 { margin: 16px 0 6px; font-size: 1.1875rem; } .empty p { margin: 0 0 18px; color: var(--kl-on-surface-variant); }
   .cta { min-width: 44px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--kl-accent); color: var(--kl-on-accent); font: inherit; font-weight: 600; touch-action: manipulation; }
   .undo { position: sticky; bottom: var(--kl-dock-room, 0px); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; padding: 4px 6px 4px 16px; border-radius: 999px; }
   .undo button { min-width: 44px; min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--kl-accent); font: inherit; font-weight: 600; }
   .name { display: flex; flex-direction: column; gap: 10px; padding-top: 12px; }
-  .name label { color: var(--kl-on-surface-variant); font-size: 13px; font-weight: 600; }
-  .name input { min-height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-field); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: 16px; }
+  .name label { color: var(--kl-on-surface-variant); font-size: 0.8125rem; font-weight: 600; }
+  .name input { min-height: 48px; box-sizing: border-box; padding: 0 16px; border: 1px solid var(--kl-hairline); border-radius: var(--kl-radius-field); background: var(--kl-surface); color: var(--kl-on-surface); font: inherit; font-size: max(16px, 1rem); }
   .name p { margin: 0; color: var(--kl-error); }
 </style>

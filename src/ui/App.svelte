@@ -13,6 +13,7 @@
   import { app } from '../state/app.svelte.ts';
   import { router } from '../state/router.svelte.ts';
   import { corpus } from '../state/corpus.svelte.ts';
+  import { look } from '../state/look.svelte.ts';
   import { TABS } from '../state/routes.ts';
   import PushedScreen from './components/PushedScreen.svelte';
   import TabBar from './components/TabBar.svelte';
@@ -32,7 +33,7 @@
   import type { BackupContents, RestoreCounts } from '../models/backup.ts';
   import Saved from './screens/Saved.svelte';
 
-  let { pickLook, undoLook, saveCustom, patchLook, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice, saveCardChoice, canShareImage, shareImage, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText }: { pickLook: (style: StyleName) => Promise<PickUndo | null>; undoLook: (undo: PickUndo) => Promise<void>; saveCustom: (overrides: UiVariantOverrides) => Promise<void>; patchLook: (patch: UiVariantOverrides) => Promise<void>; hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
+  let { pickLook, undoLook, saveCustom, patchLook, saveAppTextScale, hymnUpdates, storageEstimate, prepareBackup, saveBackup, inspectBackup, applyBackup, readLocalSettings, saveLocalSetting, readEntry, readFullChorus, readSolfaSetting, readChords, saveChords, shareChords, readChordFile, readCardChoice, saveCardChoice, canShareImage, shareImage, readTypography, readBackground, readLayout, startKeepAwake, saveTextSize, saveLineSpacing, readVisibility, saveVisibility, canKeepScreenOn, loadAutoScroll, saveAutoDuration, shareText, copyText }: { pickLook: (style: StyleName) => Promise<PickUndo | null>; undoLook: (undo: PickUndo) => Promise<void>; saveCustom: (overrides: UiVariantOverrides) => Promise<void>; patchLook: (patch: UiVariantOverrides) => Promise<void>; saveAppTextScale: (percent: number) => Promise<void>; hymnUpdates: HymnUpdateAdapter; storageEstimate: () => Promise<number | null>; prepareBackup: () => Promise<string>; saveBackup: (text: string) => Promise<boolean>; inspectBackup: (file: File) => Promise<Decoded | { kind: 'unreadable' }>; applyBackup: (contents: BackupContents) => Promise<RestoreCounts>; readLocalSettings: () => Promise<ReaderLocalSettings>; saveLocalSetting: (key: ReaderLocalKey, value: number | string) => Promise<void>; loadAutoScroll: (key: string) => Promise<AutoScrollSettings>; saveAutoDuration: (key: string, value: number | null) => Promise<void>; readEntry: (key: EntryKey) => Promise<HymnEntry | null>;
     readFullChorus: () => Promise<boolean>; readSolfaSetting: () => Promise<boolean>; readChords: ReaderAdapter['readChords']; saveChords: ReaderAdapter['saveChords']; shareChords: ReaderAdapter['shareChords']; readChordFile: ReaderAdapter['readChordFile']; readCardChoice: ReaderAdapter['readCardChoice']; saveCardChoice: ReaderAdapter['saveCardChoice']; canShareImage: ReaderAdapter['canShareImage']; shareImage: ReaderAdapter['shareImage']; readTypography: () => Promise<ReaderTypography>;
     readBackground: () => Promise<ReaderBackground | null>; readLayout: () => Promise<string>; startKeepAwake: () => () => void; saveTextSize: (value: number) => Promise<void>; saveLineSpacing: (value: number) => Promise<void>; readVisibility: () => Promise<ReaderVisibility>;
     saveVisibility: (key: ReaderVisibilityKey, value: boolean) => Promise<void>; canKeepScreenOn: boolean; shareText: ReaderAdapter['shareText']; copyText: ReaderAdapter['copyText'] } = $props();
@@ -61,11 +62,11 @@
         {#each TABS as tab (tab)}
           <main class={['tab', { active: router.tab === tab }]}>
             {#if tab === 'library'}
-              <Library {hymnUpdates} />
+              <Library {hymnUpdates} showHymnOfDay={look.ready && look.overrides.showHymnOfDay === true} showContinueCard={look.ready && look.overrides.showContinueCard !== false} />
             {:else if tab === 'search'}
               <Search />
             {:else if tab === 'settings'}
-              <Settings {hymnUpdates} {storageEstimate} {prepareBackup} {saveBackup} {inspectBackup} {applyBackup} {readLocalSettings} {saveLocalSetting} {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
+              <Settings {patchLook} {saveAppTextScale} {hymnUpdates} {storageEstimate} {prepareBackup} {saveBackup} {inspectBackup} {applyBackup} {readLocalSettings} {saveLocalSetting} {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
             {:else}
               <Saved />
             {/if}

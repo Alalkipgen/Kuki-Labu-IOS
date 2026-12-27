@@ -4,9 +4,10 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { exportBackup, restoreBackup } from '../../src/data/backupIO.ts';
 import { openDatabase, transact, userSchema } from '../../src/data/db.ts';
-import { readLook, saveOverrides } from '../../src/data/lookSettings.ts';
+import { patchOverrides, pickStyle, readLook, saveOverrides, undoPick } from '../../src/data/lookSettings.ts';
 import { parse } from '../../src/domain/backup.ts';
 import { defaults } from '../../src/domain/uiVariants.ts';
+import { homeCardWriter, type HomeCardKey } from '../../src/state/homeCards.ts';
 import { applyCustomLook, applyLook, CUSTOM_LOOK_KEY, mirroredIconPack } from '../../src/platform/look.ts';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -83,5 +84,70 @@ describe('look', () => {
     expect(mirroredIconPack()).toBeUndefined();
     stored.set(CUSTOM_LOOK_KEY, '{');
     expect(mirroredIconPack()).toBeUndefined();
+  });
+});
+
+describe('Home switches (W-69)', () => {
+  it('patches overrides in one transaction, so two quick changes both stay', async () => {
+    const db = await open();
+    await saveOverrides(db, { ...defaults(), accentColor: 'TEAL' });
+    await Promise.all([patchOverrides(db, { showHymnOfDay: true }), patchOverrides(db, { showContinueCard: false }), patchOverrides(db, { lyricsHeaderStyle: 'CLASSIC' })]);
+    expect((await readLook(db)).overrides).toEqual({ ...defaults(), accentColor: 'TEAL', showHymnOfDay: true, showContinueCard: false, lyricsHeaderStyle: 'CLASSIC' });
+    await patchOverrides(db, { accentColor: defaults().accentColor, showHymnOfDay: false, showContinueCard: true, lyricsHeaderStyle: defaults().lyricsHeaderStyle });
+    const stored = await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('ui_variant_overrides'));
+    expect(stored.result).toBeUndefined();
+    db.close();
+  });
+
+  it('keeps both Home cards through a theme switch, its undo and a backup', async () => {
+    const db = await open();
+    await patchOverrides(db, { showHymnOfDay: true, showContinueCard: false, cardStyle: 'BRUTAL' });
+    const undo = await pickStyle(db, 'NEO_BRUTAL');
+    expect((await readLook(db)).overrides).toMatchObject({ showHymnOfDay: true, showContinueCard: false, cardStyle: defaults().cardStyle });
+    await undoPick(db, undo!);
+    expect((await readLook(db)).overrides).toMatchObject({ showHymnOfDay: true, showContinueCard: false, cardStyle: 'BRUTAL' });
+    const backup = parse(await exportBackup(db, 100));
+    if (backup.kind !== 'ok') throw new Error('invalid export');
+    const restored = await open();
+    await restoreBackup(restored, backup.contents, 100, () => 'id');
+    expect((await readLook(restored)).overrides).toMatchObject({ showHymnOfDay: true, showContinueCard: false });
+    db.close(); restored.close();
+  });
+});
+
+describe('Settings Home switches: rapid toggles (W-69)', () => {
+  it('saves two rapid Home toggles, neither dropped while the first is still saving', async () => {
+    const db = await open();
+    const calls: unknown[] = [], settled: [HomeCardKey, boolean, boolean][] = [];
+    const set = homeCardWriter(async (change) => { calls.push(change); await patchOverrides(db, change); },
+      (key, ok, idle) => settled.push([key, ok, idle]));
+    const first = set('showHymnOfDay', true), second = set('showContinueCard', false);
+    expect(await Promise.all([first, second])).toEqual([true, true]);
+    expect(calls).toEqual([{ showHymnOfDay: true }, { showContinueCard: false }]);
+    expect((await readLook(db)).overrides).toMatchObject({ showHymnOfDay: true, showContinueCard: false });
+    expect(settled).toEqual([['showHymnOfDay', true, true], ['showContinueCard', true, true]]);
+    db.close();
+  });
+
+  it('keeps the last of two rapid taps on the same switch, in order', async () => {
+    const db = await open();
+    const settled: boolean[] = [];
+    const set = homeCardWriter((change) => patchOverrides(db, change), (_key, _ok, idle) => settled.push(idle));
+    await Promise.all([set('showContinueCard', false), set('showContinueCard', true), set('showHymnOfDay', true), set('showHymnOfDay', false)]);
+    expect((await readLook(db)).overrides).toMatchObject({ showContinueCard: true, showHymnOfDay: false });
+    expect(settled).toEqual([false, true, false, true]);
+    db.close();
+  });
+
+  it('reports a failed write and still saves the next one', async () => {
+    const db = await open();
+    let fail = true;
+    const results: boolean[] = [];
+    const set = homeCardWriter(async (change) => { if (fail) { fail = false; throw new Error('write failed'); } await patchOverrides(db, change); },
+      (_key, ok) => results.push(ok));
+    await Promise.all([set('showHymnOfDay', true), set('showContinueCard', false)]);
+    expect(results).toEqual([false, true]);
+    expect((await readLook(db)).overrides).toMatchObject({ showHymnOfDay: false, showContinueCard: false });
+    db.close();
   });
 });

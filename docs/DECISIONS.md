@@ -335,7 +335,15 @@ cites a decision only after naming the feature.
 - **Library (W-69, 2026-12-22).** `state/corpus.svelte.ts` holds the loaded hymns and `state/library.ts`
   turns them into rows with the shared domain rules, so screens never read storage. Book order, both
   sorts and the book bar follow Android; each book and order keeps its own scroll place (Android D-41).
-  Hymn of the Day stays off until its setting arrives with the style customizer.
+  Hymn of the Day stays off until its setting arrives with the style customizer. *Updated
+  2026-12-26:* Settings › Show & hide has Android's two sections, the lyrics page (with row icons)
+  and Home, whose Show Hymn of the Day and Show Continue card switches are the look's
+  `showHymnOfDay` / `showContinueCard` overrides. App hands them to the Library once the stored look
+  has been read, so a hidden card never flashes on launch. They change through one-transaction
+  `patchOverrides` (also the Aa sheet's path), so a quick second change, a theme switch, the
+  Customizer, Reset and backup/restore keep them. The switches take no busy lock: each toggle is
+  queued and written in turn (`state/homeCards.ts`), so a quick second toggle is saved, not dropped. Keep screen on stays iOS 18.4+ Home Screen only
+  (W-79, W-81).
 
 - **Number keypad (W-70, 2026-12-22).** The Library's # button opens Android's Go to hymn number
   sheet as a modal `<dialog>` with its own keys, so the iOS keyboard never opens. Swiping changes the
@@ -807,3 +815,37 @@ cites a decision only after naming the feature.
   when open; a pushed screen takes no taps while it slides out (`pointer-events: none` from
   `onoutrostart`), and `onintrostart` clears that flag, so an outro interrupted by a return to the
   screen never leaves it untappable. For iOS 15.4.
+- **Shared layout sketch; no Settings Look row (W-146, 2026-12-26).** The Aa sheet's mini pages for
+  the ten reader layouts move from LookPicker into `LayoutSketch.svelte`, and Customize theme ›
+  Lyrics › Lyrics page layout draws them in its two-column tiles under each title and subtitle, so
+  both places show the same page. The sketch has five forms shared by the ten layouts (left on the
+  accent tint, centred on the tint, left on dark, centred on dark, and paper); it does not draw ten
+  distinct pages. The Book page and Manuscript paper is now `rgba(252, 223, 104, 0.37)` over the
+  tile: #fef3c7 on a white tile, a muted gold on a dark style's tile instead of a bright cream block.
+  LookPicker stays in the reader's Aa sheet with all six page colours. The web-only Look row and
+  its sheet leave Settings (Android has none); e2e settings-text and studio now pick the layout and
+  colour in the Aa sheet. No new strings.
+- **Chrome in rem under one app scale (W-147, 2026-12-26).** `base.css` sets `html { --kl-app-scale:
+  1; font-size: calc(16px * var(--kl-app-scale, 1)); }` and every chrome `font-size` in screens and
+  components moves from px to rem (N px → N/16 rem; text inputs use `max(16px, 1rem)` so iOS Safari
+  never zooms on focus; `var(--tbn, 22px)` → `var(--tbn, 1.375rem)`). Scaling is linear, with no
+  minimum size. Lyrics stay in px on purpose: verse and chorus `var(--reader-size)`, the CLASSIC
+  hymn number clamp and the h1 `min(42px, reader-size × 1.3)`, and the Settings preview's inline
+  size, so the reader's own size control is the only thing that moves lyrics. The book bar measures
+  its labels at the buttons' computed font size (not a fixed 14 px) and measures again when the
+  root's inline style (the app scale) changes. At scale 1 nothing changes: screenshots of Library,
+  Search, Saved, Settings and Reader in four styles at 320 and 375 px match the previous build pixel
+  for pixel (beyond the run-to-run noise two captures of the same build also show). iOS 15.4
+  supports rem, calc and custom properties in `font-size`.
+- **App text size (W-148, 2026-12-27).** Settings › Reading gains Android's App text size row
+  and sheet with its five steps (80, 90, 100, 115, 130 %; `APP_TEXT_SCALES`). IndexedDB's settings
+  key `app_text_scale_percent` is the truth (any other value reads as 100, `appTextScaleFromStored`),
+  so it rides in backups and `applyBackup` draws it again. `applyTextScale` sets `--kl-app-scale`
+  inline on `<html>` (100 % removes it) and mirrors it to localStorage `kl.app_text_scale`; the
+  index.html boot script accepts only the four non-default steps, so the first paint already uses
+  the size, and `mirroredTextScale()` gives Settings the same value before IndexedDB answers.
+  `applyCustomLook` keeps the property when it clears inline declarations. Because chrome is in rem
+  (W-147) the scale is linear; lyrics stay in px under the reader's own size. The sheet's tiles draw
+  "Aa" at fixed px per step so each shows its own size; one change at a time (busy guard), a failure
+  shows the usual error line. e2e `app-text-size` checks first paint, persistence across reload and
+  no horizontal overflow at 80/100/130 % on 320 and 375 px.

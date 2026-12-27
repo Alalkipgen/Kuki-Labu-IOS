@@ -18,7 +18,7 @@
   import { router } from '../../state/router.svelte.ts';
 
   // Opt-in, as on Android (D-40); its setting comes with the style customizer (Phase 5).
-  let { showHymnOfDay = false, hymnUpdates }: { showHymnOfDay?: boolean; hymnUpdates: HymnUpdateAdapter } = $props();
+  let { showHymnOfDay = false, showContinueCard = false, hymnUpdates }: { showHymnOfDay?: boolean; showContinueCard?: boolean; hymnUpdates: HymnUpdateAdapter } = $props();
 
   let downloadPhase = $state<LibraryDownloadResult | 'idle' | 'busy'>('idle');
   async function download(): Promise<void> {
@@ -99,7 +99,7 @@
           <HymnRow {...daily} />
         </section>
       {/if}
-      {#if resume}
+      {#if showContinueCard && resume}
         <a class="continue glass" href={`/reader/${resume.bookId}/${resume.number}`} onclick={reopen}>
           <span class="mark"><Icon name="history" /></span>
           <span class="resume"><span class="label">{resumeText(resume)}</span><span class="title">{resume.title}</span></span>
@@ -154,7 +154,7 @@
   }
   h2 {
     margin: 0;
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 600;
   }
   /* Continue: the history mark, "Continue · #12" over the title, and a round go button. */
@@ -198,7 +198,7 @@
   .label {
     overflow: hidden;
     color: var(--kl-accent);
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 500;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -206,9 +206,9 @@
   .title {
     display: -webkit-box;
     overflow: hidden;
-    font-size: 16px;
+    font-size: 1rem;
     font-weight: 700;
-    line-height: 22px;
+    line-height: 1.375rem;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -246,7 +246,7 @@
     background: transparent;
     color: var(--kl-pill-inactive-text);
     font: inherit;
-    font-size: 13px;
+    font-size: 0.8125rem;
     font-weight: 500;
     touch-action: manipulation;
   }
@@ -276,7 +276,7 @@
     color: var(--kl-pill-active-text);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
     font: inherit;
-    font-size: 24px;
+    font-size: 1.5rem;
     font-weight: 600;
     touch-action: manipulation;
   }
@@ -286,8 +286,8 @@
   .empty-download { display: flex; flex-direction: column; align-items: center; margin-top: calc(env(safe-area-inset-top) + 16px); padding: 26px 22px; text-align: center; }
   .badge { display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 50%; background: var(--kl-accent-soft); color: var(--kl-accent); }
   .badge :global(svg) { width: 30px; height: 30px; }
-  .empty-download h2 { max-width: 13em; margin: 14px 0 0; font-size: 19px; line-height: 1.3; }
-  .empty-download p { margin: 6px 0 0; color: var(--kl-on-surface-variant); font-size: 15px; }
+  .empty-download h2 { max-width: 13em; margin: 14px 0 0; font-size: 1.1875rem; line-height: 1.3; }
+  .empty-download p { margin: 6px 0 0; color: var(--kl-on-surface-variant); font-size: 0.9375rem; }
   .empty-download [role='alert'] { color: var(--kl-error); }
   .download {
     margin-top: 18px;

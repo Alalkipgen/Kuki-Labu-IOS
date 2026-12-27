@@ -59,3 +59,44 @@ test('supported keep-screen-on switch saves and prevents wake requests when off'
   await expect(page.locator('article.page')).toBeVisible();
   await expect.poll(() => page.evaluate(() => (window as unknown as { wakeRequests: number }).wakeRequests)).toBe(0);
 });
+
+test('Show & hide: Home cards switch, stay through a reload and a theme switch, and never flash (W-69)', async ({ page }) => {
+  const { rows } = await fixtureData();
+  const entry = rows.entries[0];
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await installFixture(page);
+  await page.goto(`/reader/${entry.bookId}/${entry.number}`);
+  await expect(page.locator('article.page')).toBeVisible();
+  await page.goto('/');
+  const daily = page.locator('.daily'), resume = page.locator('.continue');
+  await expect(resume).toBeVisible();
+  await expect(daily).toHaveCount(0);
+  await page.goto('/settings');
+  await page.getByRole('button', { name: strings.settings_show_hide }).click();
+  const sheet = page.getByRole('dialog', { name: strings.settings_show_hide });
+  await expect(sheet.getByRole('heading', { name: strings.settings_show_hide_lyrics_page })).toBeVisible();
+  await expect(sheet.getByRole('heading', { name: strings.settings_show_hide_home })).toBeVisible();
+  const hymnOfDay = sheet.getByRole('switch', { name: strings.settings_show_hymn_of_day });
+  const continueCard = sheet.getByRole('switch', { name: strings.settings_show_continue_card });
+  await expect(hymnOfDay).not.toBeChecked();
+  await expect(continueCard).toBeChecked();
+  await hymnOfDay.click();
+  await continueCard.click();
+  await expect(hymnOfDay).toBeChecked();
+  await expect(continueCard).not.toBeChecked();
+  // A hidden Continue card must not appear for a moment while the look loads.
+  await page.addInitScript(() => {
+    new MutationObserver(() => { if (document.querySelector('.continue')) (window as unknown as { flashed: boolean }).flashed = true; })
+      .observe(document, { childList: true, subtree: true });
+  });
+  await page.goto('/settings/ui-style-studio');
+  await page.locator('[data-preview="NEO_BRUTAL"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-style', 'NEO_BRUTAL');
+  await page.goto('/');
+  await expect(daily).toBeVisible();
+  await expect(resume).toHaveCount(0);
+  await page.reload();
+  await expect(daily).toBeVisible();
+  await expect(page.locator('[data-row]').first()).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { flashed?: boolean }).flashed ?? false)).toBe(false);
+});

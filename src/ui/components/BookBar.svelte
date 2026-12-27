@@ -11,11 +11,21 @@
   let width = $state(0);
   let bar = $state<HTMLDivElement>();
 
+  // The labels are measured at the buttons' computed size, which follows the app text scale (an
+  // inline --kl-app-scale on <html>, W-147), so they are measured again when that changes.
+  let rootStyle = $state(0);
+  $effect(() => {
+    const observer = new MutationObserver(() => { rootStyle += 1; });
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
+    return () => observer.disconnect();
+  });
   const labels = $derived.by(() => {
+    void rootStyle;
     const index = books.findIndex((book) => book.id === selected);
     const context = document.createElement('canvas').getContext('2d');
     if (!bar || !context || !width) return books.map((book) => book.title);
-    context.font = `600 14px ${getComputedStyle(bar).fontFamily}`;
+    const sample = getComputedStyle(bar.querySelector('button') ?? bar);
+    context.font = `600 ${sample.fontSize} ${sample.fontFamily}`;
     const room = width / books.length - 16;
     return barLabels(books, index, (names) => names.every((name) => context.measureText(name).width <= room));
   });
@@ -52,7 +62,7 @@
     background: transparent;
     color: var(--kl-pill-inactive-text);
     font: inherit;
-    font-size: 14px;
+    font-size: 0.875rem;
     font-weight: 500;
     white-space: nowrap;
     text-overflow: ellipsis;
