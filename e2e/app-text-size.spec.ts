@@ -1,11 +1,14 @@
 // App text size (W-148) with the synthetic corpus only: Android's steps scale the chrome, never the lyrics.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readerTypography } from '../src/models/readingTypography.ts';
 import { formatString, strings } from '../src/strings.gen.ts';
 import { fixtureData, installFixture } from '../tools/audit-ui-fixture.mjs';
 
 const value = (percent: number) => formatString('settings_app_text_size_value', percent);
-const rootSize = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
+// Computed sizes in px as numbers: WebKit keeps calc(16px * 1.3) as 20.799999px, so compare to 0.01 px.
+const pixels = (size: string) => parseFloat(size);
+const rootSize = async (page: Page) => pixels(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize));
+const fontSize = async (locator: Locator) => pixels(await locator.evaluate((el) => getComputedStyle(el).fontSize));
 const seed = (page: Page, percent: number) => page.evaluate((stored) => new Promise<void>((resolve, reject) => {
   const open = indexedDB.open('kuki-user');
   open.onerror = () => reject(open.error);
@@ -54,14 +57,14 @@ test('App text size sits under Text & spacing, persists, paints first and return
   const names = await rows.evaluateAll((items) => items.map((item) => item.textContent ?? ''));
   const at = names.findIndex((name) => name.includes(strings.settings_text_spacing));
   expect(names[at + 1]).toContain(strings.settings_app_text_size);
-  expect(await rootSize(page)).toBe('16px');
+  expect(await rootSize(page)).toBeCloseTo(16, 2);
   await row.click();
   const sheet = page.getByRole('dialog', { name: strings.settings_app_text_size });
   await expect(sheet.getByRole('radio')).toHaveCount(5);
   await expect(sheet.getByRole('radio', { name: value(100) })).toHaveAttribute('aria-checked', 'true');
   await sheet.getByRole('radio', { name: value(130) }).click();
   await expect(sheet.getByRole('radio', { name: value(130) })).toHaveAttribute('aria-checked', 'true');
-  expect(await rootSize(page)).toBe('20.8px');
+  expect(await rootSize(page)).toBeCloseTo(20.8, 2);
   // The boot script draws the size before the app starts, so the first paint is already scaled:
   // the scale is on <html> as soon as <body> exists (before any app code), and the first frame,
   // which waits for the stylesheets, is drawn at it.
@@ -77,17 +80,17 @@ test('App text size sits under Text & spacing, persists, paints first and return
   await page.reload();
   await page.waitForFunction(() => (window as unknown as { firstSize?: string }).firstSize !== undefined);
   expect(await page.evaluate(() => (window as unknown as { firstScale: string }).firstScale)).toBe('1.3');
-  expect(await page.evaluate(() => (window as unknown as { firstSize: string }).firstSize)).toBe('20.8px');
+  expect(pixels(await page.evaluate(() => (window as unknown as { firstSize: string }).firstSize))).toBeCloseTo(20.8, 2);
   await expect(row).toContainText(value(130));
   // A customized look keeps the size.
   await page.goto('/settings/ui-style-studio');
   await page.locator('.studio').getByRole('button', { name: strings.settings_customize_theme }).click();
-  expect(await rootSize(page)).toBe('20.8px');
+  expect(await rootSize(page)).toBeCloseTo(20.8, 2);
   await page.goto('/settings');
   await row.click();
   await sheet.getByRole('radio', { name: value(100) }).click();
   await expect(sheet.getByRole('radio', { name: value(100) })).toHaveAttribute('aria-checked', 'true');
-  expect(await rootSize(page)).toBe('16px');
+  expect(await rootSize(page)).toBeCloseTo(16, 2);
   expect(await page.evaluate(() => [document.documentElement.style.getPropertyValue('--kl-app-scale'), localStorage.getItem('kl.app_text_scale')])).toEqual(['', null]);
 });
 
@@ -100,14 +103,13 @@ for (const percent of [80, 100, 130]) for (const width of [320, 375]) {
     await installFixture(page);
     await seed(page, percent);
     const scale = percent / 100;
-    const px = (size: number) => `${Math.round(size * scale * 1000) / 1000}px`;
     await page.goto(`/reader/${entry.bookId}/${entry.number}`);
     const verse = page.locator('section.verse').first();
     await expect(verse).toBeVisible();
-    expect(await rootSize(page)).toBe(px(16));
+    expect(await rootSize(page)).toBeCloseTo(16 * scale, 2);
     await expect(verse).toHaveCSS('font-size', `${readerTypography(undefined, undefined, undefined).size}px`);
-    await expect(page.locator('button.number')).toHaveCSS('font-size', px(20));
-    await expect(page.locator('.meta').first()).toHaveCSS('font-size', px(15));
+    await expect.poll(() => fontSize(page.locator('button.number'))).toBeCloseTo(20 * scale, 2);
+    await expect.poll(() => fontSize(page.locator('.meta').first())).toBeCloseTo(15 * scale, 2);
     expect(await page.evaluate(cutText)).toEqual([]);
     for (const [name, open] of [[strings.reader_sheet_reading, strings.reader_settings], [strings.reader_more_options, strings.reader_more_options]]) {
       await page.getByRole('button', { name: open }).click();
