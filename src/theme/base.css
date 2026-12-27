@@ -205,7 +205,7 @@ body {
   color: var(--kl-nb-text);
   font-size: 0.875rem;
   font-weight: 500;
-  line-height: 20px;
+  line-height: 1.25rem;
   font-variant-numeric: tabular-nums;
 }
 .nb[data-badge='OUTLINE_RING'] {

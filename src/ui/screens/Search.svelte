@@ -104,7 +104,7 @@
 <style>
   .search { display: flex; flex-direction: column; height: 100%; }
   header { padding: env(safe-area-inset-top) calc(env(safe-area-inset-right) + 14px) 4px calc(env(safe-area-inset-left) + 14px); }
-  h1 { margin: 0; padding: 10px 6px 12px; font-size: 1.75rem; font-weight: 600; line-height: 36px; }
+  h1 { margin: 0; padding: 10px 6px 12px; font-size: 1.75rem; font-weight: 600; line-height: 2.25rem; }
   /* The glass search field: magnifier, input, clear. */
   .field { display: flex; align-items: center; gap: 8px; min-height: 56px; box-sizing: border-box; padding: 0 6px 0 18px; border: var(--kl-card-border-width) solid var(--kl-card-border); border-radius: var(--kl-radius-field); background: var(--kl-glass); box-shadow: var(--kl-shadow); color: var(--kl-on-surface-variant); -webkit-backdrop-filter: var(--kl-blur); backdrop-filter: var(--kl-blur); }
   .field:focus-within { border-color: var(--kl-accent-ring); }
@@ -130,6 +130,6 @@
   .use { min-width: 0; overflow: hidden; padding: 0 2px 0 14px; white-space: nowrap; text-overflow: ellipsis; }
   .remove { display: flex; flex: none; align-items: center; justify-content: center; width: 44px; padding: 0; }
   .remove :global(svg) { width: 18px; height: 18px; }
-  .sub { display: -webkit-box; overflow: hidden; color: var(--kl-on-surface-variant); font-size: 0.875rem; line-height: 20px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  .sub { display: -webkit-box; overflow: hidden; color: var(--kl-on-surface-variant); font-size: 0.875rem; line-height: 1.25rem; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
   mark { border-radius: 4px; background: var(--kl-accent-soft); color: var(--kl-accent); font-weight: 600; }
 </style>

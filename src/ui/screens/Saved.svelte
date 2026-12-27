@@ -144,7 +144,7 @@
   .reminder { margin-bottom: 12px; padding: 14px 16px; } .reminder h2 { margin: 0; font-size: 1.0625rem; } .reminder p { margin: 6px 0 10px; }
   /* Android's SavedTabs: equal tabs on a faint divider, the chosen one in the accent over a 3px bar. */
   .tabs { display: flex; margin-bottom: 12px; box-shadow: inset 0 -1px var(--kl-hairline); }
-  [role='tab'] { flex: 1; min-width: 44px; min-height: 50px; padding: 0 4px; border: 0; background: transparent; color: var(--kl-on-surface-variant); font: inherit; font-weight: 500; white-space: nowrap; touch-action: manipulation; }
+  [role='tab'] { flex: 1; min-width: max-content; min-height: 50px; padding: 0 4px; border: 0; background: transparent; color: var(--kl-on-surface-variant); font: inherit; font-weight: 500; white-space: nowrap; touch-action: manipulation; }
   [role='tab'][aria-selected='true'] { color: var(--kl-accent); background: linear-gradient(var(--kl-accent), var(--kl-accent)) 50% 100% / min(100%, 7.5em) 3px no-repeat; }
   .chips { display: flex; gap: 8px; margin: 0 -14px 10px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
   .chip { display: inline-flex; flex: none; align-items: center; gap: 6px; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--kl-pill-inactive-border); border-radius: var(--kl-radius-chip); background: var(--kl-pill-inactive-bg); color: var(--kl-pill-inactive-text); font: inherit; font-size: 0.9375rem; font-weight: 500; touch-action: manipulation; }

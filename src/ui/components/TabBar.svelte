@@ -57,7 +57,7 @@
     color: var(--kl-nav-inactive-tint);
     font-size: 0.75rem;
     font-weight: 500;
-    line-height: 16px;
+    line-height: 1rem;
     text-decoration: none;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;

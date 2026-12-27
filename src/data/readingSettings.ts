@@ -3,7 +3,7 @@ import { clampDelaySec, clampDurationSec, parsePerSongDurations, serializePerSon
 import { READER_LAYOUTS } from '../models/readerLocalSettings.ts';
 import type { AutoScrollSettings } from '../models/autoScroll.ts';
 import { parseOverrides, serializeOverrides } from '../domain/uiVariants.ts';
-import { DEFAULT_SETTINGS } from '../models/settings.ts';
+import { DEFAULT_SETTINGS, appTextScaleFromStored } from '../models/settings.ts';
 import { readerBackground, type ReaderBackground } from '../models/readerBackground.ts';
 import { readerTypography, type ReaderTypography } from '../models/readingTypography.ts';
 import type { ReaderVisibility, ReaderVisibilityKey } from '../models/readerVisibility.ts';
@@ -51,6 +51,15 @@ export async function readKeepScreenOn(db: IDBDatabase): Promise<boolean> {
 
 export async function readFontPreset(db: IDBDatabase): Promise<unknown> {
   return (await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('font_preset'))).result;
+}
+
+// App text size (Android's app_text_scale_percent): anything but 80, 90, 100, 115 or 130 reads as 100.
+export async function readAppTextScale(db: IDBDatabase): Promise<number> {
+  return appTextScaleFromStored((await transact(db, 'settings', 'readonly', (tx) => tx.objectStore('settings').get('app_text_scale_percent'))).result);
+}
+
+export async function writeAppTextScale(db: IDBDatabase, percent: number): Promise<void> {
+  await transact(db, 'settings', 'readwrite', (tx) => tx.objectStore('settings').put(appTextScaleFromStored(percent), 'app_text_scale_percent'));
 }
 
 export async function writeFontPreset(db: IDBDatabase, preset: string): Promise<void> {

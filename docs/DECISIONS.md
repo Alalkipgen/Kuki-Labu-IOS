@@ -837,3 +837,15 @@ cites a decision only after naming the feature.
   Search, Saved, Settings and Reader in four styles at 320 and 375 px match the previous build pixel
   for pixel (beyond the run-to-run noise two captures of the same build also show). iOS 15.4
   supports rem, calc and custom properties in `font-size`.
+- **App text size (W-148, 2026-12-27).** Settings › Reading gains Android's App text size row
+  and sheet with its five steps (80, 90, 100, 115, 130 %; `APP_TEXT_SCALES`). IndexedDB's settings
+  key `app_text_scale_percent` is the truth (any other value reads as 100, `appTextScaleFromStored`),
+  so it rides in backups and `applyBackup` draws it again. `applyTextScale` sets `--kl-app-scale`
+  inline on `<html>` (100 % removes it) and mirrors it to localStorage `kl.app_text_scale`; the
+  index.html boot script accepts only the four non-default steps, so the first paint already uses
+  the size, and `mirroredTextScale()` gives Settings the same value before IndexedDB answers.
+  `applyCustomLook` keeps the property when it clears inline declarations. Because chrome is in rem
+  (W-147) the scale is linear; lyrics stay in px under the reader's own size. The sheet's tiles draw
+  "Aa" at fixed px per step so each shows its own size; one change at a time (busy guard), a failure
+  shows the usual error line. e2e `app-text-size` checks first paint, persistence across reload and
+  no horizontal overflow at 80/100/130 % on 320 and 375 px.
