@@ -13,6 +13,7 @@
   import { app } from '../state/app.svelte.ts';
   import { router } from '../state/router.svelte.ts';
   import { corpus } from '../state/corpus.svelte.ts';
+  import { look } from '../state/look.svelte.ts';
   import { TABS } from '../state/routes.ts';
   import PushedScreen from './components/PushedScreen.svelte';
   import TabBar from './components/TabBar.svelte';
@@ -61,11 +62,11 @@
         {#each TABS as tab (tab)}
           <main class={['tab', { active: router.tab === tab }]}>
             {#if tab === 'library'}
-              <Library {hymnUpdates} />
+              <Library {hymnUpdates} showHymnOfDay={look.ready && look.overrides.showHymnOfDay === true} showContinueCard={look.ready && look.overrides.showContinueCard !== false} />
             {:else if tab === 'search'}
               <Search />
             {:else if tab === 'settings'}
-              <Settings {hymnUpdates} {storageEstimate} {prepareBackup} {saveBackup} {inspectBackup} {applyBackup} {readLocalSettings} {saveLocalSetting} {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
+              <Settings {patchLook} {hymnUpdates} {storageEstimate} {prepareBackup} {saveBackup} {inspectBackup} {applyBackup} {readLocalSettings} {saveLocalSetting} {readTypography} {saveTextSize} {saveLineSpacing} {readVisibility} {saveVisibility} {canKeepScreenOn} />
             {:else}
               <Saved />
             {/if}

@@ -22,6 +22,19 @@ export async function saveOverrides(db: IDBDatabase, overrides: UiVariantOverrid
   });
 }
 
+// A few choices changed in one transaction (the Aa sheet, Show & hide's Home switches): a second
+// change never reads the overrides before the first is written.
+export async function patchOverrides(db: IDBDatabase, patch: UiVariantOverrides): Promise<void> {
+  await transact(db, 'settings', 'readwrite', (tx) => {
+    const store = tx.objectStore('settings'), saved = store.get('ui_variant_overrides');
+    saved.onsuccess = () => {
+      const next = { ...parseOverrides(text(saved.result)), ...patch };
+      if (hasCustomizations(next)) store.put(serializeOverrides(next), 'ui_variant_overrides');
+      else store.delete('ui_variant_overrides');
+    };
+  });
+}
+
 // Android's selectPresetStyle, then DYNAMIC → SYSTEM, in one transaction. A new style resets the
 // customizations that do not carry across styles; only then is there something to undo.
 export async function pickStyle(db: IDBDatabase, chosen: StyleName): Promise<PickUndo | null> {
